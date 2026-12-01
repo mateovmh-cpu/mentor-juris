@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mentor Juris</title>
+<meta name="description" content="Mentor Juris : le mentor IA des étudiants en droit. Planning de révision, fiches d'arrêt, cas pratiques et examens blancs.">
 <meta name="theme-color" content="#0d1320">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon-192.png">
@@ -14,6 +15,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
+  /* Hallmark · checked: 2026-12-01 · genre: modern-minimal (inferred)
+   * floor: polish · fixed: 20, 34, 54/67, 30a, 26b, 63, F23 · structural: 0
+   * built: the project · redesign: polish · v2.0.0 */
   /* Layout: slim top bar with discreet tab nav; Pilotage = mentor order on top, compact year tracker centred below. Apple-style system type, hairline borders. */
   :root {
     color-scheme: dark;
@@ -36,13 +40,13 @@
     --font-mono: var(--font-body);
     --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-  html, body { background: var(--ink); color: var(--text); }
+  html, body { background: var(--ink); color: var(--text); overflow-x: clip; }
   body { font-family: var(--font-body); font-size: 14.5px; line-height: 1.55; font-weight: 400; letter-spacing: -0.005em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
   .code { font-family: var(--font-code); font-size: 12.5px; }
   .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-  .eyebrow { font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow { font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
   textarea::placeholder, input::placeholder { color: var(--dim); }
   :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   .topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--ink) 88%, transparent); backdrop-filter: blur(8px); }
@@ -58,6 +62,9 @@
   @keyframes pulse { 50% { opacity: .45; } }
   @media (prefers-reduced-motion: reduce) { .spin, .pulse, .caret::after { animation: none; } }
   select { background-image: none; }
+  button:active:not(:disabled), select:active { transform: translateY(1px); }
+  button:disabled, input:disabled, textarea:disabled, select:disabled { cursor: not-allowed; opacity: .55; }
+  .navfade { -webkit-mask-image: linear-gradient(to right, var(--ink) 88%, transparent); mask-image: linear-gradient(to right, var(--ink) 88%, transparent); }
   @media (min-resolution: 2dppx) {
     .border { border-width: .5px !important; }
     .border-b { border-bottom-width: .5px !important; }
@@ -453,15 +460,15 @@ function StreakBadge({ streak, compact }) {
   const hot = streak.n > 0;
   if (compact) {
     return html`<span class="mono text-xs inline-flex items-center gap-1 px-2 py-1 rounded-full border border-line whitespace-nowrap shrink-0 ${hot ? "text-txt" : "text-dim"}"
-      title=${`Série de révision : ${plural(streak.n, "jour")}`}>${hot ? "🔥" : "○"} ${streak.n} j</span>`;
+      title=${`Série de révision : ${plural(streak.n, "jour")}`}>${streak.n} j</span>`;
   }
   return html`<div class="flex items-center gap-3">
     <div class="hidden sm:flex gap-[3px]" aria-hidden="true">
       ${streak.week.map((on, i) => html`<span key=${i} class="sq" style=${on ? { background: "var(--ok)" } : { background: "var(--panel-2)" }}></span>`)}
     </div>
     <div class="flex flex-col items-end leading-tight">
-      <span class="text-[13px] font-medium whitespace-nowrap">Série : ${plural(streak.n, "jour")} ${streak.n > 0 ? "🔥" : ""}</span>
-      <span class="text-[11px] whitespace-nowrap ${streak.validatedToday ? "text-ok" : "text-brass"}">
+      <span class="text-[13px] font-medium whitespace-nowrap">Série : ${plural(streak.n, "jour")}</span>
+      <span class="text-[11px] text-right max-w-[7.5rem] ${streak.validatedToday ? "text-ok" : "text-brass"}">
         ${streak.validatedToday ? "Validée aujourd'hui" : "Validez une tâche pour la garder"}</span>
     </div>
   </div>`;
@@ -476,9 +483,9 @@ function MentorMessage({ items, mentor, streak, onDone, onPlan, onGo, planning }
         <${Avatar} mentor=${mentor} />
         <div class="flex flex-col min-w-0 leading-tight">
           <span id="msg-h" class="text-[13px] font-medium truncate">${mentor.name}</span>
-          <span class="text-[11px] text-muted inline-flex items-center gap-1.5">
+          <span class="text-[11px] text-muted inline-flex items-center gap-1.5 whitespace-nowrap">
             ${!read && html`<span class="sq" style=${{ background: "var(--red)", borderRadius: "50%", width: 6, height: 6 }} aria-hidden="true"></span>`}
-            ${read ? "Message lu" : "Nouveau message"} · 07:30</span>
+            ${read ? "Message lu" : "Nouveau message"}<span class="hidden sm:inline">, 07:30</span></span>
         </div>
       </div>
       <${StreakBadge} streak=${streak} />
@@ -703,7 +710,7 @@ Réponds uniquement en JSON : {"matiere":"string","echeance":{"date":"YYYY-MM-DD
   const stopFocus = () => { const p = store.get("mj_profile", null); if (p) store.set("mj_profile", { ...p, focus: undefined }); setDone(null); setOpen(false); };
 
   if (done) return html`<section id="prio-done" role="status" class="rounded-2xl p-4 sm:p-5 flex flex-col gap-2" style=${{ border: "2px solid var(--brass)", background: "rgba(210,173,99,.08)" }}>
-    <strong class="display text-lg leading-snug">🎯 C'est noté : on commence par ${done.matiere}</strong>
+    <strong class="display text-lg leading-snug">C'est noté : on commence par ${done.matiere}</strong>
     ${done.message && html`<p class="text-sm">${done.message}</p>`}
     <ul class="text-sm text-muted flex flex-col gap-0.5">
       ${done.ech && html`<li>• Échéance ajoutée : <span class="text-txt">${done.ech.title}</span>, ${fmtDay(done.ech.date)}</li>`}
@@ -718,7 +725,7 @@ Réponds uniquement en JSON : {"matiere":"string","echeance":{"date":"YYYY-MM-DD
 
   if (!open) return html`<button type="button" id="prio-open" onClick=${() => setOpen(true)} class="rounded-2xl border border-dashed border-line px-5 py-3.5 text-left hover:border-line2 flex items-center justify-between gap-3">
     <span class="flex flex-col">
-      <span class="text-sm font-medium">🎯 ${focus ? `Priorité en cours : ${focus.matiere}, jusqu'au ${fmtDay(focus.until)}` : "Tu veux commencer par autre chose ?"}</span>
+      <span class="text-sm font-medium">${focus ? `Priorité en cours : ${focus.matiere}, jusqu'au ${fmtDay(focus.until)}` : "Tu veux commencer par autre chose ?"}</span>
       <span class="text-xs text-muted">${focus ? "Changer de priorité ou l'arrêter" : "Dis au mentor ce qui presse (un contrôle, une matière en retard…) et il réorganise ton planning."}</span>
     </span><span class="text-muted">→</span></button>`;
 
@@ -906,13 +913,13 @@ Réponds uniquement en JSON valide avec cette structure :
           <div key=${i} class="flex flex-col gap-3 pb-4 border-b border-line last:border-b-0">
             <div class="eyebrow text-brass">Problème ${i + 1} — ${p.question}</div>
             <div class="grid gap-2 pl-3 border-l border-brass/40">
-              <div><strong class="text-xs uppercase text-muted">Majeure :</strong> ${p.majeure}</div>
-              <div><strong class="text-xs uppercase text-muted">Mineure :</strong> ${p.mineure}</div>
-              <div><strong class="text-xs uppercase text-muted">Conclusion :</strong> ${p.conclusion}</div>
+              <div><strong class="text-xs text-muted">Majeure :</strong> ${p.majeure}</div>
+              <div><strong class="text-xs text-muted">Mineure :</strong> ${p.mineure}</div>
+              <div><strong class="text-xs text-muted">Conclusion :</strong> ${p.conclusion}</div>
             </div>
           </div>
         `)}
-        ${res.conseil && html`<div class="rounded-xl p-3 bg-panel2 border border-line text-xs text-muted">💡 ${res.conseil}</div>`}
+        ${res.conseil && html`<div class="rounded-xl p-3 bg-panel2 border border-line text-xs text-muted">${res.conseil}</div>`}
       </div>
     </div>
   </div>`;
@@ -1158,13 +1165,13 @@ Réponds uniquement en JSON valide :
             ${Object.entries(SUJETS).map(([k, s]) => html`
               <label key=${k} class=${`flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${sujetType === k ? "border-brass bg-brass-soft text-txt" : "border-line text-muted"}`}>
                 <input type="radio" name="sujet" checked=${sujetType === k} onChange=${() => setSujetType(k)} class="mt-0.5" />
-                <div class="flex flex-col"><span class="text-xs uppercase text-dim">${k}</span><span class="text-sm font-medium">${s}</span></div>
+                <div class="flex flex-col"><span class="text-xs text-dim">${k}</span><span class="text-sm font-medium">${s}</span></div>
               </label>
             `)}
             <label class=${`flex flex-col gap-2 p-3 rounded-xl border cursor-pointer ${sujetType === "libre" ? "border-brass bg-brass-soft text-txt" : "border-line text-muted"}`}>
               <div class="flex items-center gap-3">
                 <input type="radio" name="sujet" checked=${sujetType === "libre"} onChange=${() => setSujetType("libre")} />
-                <span class="text-xs font-medium uppercase">Sujet libre (collé)</span>
+                <span class="text-xs font-medium">Sujet libre (collé)</span>
               </div>
               ${sujetType === "libre" && html`
                 <textarea value=${sujetCustom} onInput=${(e) => setSujetCustom(e.target.value)} placeholder="Collez votre sujet de TD ici…"
@@ -1242,7 +1249,7 @@ function App() {
     <header class="topbar border-b border-line px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-4 min-w-0">
         <button onClick=${() => setPage("pilotage")} class="flex items-center gap-2.5 text-left group shrink-0">
-          <span class="w-7 h-7 rounded-lg grid place-items-center text-xs font-medium text-ink" style=${{ background: "var(--brass)" }}>⚖</span>
+          <span class="w-7 h-7 rounded-lg grid place-items-center text-xs font-medium text-ink" style=${{ background: "var(--brass)" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span>
           <span class="hidden sm:inline display font-medium tracking-tight group-hover:opacity-80 whitespace-nowrap">Mentor Juris</span>
         </button>
         <nav class="hidden md:flex navscroll items-center gap-0.5 pl-4 border-l border-line" aria-label="Navigation principale">
@@ -1266,7 +1273,7 @@ function App() {
       </div>
     </header>
 
-    <div class="md:hidden navscroll flex items-center gap-1 px-4 py-2 bg-panel border-b border-line">
+    <div class="md:hidden navscroll navfade flex items-center gap-1 px-4 py-2 bg-panel border-b border-line">
       ${navs.map((n) => html`
         <button key=${n.id} onClick=${() => setPage(n.id)}
           class=${`mono text-xs px-3 py-1.5 rounded-[10px] whitespace-nowrap ${page === n.id ? "bg-panel2 text-txt border border-line" : "text-muted"}`}>
@@ -1356,7 +1363,7 @@ function ExplainBox({ q, picked }) {
     ${detail && html`<div class="rounded-xl border border-line p-3 text-sm text-muted whitespace-pre-line ex-detail">${detail}</div>`}
     ${chat.map((m, i) => html`<div key=${i} class=${"text-sm rounded-xl p-3 whitespace-pre-line " + (m.role === "u" ? "self-end border border-line" : "text-muted")} style=${m.role === "u" ? { background: "var(--panel)" } : {}}>${m.t}</div>`)}
     ${detail && left > 0 && html`<div class="flex gap-2">
-      <input value=${input} onInput=${(e) => setInput(e.target.value)} onKeyDown=${(e) => e.key === "Enter" && ask()} maxlength="500" placeholder="Un point pas clair ? Pose ta question" class="ex-input flex-1 rounded-[10px] border border-line bg-panel px-3 py-2 text-sm" />
+      <input value=${input} onInput=${(e) => setInput(e.target.value)} onKeyDown=${(e) => e.key === "Enter" && ask()} maxlength="500" placeholder="Une question ?" class="ex-input flex-1 rounded-[10px] border border-line bg-panel px-3 py-2 text-sm" />
       <button type="button" onClick=${ask} disabled=${busy || !input.trim()} class="ex-send mono text-xs px-3 py-2 rounded-[10px] text-ink font-medium disabled:opacity-60" style=${{ background: "var(--brass)" }}>${busy ? "…" : "Envoyer"}</button>
     </div>`}
     ${detail && left <= 0 && html`<p class="text-dim text-xs">Limite de questions atteinte pour cette question.</p>`}
@@ -1657,7 +1664,7 @@ function Onboarding({ onDone }) {
     <div class="w-full max-w-xl flex flex-col gap-5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-lg grid place-items-center text-xs font-medium text-ink" style=${{ background: "var(--brass)" }}>⚖</span>
+          <span class="w-7 h-7 rounded-lg grid place-items-center text-xs font-medium text-ink" style=${{ background: "var(--brass)" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span>
           <span class="display font-medium tracking-tight">Mentor Juris</span>
         </div>
         <span class="mono text-xs text-dim">Étape ${step + 1} sur 5</span>
@@ -1846,7 +1853,7 @@ function MesCours({ setItems, setPage }) {
     ${msg && html`<div role="alert" class="rounded-xl p-3 border text-xs" style=${{ borderColor: "rgba(255,59,78,.3)", background: "var(--red-soft)", color: "var(--red)" }}>${msg}</div>`}
     ${info && html`<div id="cours-split-info" ref=${infoRef} role="status" class="rounded-2xl p-4 flex flex-col gap-2" style=${{ border: "2px solid var(--brass)", background: "rgba(210,173,99,.08)" }}>
       <div class="flex items-start justify-between gap-3">
-        <strong class="display text-lg leading-snug">✂️ Ton cours était long, on l'a découpé pour toi</strong>
+        <strong class="display text-lg leading-snug">Ton cours était long, on l'a découpé pour toi</strong>
         <button type="button" onClick=${() => setInfo(null)} aria-label="Fermer" class="text-muted hover:text-txt text-lg leading-none">×</button>
       </div>
       <p class="text-sm">${fmtN(info.total)} caractères, c'est plus qu'une matière ne peut contenir (${fmtN(COURS_CAP)}). Plutôt que d'en perdre une partie, ton cours a été réparti automatiquement en <strong>${info.names.length} parties</strong> :</p>
@@ -2325,7 +2332,7 @@ function AuthShell({ title, sub, children }) {
   return html`<div class="min-h-screen flex flex-col items-center px-4 py-8 sm:py-12">
     <div class="w-full max-w-md flex flex-col gap-5">
       <div class="flex items-center gap-2.5">
-        <span class="w-7 h-7 rounded-lg grid place-items-center text-xs font-medium text-ink" style=${{ background: "var(--brass)" }}>⚖</span>
+        <span class="w-7 h-7 rounded-lg grid place-items-center text-xs font-medium text-ink" style=${{ background: "var(--brass)" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span>
         <span class="display font-medium tracking-tight">Mentor Juris</span>
       </div>
       <div class="rounded-2xl border border-line bg-panel p-5 sm:p-6 flex flex-col gap-5">
