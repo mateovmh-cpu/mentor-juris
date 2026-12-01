@@ -49,6 +49,34 @@
   .eyebrow { font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
   textarea::placeholder, input::placeholder { color: var(--dim); }
   :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .coachcard { box-shadow: 0 0 120px -40px rgba(210,173,99,.28); }
+  .cc-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid var(--line); }
+  .cc-body { padding:32px 20px 28px; display:flex; flex-direction:column; gap:16px; }
+  .cc-order { font-size:1.65rem; line-height:1.15; max-width:26ch; margin:0; }
+  .cc-why { color:var(--muted); max-width:56ch; margin:0; }
+  .cc-act { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+  .cc-foot { padding:16px 20px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+  .btn-main, .btn-ghost { min-height:48px; padding:0 22px; border-radius:12px; font-size:15px; display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; transition:transform .16s cubic-bezier(.23,1,.32,1), filter .15s; }
+  .btn-main { background:var(--brass); color:var(--ink); font-weight:600; border:0; }
+  .btn-main:hover { filter:brightness(1.08); }
+  .btn-main:disabled { opacity:.6; cursor:not-allowed; }
+  .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--line-2); }
+  .btn-ghost:hover { border-color:var(--muted); }
+  .btn-main:active:not(:disabled), .btn-ghost:active { transform:scale(.97); }
+  .sem-card { display:flex; flex-direction:column; gap:20px; padding:24px 20px; }
+  .sem-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; min-width:300px; }
+  .sem-day { font-size:12px; color:var(--muted); text-align:center; padding-bottom:4px; }
+  .sem-cell { height:44px; border-radius:10px; font-size:13px; border:0; cursor:pointer; color:var(--muted); transition:transform .16s cubic-bezier(.23,1,.32,1); }
+  .sem-cell.lit { color:var(--ink); font-weight:600; }
+  .sem-cell:active { transform:scale(.95); }
+  .more-sum { cursor:pointer; padding:0 20px; min-height:52px; display:flex; align-items:center; font-size:14px; color:var(--muted); }
+  .more-sum:hover { color:var(--text); }
+  @media (min-width:640px){
+    .cc-head { padding:16px 32px; } .cc-body { padding:40px 32px 36px; } .cc-order { font-size:2.2rem; } .cc-foot { padding:16px 32px; }
+    .sem-card { padding:24px 32px; } .sem-grid { gap:8px; } .sem-cell { height:56px; } .more-sum { padding:0 32px; }
+  }
+  .exo-row { max-width:72rem; margin:0 auto; width:100%; }
+  @media (prefers-reduced-motion: reduce) { .coachcard { box-shadow: none; } .btn-main, .btn-ghost, .sem-cell { transition:none; } }
   .topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--ink) 88%, transparent); backdrop-filter: blur(8px); }
   body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--ink); }
   .navscroll { overflow-x: auto; scrollbar-width: none; }
@@ -474,36 +502,47 @@ function StreakBadge({ streak, compact }) {
   </div>`;
 }
 
+function nextDeadline(items) {
+  const d = items.filter((i) => isDeadline(i) && i.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (!d) return null;
+  const n = Math.round((fromIso(d.date) - fromIso(TODAY)) / 864e5);
+  return { title: d.title, n };
+}
+
 function MentorMessage({ items, mentor, streak, onDone, onPlan, onGo, planning }) {
   const m = mentorOrder(items, mentor.tone);
   const [read, setRead] = useState(false);
-  return html`<section aria-labelledby="msg-h" class="rounded-2xl border border-line bg-panel">
-    <div class="flex items-center justify-between gap-3 px-5 sm:px-6 py-2.5 border-b border-line">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <${Avatar} mentor=${mentor} />
+  const dl = nextDeadline(items);
+  const btn = "btn-main";
+  return html`<section aria-labelledby="msg-h" class="coachcard rounded-2xl border bg-panel" style=${{ borderColor: "rgba(210,173,99,.35)" }}>
+    <div class="cc-head">
+      <div class="flex items-center gap-3 min-w-0">
+        <${Avatar} mentor=${mentor} size=${36} />
         <div class="flex flex-col min-w-0 leading-tight">
-          <span id="msg-h" class="text-[13px] font-medium truncate">${mentor.name}</span>
-          <span class="text-[11px] text-muted inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span id="msg-h" class="text-sm font-medium truncate">${mentor.name}</span>
+          <span class="text-xs text-muted inline-flex items-center gap-1.5 whitespace-nowrap">
             ${!read && html`<span class="sq" style=${{ background: "var(--red)", borderRadius: "50%", width: 6, height: 6 }} aria-hidden="true"></span>`}
-            ${read ? "Message lu" : "Nouveau message"}<span class="hidden sm:inline">, 07:30</span></span>
+            ${read ? "Message lu" : "Consigne du jour"}</span>
         </div>
       </div>
       <${StreakBadge} streak=${streak} />
     </div>
-    <div class="px-5 sm:px-6 py-4 flex flex-col gap-2.5">
-      <p class="display text-[1.15rem] sm:text-[1.3rem] leading-snug">${m.order}</p>
-      ${m.why && html`<p class="text-muted text-sm max-w-[70ch]">${m.why}</p>`}
-      <div class="flex flex-wrap gap-2">
+    <div class="cc-body">
+      <p class="display cc-order">${m.order}</p>
+      ${m.why && html`<p class="cc-why">${m.why}</p>`}
+      <div class="cc-act">
         ${m.task && (m.task.go === "cours" || m.task.go === "test") && html`<button id="msg-go" onClick=${() => onGo && onGo(m.task.go)}
-          class="mono text-xs px-3 py-2 rounded-[10px] text-ink font-medium hover:brightness-110" style=${{ background: "var(--brass)" }}>${m.task.go === "test" ? "Passer le test →" : "Aller à Mes cours →"}</button>`}
+          class=${btn}>${m.task.go === "test" ? "Passer le test" : "Aller à Mes cours"}</button>`}
         ${m.task && html`<button id="msg-done" onClick=${() => { onDone(m.task.id); setRead(true); }}
-          class="mono text-xs px-3 py-2 rounded-[10px] text-ink font-medium hover:brightness-110" style=${{ background: "var(--brass)" }}>✓ C'est fait</button>`}
+          class=${btn}>C'est fait</button>`}
         ${m.plan && html`<button onClick=${onPlan} disabled=${planning}
-          class="mono text-xs px-3 py-2 rounded-[10px] text-ink font-medium hover:brightness-110 inline-flex items-center gap-2 disabled:opacity-60" style=${{ background: "var(--brass)" }}>
+          class=${btn}>
           ${planning && html`<${Spinner} />`} Planifier mes révisions</button>`}
-        ${!read && html`<button onClick=${() => setRead(true)} class="mono text-xs px-3 py-2 rounded-[10px] border border-line text-muted hover:text-txt">Compris</button>`}
+        ${!read && html`<button onClick=${() => setRead(true)} class="btn-ghost">Compris</button>`}
       </div>
     </div>
+    ${dl && !(m.why || "").includes(dl.title) && html`<div class="cc-foot">
+      <span class="text-txt font-medium">${dl.title}</span>, ${dl.n === 0 ? "aujourd'hui" : dl.n === 1 ? "demain" : "dans " + dl.n + " jours"}</div>`}
   </section>`;
 }
 
@@ -751,6 +790,43 @@ Réponds uniquement en JSON : {"matiere":"string","echeance":{"date":"YYYY-MM-DD
   </section>`;
 }
 
+function Semaines({ items, selected, setSelected }) {
+  const byDate = useMemo(() => {
+    const m = {};
+    for (const it of items) (m[it.date] ||= []).push(it);
+    return m;
+  }, [items]);
+  const start = fromIso(TODAY);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const days = Array.from({ length: 35 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return toIso(d); });
+  const names = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  const list = byDate[selected] || [];
+  const summary = list.length ? [list.find(isDeadline)?.title, `${list.filter((i) => !isDeadline(i)).length} tâche(s)`].filter(Boolean).join(", ") : "rien de prévu";
+  return html`<section aria-labelledby="sem-h" class="rounded-2xl border border-line bg-panel sem-card">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+      <h2 id="sem-h" class="display text-xl">Les cinq prochaines semaines</h2>
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+        ${[["deadline", "échéance ou retard"], ["done", "validé"], ["todo", "à faire"]].map(([k, l]) => html`<span key=${k} class="inline-flex items-center gap-1.5"><span class="sq" style=${CELL[k]}></span>${l}</span>`)}
+      </div>
+    </div>
+    <div class="overflow-x-auto -mx-1 px-1 pb-1" role="region" aria-label="Calendrier, défilable" tabindex="0">
+      <div class="sem-grid" role="grid">
+        ${names.map((n) => html`<span key=${n} class="sem-day">${n}</span>`)}
+        ${days.map((iso) => {
+          const st = dayState(byDate[iso] || [], iso);
+          const ring = iso === TODAY ? "0 0 0 2px var(--brass)" : iso === selected ? "0 0 0 2px var(--text)" : null;
+          const style = { ...CELL[st], ...(ring ? { boxShadow: [CELL[st].boxShadow, ring].filter(Boolean).join(",") } : null) };
+          const lit = st === "deadline" || st === "late" || st === "done" || st === "partial";
+          return html`<button key=${iso} role="gridcell" aria-selected=${iso === selected}
+            aria-label=${`${longDate(iso)} : ${STATE_LABEL[st]}`} onClick=${() => setSelected(iso)}
+            class="sem-cell${lit ? " lit" : ""}" style=${style}>${fromIso(iso).getDate()}</button>`;
+        })}
+      </div>
+    </div>
+    <p class="text-sm text-muted"><span class="capitalize text-txt">${shortDate(selected)}</span>, ${summary}</p>
+  </section>`;
+}
+
 function Pilotage({ items, setItems, sample, setPage, mentor, streak }) {
   const [selected, setSelected] = useState(TODAY);
   const [planning, setPlanning] = useState(false);
@@ -786,11 +862,17 @@ Réponds uniquement avec un tableau JSON : [{"date":"YYYY-MM-DD","titre":"séanc
 
   return html`<div class="flex flex-col gap-6">
     <${MentorMessage} items=${items} mentor=${mentor} streak=${streak} onDone=${done} onPlan=${plan} onGo=${(g) => setPage(g || "cours")} planning=${planning} />
-    <${PriorityBox} items=${items} setItems=${setItems} sample=${sample} />
-    <${DailyQuestion} />
     ${error && html`<div class="rounded-xl p-4 border border-red/30 bg-red-soft text-red text-sm">${error}</div>`}
-    <${Tracker} items=${items} selected=${selected} setSelected=${setSelected} />
+    <${Semaines} items=${items} selected=${selected} setSelected=${setSelected} />
     <${DayRail} items=${items} selected=${selected} onToggle=${toggle} onAdd=${add} onRemove=${remove} />
+    <details class="rounded-2xl border border-line bg-panel">
+      <summary class="more-sum">Voir l'année et les autres outils du jour</summary>
+      <div class="px-3 sm:px-5 pb-5 flex flex-col gap-6">
+        <${Tracker} items=${items} selected=${selected} setSelected=${setSelected} />
+        <${PriorityBox} items=${items} setItems=${setItems} sample=${sample} />
+        <${DailyQuestion} />
+      </div>
+    </details>
   </div>`;
 }
 
@@ -1235,14 +1317,18 @@ function App() {
   const coursDot = !anyDigest();
   const testDot = anyDigest() && !hasResults();
   useEffect(() => { ensureTestNudge(setItems); }, []);
+  const EXO = [
+    { id: "fiches", label: "Fiches d'arrêt" },
+    { id: "cas", label: "Cas pratiques" },
+    { id: "notes", label: "Notes de cours" },
+    { id: "examen", label: "Cellule d'examen" },
+  ];
+  const inExo = EXO.some((e) => e.id === page);
   const navs = [
-    { id: "pilotage", label: "1 Pilotage" },
-    { id: "fiches", label: "2 Fiches d'arrêt" },
-    { id: "cas", label: "3 Cas pratiques" },
-    { id: "notes", label: "4 Notes de cours" },
-    { id: "examen", label: "5 Cellule d'examen" },
-    { id: "cours", label: "6 Mes cours", dot: coursDot },
-    { id: "test", label: hasResults() ? "7 Bilan" : "7 Test", dot: testDot },
+    { id: "pilotage", label: "Aujourd'hui", on: page === "pilotage" },
+    { id: "fiches", label: "Exercices", on: inExo },
+    { id: "cours", label: "Mes cours", dot: coursDot, on: page === "cours" },
+    { id: "test", label: hasResults() ? "Bilan" : "Test", dot: testDot, on: page === "test" },
   ];
 
   return html`<div class="min-h-screen flex flex-col pb-16">
@@ -1255,7 +1341,7 @@ function App() {
         <nav class="hidden md:flex navscroll items-center gap-0.5 pl-4 border-l border-line" aria-label="Navigation principale">
           ${navs.map((n) => html`
             <button key=${n.id} onClick=${() => setPage(n.id)}
-              class=${`mono text-xs px-1.5 py-1.5 rounded-[10px] transition-colors whitespace-nowrap ${page === n.id ? "bg-panel2 text-txt border border-line" : "text-muted hover:text-txt"}`}>
+              class=${`text-sm px-3 py-1.5 rounded-[10px] transition-colors whitespace-nowrap ${n.on ? "bg-panel2 text-txt border border-line" : "text-muted hover:text-txt"}`}>
               ${n.label}${n.dot && html`<span class="inline-block w-1.5 h-1.5 rounded-full ml-1.5 pulse" style=${{ background: "var(--brass)" }} aria-label="À faire"></span>`}</button>
           `)}
         </nav>
@@ -1276,10 +1362,15 @@ function App() {
     <div class="md:hidden navscroll navfade flex items-center gap-1 px-4 py-2 bg-panel border-b border-line">
       ${navs.map((n) => html`
         <button key=${n.id} onClick=${() => setPage(n.id)}
-          class=${`mono text-xs px-3 py-1.5 rounded-[10px] whitespace-nowrap ${page === n.id ? "bg-panel2 text-txt border border-line" : "text-muted"}`}>
+          class=${`text-sm px-3 py-1.5 rounded-[10px] whitespace-nowrap ${n.on ? "bg-panel2 text-txt border border-line" : "text-muted"}`}>
           ${n.label}${n.dot && html`<span class="inline-block w-1.5 h-1.5 rounded-full ml-1.5 pulse" style=${{ background: "var(--brass)" }} aria-label="À faire"></span>`}</button>
       `)}
     </div>
+
+    ${inExo && html`<div class="navscroll flex items-center gap-1 px-4 sm:px-6 py-2 border-b border-line exo-row">
+      ${EXO.map((e) => html`<button key=${e.id} onClick=${() => setPage(e.id)}
+        class=${`text-sm px-3 py-1.5 rounded-[10px] whitespace-nowrap ${page === e.id ? "bg-panel2 text-txt border border-line" : "text-muted hover:text-txt"}`}>${e.label}</button>`)}
+    </div>`}
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 flex flex-col gap-6">
       ${page === "pilotage" && html`<${Pilotage} items=${items} setItems=${setItems} sample=${sample} setPage=${setPage} mentor=${mentor} streak=${streak} />`}
