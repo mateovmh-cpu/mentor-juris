@@ -41,7 +41,8 @@ module.exports = async function handler(req, res) {
 
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   if (!(await checkUser(token))) return res.status(401).json({ error: "auth" });
-  const { prompt } = req.body || {};
+  const { prompt, mode } = req.body || {};
+  const textMode = mode === "text";
   if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 20000)
     return res.status(400).json({ error: "prompt_too_large" });
 
@@ -55,8 +56,10 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         model: ["claude-sonnet-5-5", "claude-haiku-5-5"].includes(req.body.model) ? req.body.model : "claude-sonnet-5-5",
-        max_tokens: 4000,
-        system: "Tu es l'assistant pédagogique d'une application pour étudiants en droit français. Suis exactement le format de réponse demandé. Quand on te demande du JSON : réponds uniquement avec le JSON, sans balises de code ni texte autour ; dans les chaînes, n'utilise jamais le guillemet droit \" (cite avec « ») et n'insère aucun retour à la ligne. Ne cite jamais un arrêt ou un article dont tu n'es pas certain : écris « à vérifier ».",
+        max_tokens: textMode ? 900 : 4000,
+        system: textMode
+          ? "Tu es le mentor d'un étudiant en droit français. Réponds en français, en texte simple (pas de titres, pas de tableaux, pas de JSON), de façon claire et précise, en 220 mots maximum. Appuie-toi sur la règle de droit, l'article ou l'arrêt qui la pose. Ne cite jamais un arrêt ou un article dont tu n'es pas certain : écris « à vérifier »."
+          : "Tu es l'assistant pédagogique d'une application pour étudiants en droit français. Suis exactement le format de réponse demandé. Quand on te demande du JSON : réponds uniquement avec le JSON, sans balises de code ni texte autour ; dans les chaînes, n'utilise jamais le guillemet droit \" (cite avec « ») et n'insère aucun retour à la ligne. Ne cite jamais un arrêt ou un article dont tu n'es pas certain : écris « à vérifier ».",
         messages: [{ role: "user", content: prompt }]
       })
     });
@@ -66,6 +69,7 @@ module.exports = async function handler(req, res) {
       return res.status(r.status === 429 ? 429 : 502).json({ error: "upstream" });
     }
     const text = (data.content || []).map((b) => b.text || "").join("");
+    if (textMode) return res.status(200).json({ text: text.trim() });
     const clean = cleanJson(text);
     if (clean === null) {
       console.error("JSON invalide", data.stop_reason, text.length, "DEBUT:", text.slice(0, 150), "FIN:", text.slice(-150));
