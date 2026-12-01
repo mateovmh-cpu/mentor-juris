@@ -1300,6 +1300,60 @@ async function askJson(sample, prompt, signal, model) {
   if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch {} }
   throw { code: "invalid_json" };
 }
+
+async function askText(prompt, model) {
+  const token = await auth.token();
+  let r;
+  try {
+    r = await fetch("/api/corriger", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ prompt, model, mode: "text" })
+    });
+  } catch { throw { code: "network" }; }
+  if (r.status === 401) throw { code: "auth" };
+  if (r.status === 429) throw { code: "rate_limited" };
+  if (!r.ok) throw { code: "failed" };
+  const { text } = await r.json();
+  if (!text) throw { code: "failed" };
+  return String(text).trim();
+}
+function ExplainBox({ q, picked }) {
+  const [detail, setDetail] = useState("");
+  const [chat, setChat] = useState([]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const good = q.opts.findIndex((o) => o.ok);
+  const base = `Question de QCM (${q.matiere}, ${q.chapitre}) : ${q.q}\nPropositions : ${q.opts.map((o, i) => "ABCD"[i] + ". " + o.t).join(" | ")}\nBonne réponse : ${"ABCD"[good]}. ${q.opts[good].t}\nRéponse de l'étudiant : ${picked >= 0 ? "ABCD"[picked] : "il ne savait pas"}\nExplication courte déjà donnée : ${q.why || "aucune"}`;
+  const run = async (prompt, model, after) => {
+    setBusy(true); setErr("");
+    try { after(await askText(prompt, model)); }
+    catch (e) { setErr(errorText(e)); }
+    setBusy(false);
+  };
+  const explain = () => run(base + "\n\nExplique en détail pourquoi cette réponse est la bonne et pourquoi les autres propositions sont fausses, comme à un étudiant de L2.", "claude-sonnet-5-5", setDetail);
+  const ask = () => {
+    const t = input.trim().slice(0, 500);
+    if (!t || busy) return;
+    const hist = chat.map((m) => (m.role === "u" ? "Étudiant : " : "Mentor : ") + m.t).join("\n");
+    setInput("");
+    setChat((c) => [...c, { role: "u", t }]);
+    run(base + "\nExplication détaillée donnée : " + detail + "\n" + hist + "\nÉtudiant : " + t + "\n\nRéponds à la dernière question de l'étudiant, précisément et sans répéter ce qui est déjà dit.", "claude-haiku-5-5", (a) => setChat((c) => [...c, { role: "m", t: a }]));
+  };
+  const left = 5 - chat.filter((m) => m.role === "u").length;
+  return html`<div class="flex flex-col gap-2">
+    ${!detail && html`<button type="button" onClick=${explain} disabled=${busy} class="ex-more mono text-xs px-3 py-2 rounded-[10px] border border-line text-muted hover:text-txt self-start disabled:opacity-60">${busy ? "Le mentor réfléchit…" : "Explique-moi plus en détail"}</button>`}
+    ${detail && html`<div class="rounded-xl border border-line p-3 text-sm text-muted whitespace-pre-line ex-detail">${detail}</div>`}
+    ${chat.map((m, i) => html`<div key=${i} class=${"text-sm rounded-xl p-3 whitespace-pre-line " + (m.role === "u" ? "self-end border border-line" : "text-muted")} style=${m.role === "u" ? { background: "var(--panel)" } : {}}>${m.t}</div>`)}
+    ${detail && left > 0 && html`<div class="flex gap-2">
+      <input value=${input} onInput=${(e) => setInput(e.target.value)} onKeyDown=${(e) => e.key === "Enter" && ask()} maxlength="500" placeholder="Un point pas clair ? Pose ta question" class="ex-input flex-1 rounded-[10px] border border-line bg-panel px-3 py-2 text-sm" />
+      <button type="button" onClick=${ask} disabled=${busy || !input.trim()} class="ex-send mono text-xs px-3 py-2 rounded-[10px] text-ink font-medium disabled:opacity-60" style=${{ background: "var(--brass)" }}>${busy ? "…" : "Envoyer"}</button>
+    </div>`}
+    ${detail && left <= 0 && html`<p class="text-dim text-xs">Limite de questions atteinte pour cette question.</p>`}
+    ${err && html`<p class="text-xs" style=${{ color: "var(--red)" }}>${err}</p>`}
+  </div>`;
+}
 ERRORS.auth = "Ta session a expiré. Recharge la page pour te reconnecter.";
 ERRORS.network = "Connexion impossible. Vérifiez votre réseau puis relancez.";
 /* ===== Parcours d'accueil ===== */
@@ -2107,6 +2161,7 @@ function TestDepart({ setItems, setPage }) {
         <p><span class="font-medium" style=${{ color: s.picked === good ? "var(--ok)" : "var(--red)" }}>${s.picked === good ? "Bonne réponse." : s.picked === -1 ? "Pas de souci, c'est utile à savoir." : "Pas tout à fait."}</span>
           ${s.picked !== good && html` La bonne réponse est ${"ABCD"[good]}.`}</p>
         ${q.why && html`<p class="text-muted">${q.why}</p>`}
+        <${ExplainBox} key=${q.id} q=${q} picked=${s.picked} />
       </div>`}
       <div class="flex flex-wrap items-center gap-2">
         ${answered && html`<button type="button" id="qz-next" onClick=${next} class="mono text-xs px-4 py-2 rounded-[10px] text-ink font-medium hover:brightness-110" style=${{ background: "var(--brass)" }}>${s.idx + 1 >= total ? "Voir mon bilan" : "Suivant →"}</button>`}
@@ -2234,6 +2289,7 @@ function DailyQuestion() {
         <p><span class="font-medium" style=${{ color: picked === good ? "var(--ok)" : "var(--red)" }}>${picked === good ? "Bonne réponse." : picked === -1 ? "Pas de souci, elle reviendra." : "Pas tout à fait."}</span>
           ${picked !== good && html` La bonne réponse est ${"ABCD"[good]}.`}</p>
         ${q.why && html`<p class="text-muted">${q.why}</p>`}
+        <${ExplainBox} key=${q.id} q=${q} picked=${picked} />
       </div>`}
       ${answered && html`<div class="flex flex-wrap items-center gap-2">
         <button type="button" id="dq-next" onClick=${next} class="mono text-xs px-4 py-2 rounded-[10px] text-ink font-medium hover:brightness-110" style=${{ background: "var(--brass)" }}>${daily.done >= DAILY_MAX || due.length === 0 ? "Terminer" : "Suivante →"}</button>
