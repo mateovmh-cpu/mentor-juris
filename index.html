@@ -1321,9 +1321,10 @@ async function askText(prompt, model) {
   } catch { throw { code: "network" }; }
   if (r.status === 401) throw { code: "auth" };
   if (r.status === 429) throw { code: "rate_limited" };
-  if (!r.ok) throw { code: "failed" };
-  const { text } = await r.json();
-  if (!text) throw { code: "failed" };
+  if (!r.ok) { let d = {}; try { d = await r.json(); } catch {} throw { code: "failed", info: r.status + (d.status ? "/" + d.status : "") + (d.detail ? " : " + d.detail : "") }; }
+  let j; try { j = await r.json(); } catch { throw { code: "failed", info: "réponse illisible" }; }
+  const text = j && j.text;
+  if (!text) throw { code: "failed", info: "réponse vide" };
   return String(text).trim();
 }
 function ExplainBox({ q, picked }) {
@@ -1337,7 +1338,7 @@ function ExplainBox({ q, picked }) {
   const run = async (prompt, model, after) => {
     setBusy(true); setErr("");
     try { after(await askText(prompt, model)); }
-    catch (e) { setErr(errorText(e)); }
+    catch (e) { setErr(errorText(e) + (e && e.info ? " (" + e.info + ")" : "")); }
     setBusy(false);
   };
   const explain = () => run(base + "\n\nExplique en détail pourquoi cette réponse est la bonne et pourquoi les autres propositions sont fausses, comme à un étudiant de L2.", "claude-sonnet-5-5", setDetail);
