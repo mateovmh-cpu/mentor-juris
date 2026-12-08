@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mentor Juris, le coach qui te colle jusqu'au partiel</title>
 <meta name="description" content="Une consigne par jour, un calendrier qui se remplit, un coach qui ne te lâche pas jusqu'au partiel. Mentor Juris, pour les étudiants en droit. Bêta gratuite.">
-<meta name="theme-color" content="#0A0B0E">
+<meta name="theme-color" content="#0b0f15">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.png">
 <script>
@@ -204,13 +204,60 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--mute);fo
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ===== Même style que l'app (version d60e5ee) : police système, fond #0b0f15, or #d2ad63, aplats à filet fin ===== */
+:root{
+  --bg:#0b0f15; --panel:#11161f; --panel-2:#171e2a; --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --ink:#e4e1d9; --mute:#7f8899; --gold:#d2ad63; --gold-ink:#0b0f15; --gold-dim:#3a3222;
+  --done:#4fbf8b; --done-ink:#0b0f15; --late:#6E3238; --placeholder:#7d8594;
+  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --r:12px;
+}
+html{background:var(--bg)}
+body{background:transparent;position:relative;letter-spacing:-.005em}
+/* Lignes dorées verticales en fond, discrètes */
+.rays{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg)}
+.rays::after{content:"";position:absolute;inset:0 0 40%;background:repeating-linear-gradient(90deg,rgba(210,173,99,0) 0 79px,rgba(210,173,99,.07) 79px 80px);-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)}
+h1,h2,h3{font-weight:500;letter-spacing:-.02em}
+.sec,.strip{background:transparent}
+/* Barre du haut et logo de l'app */
+.nav{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.nav .wrap{height:56px}
+.logo{display:inline-flex;align-items:center;gap:10px;font:500 15px/1 var(--serif);letter-spacing:-.01em}
+.logo b{color:var(--ink);font-weight:500}
+.lg-tile{width:28px;height:28px;border-radius:8px;background:var(--gold);color:var(--gold-ink);display:grid;place-items:center;flex:none}
+.nav a.cta{min-height:36px;border-radius:10px;font-size:14px}
+.nav a.l{font-size:14px}
+/* Carte du coach : en-tête à filet, consigne en grand, lueur dorée */
+.phone{padding:0 0 24px;border:1px solid rgba(210,173,99,.35);border-radius:16px;box-shadow:0 0 120px -40px rgba(210,173,99,.28)}
+.phone>*{margin-left:24px;margin-right:24px}
+.ph-top{margin:0;padding:16px 24px}
+.av{width:32px;height:32px;background:var(--gold);color:var(--gold-ink);font:500 15px/1 var(--sans)}
+.streak{color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;white-space:nowrap}
+.task p{font:500 26px/1.18 var(--serif);letter-spacing:-.02em}
+.btns span{border-radius:12px}
+.btns .n2{border-color:var(--line-2)}
+/* Cartes en aplat */
+.steps li,.card{background:var(--panel);border-color:var(--line)}
+.card.hi{border-color:rgba(210,173,99,.35);box-shadow:0 0 120px -40px rgba(210,173,99,.28)}
+.steps .num{font-family:var(--sans);font-weight:600}
+.strip li b,.quotes li,.faq summary,.task p{font-family:var(--serif);font-weight:500}
+.quotes li{font-size:21px;letter-spacing:-.01em}
+.faq summary{font-size:19px}
+.cal i{font-family:var(--sans);background:var(--panel-2)}
+.cal i.due{background:#ff3b4e;border-color:#ff3b4e;color:var(--gold-ink)}
+.legend .a::before{background:#ff3b4e;border-color:#ff3b4e}
+form#signup input[type=email],form#signup select{background:var(--panel-2);border-color:var(--line)}
+footer{background:transparent}
 </style>
 </head>
 <body>
+<div class="rays" aria-hidden="true"></div>
 
 <header class="nav">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Mentor Juris">Mentor <b>Juris</b></a>
+    <a class="logo" href="#top" aria-label="Mentor Juris"><span class="lg-tile" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span><span>Mentor <b>Juris</b></span></a>
     <a class="l hide-m" href="#comment">Comment ça marche</a>
     <a class="l hide-m" href="#beta">La bêta</a>
     <a class="l" href="/app">Se connecter</a>
@@ -367,7 +414,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--mute);fo
 <footer>
   <div class="wrap">
     <div class="foot">
-      <a class="logo" href="#top">Mentor <b>Juris</b></a>
+      <a class="logo" href="#top"><span class="lg-tile" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span><span>Mentor <b>Juris</b></span></a>
       <a href="#mentions">Mentions légales</a>
       <a href="#confidentialite">Confidentialité</a>
       <a href="/app">Se connecter</a>
