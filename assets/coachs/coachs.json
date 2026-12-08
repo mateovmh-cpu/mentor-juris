@@ -1,0 +1,76 @@
+{
+ "bonjour": {
+  "duree_ms": 900,
+  "repos_deg": 0,
+  "keyframes_deg": [
+   0,
+   12,
+   0,
+   -12,
+   0,
+   6,
+   0,
+   -3,
+   0
+  ]
+ },
+ "coachs": [
+  {
+   "id": "marlowe",
+   "nom": "Professeur Marlowe",
+   "ton": "strict, sec, ne félicite jamais",
+   "phrase": "Professeur Marlowe, je ne félicite pas, je te fais réussir.",
+   "voix": "marlowe_bonjour.mp3",
+   "duree_voix_ms": 4632,
+   "portrait": "marlowe_portrait.webp",
+   "corps": "marlowe_corps.webp",
+   "main": "marlowe_main.webp",
+   "pivot_main_px": [
+    203.5,
+    603.0
+   ],
+   "taille_image_px": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "ines",
+   "nom": "Inès",
+   "ton": "calme, explique le pourquoi",
+   "phrase": "Je suis Inès, je t'explique le pourquoi, pas seulement le quoi.",
+   "voix": "ines_bonjour.mp3",
+   "duree_voix_ms": 4584,
+   "portrait": "ines_portrait.webp",
+   "corps": "ines_corps.webp",
+   "main": "ines_main.webp",
+   "pivot_main_px": [
+    767.5,
+    566.0
+   ],
+   "taille_image_px": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "victor",
+   "nom": "Victor",
+   "ton": "rapide, lance des défis",
+   "phrase": "Victor. Une consigne courte, un défi, et on avance vite.",
+   "voix": "victor_bonjour.mp3",
+   "duree_voix_ms": 5208,
+   "portrait": "victor_portrait.webp",
+   "corps": "victor_corps.webp",
+   "main": "victor_main.webp",
+   "pivot_main_px": [
+    816.0,
+    468.0
+   ],
+   "taille_image_px": [
+    1024,
+    1024
+   ]
+  }
+ ]
+}

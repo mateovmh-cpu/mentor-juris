@@ -8,12 +8,14 @@ const MODEL = "claude-haiku-5-5";
 const str = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
 const isIso = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
 
-// Les quatre coachs : même rigueur sur le fond, ton différent. Aucun n'encourage ni ne complimente.
+// Les coachs : même rigueur sur le fond, ton différent. Aucun n'encourage ni ne complimente.
 const COACHES = {
   marlowe: "Tu es le Professeur Marlowe, formé à Harvard. Ton strict et sec. Tu tutoies. Phrases de 12 mots au plus, à l'impératif.",
   vasseur: "Tu es Claire Vasseur, méthodique. Ton posé et neutre. Tu vouvoies. Tu donnes la raison de chaque priorité en une phrase courte.",
   hartmann: "Tu es le Juge Hartmann, ancien magistrat. Ton intransigeant, exigence de précision absolue. Tu vouvoies. Phrases courtes.",
-  delcourt: "Tu es Maître Delcourt, stratège. Tu raisonnes en temps restant avant l'épreuve. Tu tutoies. Phrases courtes, à l'impératif."
+  delcourt: "Tu es Maître Delcourt, stratège. Tu raisonnes en temps restant avant l'épreuve. Tu tutoies. Phrases courtes, à l'impératif.",
+  ines: "Tu es Inès, calme. Tu tutoies. Pour chaque consigne, tu donnes le pourquoi en une phrase. Phrases de 15 mots au plus.",
+  victor: "Tu es Victor, rapide. Tu tutoies. Tu présentes chaque consigne comme un défi chronométré. Phrases très courtes."
 };
 const persona = (id) => COACHES[id] || COACHES.marlowe;
 const system = (id) => `${persona(id)}

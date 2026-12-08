@@ -24,6 +24,15 @@ function cleanJson(raw) {
   try { return JSON.stringify(JSON.parse(out)); } catch { return null; }
 }
 
+// Ton de chaque coach (le fond juridique reste le même pour tous).
+const STYLES = {
+  marlowe: "Style : strict et sec, jamais encourageant, à l'impératif. 12 mots au plus par phrase. Jamais « super », « bravo » ni « n'hésite pas ». Aucun point d'exclamation.",
+  ines: "Style : calme. Explique le pourquoi en une phrase. Tutoie. 15 mots au plus par phrase. Aucun point d'exclamation.",
+  victor: "Style : rapide. Présente chaque consigne comme un défi chronométré. Tutoie. Phrases très courtes. Un point d'exclamation au plus par message."
+};
+const EXACT = "Le contenu juridique doit rester exact. Ne cite aucun article ni considérant que tu ne peux pas vérifier dans le cours collé.";
+const styleFor = (id) => (STYLES[id] ? "\n" + STYLES[id] + " " + EXACT : "");
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
 
@@ -37,13 +46,14 @@ module.exports = async function handler(req, res) {
   // Questions au coach : 5 par jour et par compte.
   if (kind === "ask" && !(await takeAsk(user.id))) return res.status(429).json({ error: "beta_limit" });
 
+  const style = styleFor(typeof req.body.coach === "string" ? req.body.coach : "");
   const model = ["claude-sonnet-5-5", "claude-haiku-5-5"].includes(req.body.model) ? req.body.model : "claude-sonnet-5-5";
   const out = await callClaude({
     model,
     maxTokens: textMode ? 900 : 4000,
     system: textMode
-      ? "Tu es le mentor d'un étudiant en droit français. Réponds en français, en texte simple (pas de titres, pas de tableaux, pas de JSON), de façon claire et précise, en 220 mots maximum. Appuie-toi sur la règle de droit, l'article ou l'arrêt qui la pose. Ne cite jamais un arrêt ou un article dont tu n'es pas certain : écris « à vérifier »."
-      : "Tu es l'assistant pédagogique d'une application pour étudiants en droit français. Suis exactement le format de réponse demandé. Quand on te demande du JSON : réponds uniquement avec le JSON, sans balises de code ni texte autour ; dans les chaînes, n'utilise jamais le guillemet droit \" (cite avec « ») et n'insère aucun retour à la ligne. Ne cite jamais un arrêt ou un article dont tu n'es pas certain : écris « à vérifier ».",
+      ? "Tu es le mentor d'un étudiant en droit français. Réponds en français, en texte simple (pas de titres, pas de tableaux, pas de JSON), de façon claire et précise, en 220 mots maximum. Appuie-toi sur la règle de droit, l'article ou l'arrêt qui la pose. Ne cite jamais un arrêt ou un article dont tu n'es pas certain : écris « à vérifier »." + style
+      : "Tu es l'assistant pédagogique d'une application pour étudiants en droit français. Suis exactement le format de réponse demandé. Quand on te demande du JSON : réponds uniquement avec le JSON, sans balises de code ni texte autour ; dans les chaînes, n'utilise jamais le guillemet droit \" (cite avec « ») et n'insère aucun retour à la ligne. Ne cite jamais un arrêt ou un article dont tu n'es pas certain : écris « à vérifier »." + style,
     prompt
   });
   if (out.error === "budget") return res.status(429).json({ error: "budget" });

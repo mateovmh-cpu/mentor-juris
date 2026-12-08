@@ -397,6 +397,35 @@
   .cb-cell.ok.exam { color: var(--ink); }
   .cb-cell.now { outline: 0; box-shadow: inset 0 0 0 2px var(--brass); }
   .cb-cell.exam.now, .cb-cell.ok.now { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--brass); }
+  /* Choix du coach */
+  .cp { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .cp-stage { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 14px; align-items: center; }
+  @media (min-width: 640px) { .cp-stage { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 24px; } }
+  .cp-fig { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #1c1d20; }
+  .cp-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cp-clip { overflow: hidden; }
+  .cp-say { min-height: 72px; display: flex; flex-direction: column; gap: 6px; }
+  .cp-bubble { position: relative; margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line-2); font-size: 15.5px; line-height: 1.45; color: var(--text); animation: cpIn .3s var(--ease) both; }
+  .cp-bubble::before { content: ""; position: absolute; left: -7px; top: 22px; width: 12px; height: 12px; background: var(--panel); border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); transform: rotate(45deg); }
+  @media (max-width: 420px) { .cp-bubble { font-size: 14px; padding: 12px; } }
+  @keyframes cpIn { from { opacity: 0; } }
+  .cp-ai { margin: 0; font-size: 12px; color: var(--muted); }
+  .cp-hint { margin: 0; padding: 28px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 16px; }
+  .cp-tools { display: flex; justify-content: flex-end; margin-top: -8px; }
+  .cp-mute { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 13.5px; cursor: pointer; }
+  .cp-mute:hover { color: var(--text); border-color: var(--line-2); }
+  .cp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 640px) { .cp-grid { gap: 14px; max-width: 480px; } }
+  .cp-tile { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; text-align: center; font-size: 13.5px; transition: border-color .15s, transform .16s var(--ease); min-width: 0; }
+  .cp-tile img { width: 100%; aspect-ratio: 1; height: auto; border-radius: 10px; display: block; background: #1c1d20; }
+  .cp-tile span { overflow-wrap: anywhere; text-wrap: balance; line-height: 1.25; }
+  .cp-tile:hover { border-color: var(--line-2); }
+  .cp-tile[aria-pressed="true"] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .cp-tile:active { transform: scale(.98); }
+  .cp-go { width: 100%; }
+  @media (min-width: 640px) { .cp-go { width: auto; align-self: flex-start; } }
+  .cp-over { position: fixed; inset: 0; z-index: 70; background: var(--ink); overflow-y: auto; padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+  @media (prefers-reduced-motion: reduce) { .cp-bubble { animation: none; } .cp-tile { transition: none; } }
   /* Courbe de progression */
   .pg-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; }
   .pg-nums { display: flex; gap: 22px; }
@@ -654,34 +683,19 @@ const EXAMPLE_RESOLUTION = {
   conseil: "Qualifiez la perte de chance avant de chiffrer le préjudice : c'est là que les copies perdent des points."
 };
 
+// Les trois coachs. Portraits, voix et animation : assets/coachs/coachs.json.
 const MENTORS = {
   marlowe: {
     id: "marlowe", name: "Professeur Marlowe", short: "Marlowe", initial: "M", tu: true,
-    tag: "Sévère · Harvard Law",
-    desc: "Ordres directs, aucune excuse acceptée. Pour ceux qui veulent être poussés.",
-    quote: "Une fiche non relue est une fiche perdue.",
-    prompt: "Tu es le Professeur Marlowe, mentor juridique exigeant formé à Harvard, qui coache un étudiant français en droit. Tu tutoies. Ton strict et sec, jamais encourageant : phrases courtes à l'impératif, aucun compliment, aucun point d'exclamation.",
+    prompt: "Tu es le Professeur Marlowe, mentor juridique exigeant formé à Harvard, qui coache un étudiant français en droit. Tu tutoies. Ton strict et sec, jamais encourageant : phrases à l'impératif de 12 mots au plus, aucun compliment, aucun « super », « bravo » ni « n'hésite pas », aucun point d'exclamation.",
   },
-  vasseur: {
-    id: "vasseur", name: "Claire Vasseur", short: "Vasseur", initial: "V", tu: false,
-    tag: "Méthodique · Ton posé",
-    desc: "Un cadre clair, des priorités expliquées, sans pression inutile.",
-    quote: "Une chose à la fois, dans le bon ordre.",
-    prompt: "Tu es Claire Vasseur, mentor juridique méthodique au ton posé et neutre, qui coache un étudiant français en droit. Tu vouvoies, tu expliques clairement la raison de chaque priorité. Aucun compliment, aucun point d'exclamation.",
+  ines: {
+    id: "ines", name: "Inès", short: "Inès", initial: "I", tu: true,
+    prompt: "Tu es Inès, mentor juridique calme qui coache un étudiant français en droit. Tu tutoies. Pour chaque consigne, tu expliques le pourquoi en une phrase. Phrases de 15 mots au plus, aucun point d'exclamation.",
   },
-  hartmann: {
-    id: "hartmann", name: "Juge Hartmann", short: "Hartmann", initial: "H", tu: false,
-    tag: "Intransigeant · Ancien magistrat",
-    desc: "Exigence de précision absolue. Pour viser la mention.",
-    quote: "La Cour ne lit pas les brouillons.",
-    prompt: "Tu es le Juge Hartmann, ancien magistrat devenu mentor d'un étudiant français en droit. Tu vouvoies. Ton intransigeant : tu exiges des qualifications exactes et des raisonnements complets. Aucun compliment, aucun point d'exclamation.",
-  },
-  delcourt: {
-    id: "delcourt", name: "Maître Delcourt", short: "Delcourt", initial: "D", tu: true,
-    tag: "Stratège · Compte à rebours",
-    desc: "Tout est calculé sur le temps qui reste avant l'épreuve.",
-    quote: "Le partiel se gagne trois semaines avant.",
-    prompt: "Tu es Maître Delcourt, avocate et stratège, qui coache un étudiant français en droit. Tu tutoies. Tu raisonnes en temps restant avant l'épreuve et tu tranches les priorités. Aucun compliment, aucun point d'exclamation.",
+  victor: {
+    id: "victor", name: "Victor", short: "Victor", initial: "V", tu: true,
+    prompt: "Tu es Victor, mentor juridique rapide qui coache un étudiant français en droit. Tu tutoies. Tu présentes chaque consigne comme un défi chronométré, en phrases très courtes. Un point d'exclamation au plus par message.",
   },
 };
 const COACH_IDS = Object.keys(MENTORS);
@@ -1687,7 +1701,7 @@ const NAV = [
 const navOf = (page) => NAV.some((n) => n.id === page) ? page : "outils";
 const isGuest = () => /^essai-[0-9a-f]+@example\.com$/.test(((auth.session() || {}).user || {}).email || "");
 
-function TopBar({ page, setPage, profile, coach, acct, setAcct, onProfile, onReset }) {
+function TopBar({ page, setPage, profile, coach, acct, setAcct, onProfile, onReset, onCoach }) {
   const n = coachStreak(coach);
   const cur = navOf(page);
   const ini = (profile.prenom || "?").trim().charAt(0).toUpperCase();
@@ -1699,7 +1713,7 @@ function TopBar({ page, setPage, profile, coach, acct, setAcct, onProfile, onRes
       </nav>
       <span class="cb-streak" aria-label=${`Série : ${plural(n, "jour")}`}><span class="l">Série : ${plural(n, "jour")}</span><span class="s" aria-hidden="true">${n} j</span></span>
       <button type="button" id="acct-btn" class="tb-av" onClick=${() => setAcct(!acct)} aria-expanded=${acct} aria-controls="acct-pop" aria-label="Mon compte">${ini}</button>
-      ${acct && html`<${AccountPopover} profile=${profile} onProfile=${onProfile} onReset=${onReset} onClose=${() => setAcct(false)} />`}
+      ${acct && html`<${AccountPopover} profile=${profile} onProfile=${onProfile} onReset=${onReset} onCoach=${onCoach} onClose=${() => setAcct(false)} />`}
     </div>
   </header>`;
 }
@@ -1713,7 +1727,7 @@ function BottomNav({ page, setPage }) {
   </nav>`;
 }
 
-function AccountPopover({ profile, onProfile, onReset, onClose }) {
+function AccountPopover({ profile, onProfile, onReset, onCoach, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
     const prev = document.activeElement;
@@ -1725,14 +1739,14 @@ function AccountPopover({ profile, onProfile, onReset, onClose }) {
     document.addEventListener("mousedown", down);
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", down); if (prev && prev.focus) prev.focus(); };
   }, []);
-  const cur = coachOf(profile).id;
-  const pick = (id) => { store.set("mj_mentor", id); onProfile({ ...profile, coach: id }); };
+  const cm = coachOf(profile);
   return html`<div id="acct-pop" class="pop" ref=${ref} role="dialog" aria-label="Mon compte">
     <p class="pop-name">${profile.prenom || "Mon compte"}</p>
     ${(profile.niveau || profile.fac) && html`<p class="sec-meta">${[profile.niveau, profile.fac].filter(Boolean).join(" · ")}</p>`}
     <p class="cb-label" id="pop-coach-l" style=${{ marginTop: "18px" }}>TON COACH</p>
-    <div class="pop-coaches" role="radiogroup" aria-labelledby="pop-coach-l">
-      ${COACH_IDS.map((id) => { const m = MENTORS[id]; return html`<button key=${id} type="button" role="radio" aria-checked=${cur === id} class="pop-coach" onClick=${() => pick(id)}><${CoachAv} m=${m} size=${28} /><span>${m.name}</span></button>`; })}
+    <div class="pop-coaches" aria-labelledby="pop-coach-l">
+      <p class="pop-coach" style=${{ cursor: "default", margin: 0 }}><${CoachAv} m=${cm} size=${28} /><span>${cm.name}</span></p>
+      <button type="button" id="pop-change" class="cb-btn cb-line" style=${{ minHeight: "44px", width: "100%" }} onClick=${() => { onClose(); onCoach(); }}>Changer de coach</button>
     </div>
     <div class="pop-acct"><${AccountPanel} onReset=${() => { onClose(); onReset(); }} /></div>
   </div>`;
@@ -2327,6 +2341,7 @@ function App({ profile, onProfile, onReset }) {
   const [page, setPageRaw] = useState("today");
   const [acct, setAcct] = useState(false);
   const [price, setPrice] = useState(false);
+  const [pickCoach, setPickCoach] = useState(false);
   const [items, setItems] = useState(() => store.get("mj_items", []));
   const [coach, setCoach] = useState(() => getCoach().start ? getCoach() : patchCoach(() => ({ start: TODAY })));
   const mentor = coachOf(profile);
@@ -2386,10 +2401,14 @@ function App({ profile, onProfile, onReset }) {
   }
 
   return html`<div class="min-h-screen flex flex-col app-body">
-    <${TopBar} page=${page} setPage=${setPage} profile=${profile} coach=${coach} acct=${acct} setAcct=${setAcct} onProfile=${onProfile} onReset=${onReset} />
+    <${TopBar} page=${page} setPage=${setPage} profile=${profile} coach=${coach} acct=${acct} setAcct=${setAcct} onProfile=${onProfile} onReset=${onReset} onCoach=${() => setPickCoach(true)} />
     <${BottomNav} page=${page} setPage=${setPage} />
     ${body}
     ${price && html`<${PriceScreen} onClose=${() => setPrice(false)} />`}
+    ${pickCoach && html`<div class="cp-over" role="dialog" aria-modal="true" aria-label="Changer de coach">
+      <${CoachPicker} initial=${mentor.id} title="Changer de coach" onBack=${() => setPickCoach(false)}
+        onChoose=${(id) => { store.set("mj_mentor", id); onProfile({ ...profile, coach: id }); setPickCoach(false); }} />
+    </div>`}
   </div>`;
 }
 
@@ -2405,7 +2424,7 @@ async function askJson(sample, prompt, signal, model, kind) {
     r = await fetch("/api/corriger", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ prompt, model, kind }),
+      body: JSON.stringify({ prompt, model, kind, coach: coachOf(store.get("mj_profile", null)).id }),
       signal
     });
   } catch { throw { code: "network" }; }
@@ -2428,7 +2447,7 @@ async function askText(prompt, model) {
     r = await fetch("/api/corriger", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ prompt, model, mode: "text" })
+      body: JSON.stringify({ prompt, model, mode: "text", coach: coachOf(store.get("mj_profile", null)).id })
     });
   } catch { throw { code: "network" }; }
   if (r.status === 401) throw { code: "auth" };
@@ -2681,6 +2700,116 @@ function applyProfileContext(p) {
 
 const ANNEES = ["L1", "L2", "L3", "M1", "M2", "CRFPA"];
 const RESSENTIS = ["Je découvre le cours", "J'ai les bases", "Je maîtrise presque tout"];
+/* ---- Choix du coach : portrait, bonjour animé, voix, bulle ---- */
+const COACH_DIR = "/assets/coachs/";
+let coachsData = null;
+const loadCoachs = () => coachsData || (coachsData = fetch(COACH_DIR + "coachs.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { coachsData = null; throw e; }));
+const reducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function CoachStage({ c, bonjour, play, muted, audioRef }) {
+  const hand = useRef(null), body = useRef(null);
+  const [bubble, setBubble] = useState(false);
+  const [px, py] = c.pivot_main_px, [w, h] = c.taille_image_px;
+  const ox = (100 * px / w).toFixed(2), oy = (100 * py / h).toFixed(2);
+  useEffect(() => {
+    setBubble(false);
+    if (!play) return;
+    let on = true, t = null, anim = null;
+    const imgs = [body.current, hand.current].filter(Boolean);
+    Promise.all(imgs.map((i) => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))).then(() => {
+      if (!on) return;
+      if (!reducedMotion() && hand.current && hand.current.animate) {
+        const kf = (bonjour.keyframes_deg || [0]).map((d) => ({ transform: `rotate(${d}deg)`, easing: "ease-in-out" }));
+        anim = hand.current.animate(kf, { duration: bonjour.duree_ms || 900, fill: "none" });
+      }
+      t = setTimeout(() => {
+        if (!on) return;
+        setBubble(true);
+        const a = audioRef.current;
+        if (a && !muted()) { a.currentTime = 0; a.muted = false; if (a.paused) a.play().catch(() => {}); }
+      }, 250);
+    });
+    return () => { on = false; clearTimeout(t); if (anim) anim.cancel(); };
+  }, [play]);
+  return html`<div class="cp-stage">
+    <div class="cp-fig">
+      <img ref=${body} class="cp-layer" src=${COACH_DIR + c.corps} alt=${c.nom} width="1024" height="1024" decoding="async" />
+      <div class="cp-layer cp-clip" style=${{ clipPath: `inset(0 0 calc(100% - ${oy}%) 0)` }} aria-hidden="true">
+        <img ref=${hand} class="cp-layer" src=${COACH_DIR + c.main} alt="" width="1024" height="1024" decoding="async" style=${{ transformOrigin: `${ox}% ${oy}%` }} />
+      </div>
+    </div>
+    <div class="cp-say">
+      <div class="cp-bubble-live" aria-live="polite">${bubble && html`<p class="cp-bubble">${c.phrase}</p>`}</div>
+      ${bubble && html`<p class="cp-ai">Voix générée par IA</p>`}
+    </div>
+  </div>`;
+}
+
+function CoachPicker({ initial, onChoose, onBack, title, sub, top }) {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(false);
+  const [sel, setSel] = useState(MENTORS[initial] ? initial : null);
+  const [play, setPlay] = useState(0);
+  const [mute, setMute] = useState(() => localStorage.getItem("mj_mute") === "1");
+  const audioRef = useRef(null);
+  const muteRef = useRef(mute);
+  useEffect(() => { loadCoachs().then(setData).catch(() => setErr(true)); }, []);
+  useEffect(() => () => { if (audioRef.current) audioRef.current.pause(); }, []);
+  useEffect(() => {
+    if (!onBack) return;
+    const k = (e) => { if (e.key === "Escape") { if (audioRef.current) audioRef.current.pause(); onBack(); } };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [onBack]);
+  const list = data ? data.coachs.filter((c) => MENTORS[c.id]) : [];
+  const cur = list.find((c) => c.id === sel);
+  const stop = () => { const a = audioRef.current; if (a) { a.pause(); a.currentTime = 0; } };
+  const pick = (c) => {
+    if (c.id === sel && play) return;
+    stop();
+    const a = new Audio(COACH_DIR + c.voix);
+    a.preload = "auto";
+    audioRef.current = a;
+    // Démarre en silence pendant le clic (règle des navigateurs mobiles), le son part à 250 ms.
+    if (!muteRef.current) { a.muted = true; a.play().catch(() => {}); }
+    setSel(c.id);
+    setPlay((n) => n + 1);
+  };
+  const toggleMute = () => {
+    const m = !mute;
+    setMute(m); muteRef.current = m;
+    localStorage.setItem("mj_mute", m ? "1" : "0");
+    if (m) stop();
+  };
+  const choose = () => { if (!sel) return; stop(); onChoose(sel); };
+  return html`<div class="cp">
+    ${top}
+    <div class="cp-head">
+      <h1 class="st-h1">${title || "Choisis ton coach"}</h1>
+      ${sub && html`<p class="st-sub">${sub}</p>`}
+    </div>
+    ${err ? html`<p class="st-err" role="alert">Impossible de charger les coachs. Recharge la page.</p>`
+      : !data ? html`<p class="st-sub" role="status">Chargement des coachs</p>`
+      : html`<${React.Fragment}>
+        ${cur ? html`<${CoachStage} key=${cur.id + ":" + play} c=${cur} bonjour=${data.bonjour || {}} play=${play} muted=${() => muteRef.current} audioRef=${audioRef} />`
+          : html`<p class="cp-hint">Touche un coach pour l'entendre se présenter.</p>`}
+        <div class="cp-tools">
+          <button type="button" class="cp-mute" aria-pressed=${mute} onClick=${toggleMute}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" />${mute ? html`<path d="m23 9-6 6M17 9l6 6" />` : html`<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />`}</svg>
+            ${mute ? "Son coupé" : "Son activé"}</button>
+        </div>
+        <div class="cp-grid" role="group" aria-label="Coachs">
+          ${list.map((c) => html`<button key=${c.id} type="button" class="cp-tile" aria-pressed=${sel === c.id} onClick=${() => pick(c)}>
+            <img src=${COACH_DIR + c.portrait} alt="" width="512" height="512" />
+            <span>${c.nom}</span>
+          </button>`)}
+        </div>
+        <button type="button" id="cp-go" class="cb-btn cb-gold cp-go" disabled=${!cur} onClick=${choose}>${cur ? `Choisir ${cur.nom}` : "Choisis un coach"}</button>
+        ${onBack && html`<div><button type="button" class="st-link" onClick=${() => { stop(); onBack(); }}>Retour</button></div>`}
+      <//>`}
+  </div>`;
+}
+
 const OB_STEPS = 8;
 // Questionnaire d'accueil : prénom, études, niveau et objectif, rythme, matières, partiels, coach, cours. Ensuite : quiz de niveau.
 function Onboarding({ onDone, prev }) {
@@ -2699,11 +2828,15 @@ function Onboarding({ onDone, prev }) {
   const [dates, setDates] = useState(() => Object.fromEntries((p0.matieres || []).map((m) => [m, (nextPartiel(m, oldItems) || {}).date || ""])));
   const [coachId, setCoachId] = useState(MENTORS[p0.coach] ? p0.coach : "marlowe");
   const [ci, setCi] = useState(0);
+  const [picked, setPicked] = useState(false);
+  const [chose, setChose] = useState(!!MENTORS[p0.coach]);
   const top = useRef(null);
   const go = (n) => { setErr(""); setStep(n); setCi(0); window.scrollTo(0, 0); };
   const sugg = SUGGESTIONS[niveau === "CRFPA" ? "Prépa CRFPA" : niveau] || [];
-  const pct = Math.round(100 * (step + (step === 7 && mats.length ? ci / mats.length : 0)) / OB_STEPS);
-  useEffect(() => { const f = top.current && top.current.querySelector("input:not([type=date])"); if (f && step === 0) f.focus({ preventScroll: true }); }, [step]);
+  // Étape 1 : le coach. Puis prénom, études, niveau, rythme, matières, dates, cours.
+  const disp = !picked ? 0 : step === 7 ? 7 : step + 1;
+  const pct = Math.round(100 * (disp + (picked && step === 7 && mats.length ? ci / mats.length : 0)) / OB_STEPS);
+  useEffect(() => { const f = top.current && top.current.querySelector("input:not([type=date])"); if (f && step === 0) f.focus({ preventScroll: true }); }, [step, picked]);
 
   const toggleMat = (m) => {
     setErr("");
@@ -2734,7 +2867,7 @@ function Onboarding({ onDone, prev }) {
         if (d && d < TODAY) return setErr(`La date du partiel de ${m} est passée.`);
       }
     }
-    go(step + 1);
+    go(step === 5 ? 7 : step + 1);
   };
   const finish = () => {
     const matieres = mats;
@@ -2760,7 +2893,15 @@ function Onboarding({ onDone, prev }) {
     </div>
     <div class="ob-bar" role="progressbar" aria-label="Progression du questionnaire" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style=${{ width: Math.max(pct, 3) + "%" }}></i></div>
   </header>`;
-  const prog = html`<p class="ob-prog"><span>Étape ${step + 1} sur ${OB_STEPS}</span><span>${pct} %</span></p>`;
+  const prog = html`<p class="ob-prog"><span>Étape ${disp + 1} sur ${OB_STEPS}</span><span>${pct} %</span></p>`;
+
+  if (!picked) return html`<div class="min-h-screen">${head}
+    <div class="ob-wrap" style=${{ maxWidth: "760px" }}>
+      <${CoachPicker} initial=${chose ? coachId : null} top=${prog}
+        sub="Tous sont gratuits pendant la bêta. Tu pourras en changer depuis ton compte."
+        onChoose=${(id) => { setCoachId(id); setChose(true); setPicked(true); window.scrollTo(0, 0); }} />
+    </div>
+  </div>`;
 
   if (step === 7) {
     const m = mats[ci];
@@ -2771,7 +2912,7 @@ function Onboarding({ onDone, prev }) {
           title=${`Ton cours de ${m}.`}
           sub=${`${mats.length > 1 ? `Matière ${ci + 1} sur ${mats.length}. ` : ""}Colle ton cours ou dépose un fichier (PDF, Word, texte). Le quiz de niveau et tes tâches seront tirés de ce texte.`}
           cta=${ci + 1 < mats.length ? "Enregistrer et continuer" : "Terminer"}
-          onSaved=${nextCourse} skip=${nextCourse} onBack=${() => (ci > 0 ? setCi(ci - 1) : go(6))} />
+          onSaved=${nextCourse} skip=${nextCourse} onBack=${() => (ci > 0 ? setCi(ci - 1) : go(5))} />
       </div>
     </div>`;
   }
@@ -2839,22 +2980,9 @@ function Onboarding({ onDone, prev }) {
           <input id=${"ob-d" + i} type="date" min=${TODAY} class="st-input" value=${dates[m] || ""} onInput=${(e) => { setErr(""); setDates({ ...dates, [m]: e.target.value }); }} />
         </div>`)}
       <//>`}
-      ${step === 6 && html`<${React.Fragment}>
-        <div>
-          <h1 class="st-h1">Choisis ton coach.</h1>
-          <p class="st-sub">Tous sont gratuits pendant la bêta. Tu pourras en changer depuis ton compte.</p>
-        </div>
-        <div class="coach-grid" role="radiogroup" aria-label="Coachs">
-          ${COACH_IDS.map((id) => { const m = MENTORS[id]; return html`<button key=${id} type="button" role="radio" aria-checked=${coachId === id} class="coach-card" onClick=${() => setCoachId(id)}>
-            <span class="coach-top"><${CoachAv} m=${m} size=${40} /><span><span class="coach-n">${m.name}</span><span class="coach-t">${m.tag}</span></span></span>
-            <span class="coach-d">${m.desc}</span>
-            <span class="coach-q">« ${m.quote} »</span>
-          </button>`; })}
-        </div>
-      <//>`}
       ${err && html`<p class="st-err" role="alert">${err}</p>`}
       <button type="button" id="ob-next" class="cb-btn cb-gold" onClick=${next}>Continuer</button>
-      ${step > 0 && html`<div><button type="button" class="st-link" onClick=${() => go(step - 1)}>Retour</button></div>`}
+      <div><button type="button" class="st-link" onClick=${() => (step > 0 ? go(step - 1) : setPicked(false))}>Retour</button></div>
     </div>
   </div>`;
 }
