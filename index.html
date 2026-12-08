@@ -39,6 +39,7 @@
     --late-text: #E8A0A8;
     --ease: cubic-bezier(.23,1,.32,1);
     --ok: #4fbf8b;
+    --reco: #6cc193;       /* pastille « Conseillé », AA sur --ink */
     --exam: #06080b;       /* salle d'examen, plus sombre */
     --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
     --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -303,6 +304,7 @@
   .ob-bar { height: 3px; background: var(--line); }
   .ob-bar i { display: block; height: 100%; background: var(--brass); transition: width .45s var(--ease); }
   .ob-wrap { max-width: 640px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 20px; }
+  .ob-wrap.ob-pick { padding-bottom: 16px; }
   .ob-prog { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
   .ob-eye { font-size: 13.5px; color: var(--brass); margin: 0 0 8px; }
   .ob-grp { display: flex; flex-direction: column; gap: 10px; }
@@ -398,10 +400,11 @@
   .cb-cell.now { outline: 0; box-shadow: inset 0 0 0 2px var(--brass); }
   .cb-cell.exam.now, .cb-cell.ok.now { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--brass); }
   /* Choix du coach */
-  .cp { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-  .cp-stage { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 14px; align-items: center; }
-  @media (min-width: 640px) { .cp-stage { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 24px; } }
-  .cp-fig { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #1c1d20; }
+  .cp { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .cp-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cp-stage { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 14px; align-items: center; }
+  @media (min-width: 640px) { .cp-stage { grid-template-columns: 300px minmax(0, 1fr); gap: 24px; } }
+  .cp-fig { position: relative; width: 100%; aspect-ratio: 1; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #1c1d20; }
   .cp-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .cp-clip { overflow: hidden; }
   .cp-say { min-height: 72px; display: flex; flex-direction: column; gap: 6px; }
@@ -409,13 +412,13 @@
   .cp-bubble::before { content: ""; position: absolute; left: -7px; top: 22px; width: 12px; height: 12px; background: var(--panel); border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); transform: rotate(45deg); }
   @media (max-width: 420px) { .cp-bubble { font-size: 14px; padding: 12px; } }
   @keyframes cpIn { from { opacity: 0; } }
-  .cp-ai { margin: 0; font-size: 12px; color: var(--muted); }
-  .cp-hint { margin: 0; padding: 28px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 16px; }
-  .cp-tools { display: flex; justify-content: flex-end; margin-top: -8px; }
-  .cp-mute { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 13.5px; cursor: pointer; }
+  .cp-hint { margin: 0; padding: 20px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 16px; }
+  .cp-mute { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 13.5px; cursor: pointer; }
   .cp-mute:hover { color: var(--text); border-color: var(--line-2); }
   .cp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  @media (min-width: 640px) { .cp-grid { gap: 14px; max-width: 480px; } }
+  @media (min-width: 640px) { .cp-grid { gap: 14px; max-width: 400px; } }
+  .cp-col { display: grid; grid-template-rows: 24px auto; gap: 6px; min-width: 0; }
+  .cp-reco { display: flex; align-items: center; justify-content: center; margin: 0; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--reco) 45%, transparent); background: color-mix(in srgb, var(--reco) 12%, transparent); color: var(--reco); font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
   .cp-tile { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; text-align: center; font-size: 13.5px; transition: border-color .15s, transform .16s var(--ease); min-width: 0; }
   .cp-tile img { width: 100%; aspect-ratio: 1; height: auto; border-radius: 10px; display: block; background: #1c1d20; }
   .cp-tile span { overflow-wrap: anywhere; text-wrap: balance; line-height: 1.25; }
@@ -2740,7 +2743,6 @@ function CoachStage({ c, bonjour, play, muted, audioRef }) {
     </div>
     <div class="cp-say">
       <div class="cp-bubble-live" aria-live="polite">${bubble && html`<p class="cp-bubble">${c.phrase}</p>`}</div>
-      ${bubble && html`<p class="cp-ai">Voix générée par IA</p>`}
     </div>
   </div>`;
 }
@@ -2785,7 +2787,12 @@ function CoachPicker({ initial, onChoose, onBack, title, sub, top }) {
   return html`<div class="cp">
     ${top}
     <div class="cp-head">
-      <h1 class="st-h1">${title || "Choisis ton coach"}</h1>
+      <div class="cp-title">
+        <h1 class="st-h1">${title || "Choisis ton coach"}</h1>
+        ${data && html`<button type="button" class="cp-mute" aria-pressed=${mute} onClick=${toggleMute}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" />${mute ? html`<path d="m23 9-6 6M17 9l6 6" />` : html`<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />`}</svg>
+          ${mute ? "Son coupé" : "Son activé"}</button>`}
+      </div>
       ${sub && html`<p class="st-sub">${sub}</p>`}
     </div>
     ${err ? html`<p class="st-err" role="alert">Impossible de charger les coachs. Recharge la page.</p>`
@@ -2793,16 +2800,14 @@ function CoachPicker({ initial, onChoose, onBack, title, sub, top }) {
       : html`<${React.Fragment}>
         ${cur ? html`<${CoachStage} key=${cur.id + ":" + play} c=${cur} bonjour=${data.bonjour || {}} play=${play} muted=${() => muteRef.current} audioRef=${audioRef} />`
           : html`<p class="cp-hint">Touche un coach pour l'entendre se présenter.</p>`}
-        <div class="cp-tools">
-          <button type="button" class="cp-mute" aria-pressed=${mute} onClick=${toggleMute}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" />${mute ? html`<path d="m23 9-6 6M17 9l6 6" />` : html`<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />`}</svg>
-            ${mute ? "Son coupé" : "Son activé"}</button>
-        </div>
         <div class="cp-grid" role="group" aria-label="Coachs">
-          ${list.map((c) => html`<button key=${c.id} type="button" class="cp-tile" aria-pressed=${sel === c.id} onClick=${() => pick(c)}>
-            <img src=${COACH_DIR + c.portrait} alt="" width="512" height="512" />
-            <span>${c.nom}</span>
-          </button>`)}
+          ${list.map((c) => html`<div key=${c.id} class="cp-col">
+            ${c.id === "marlowe" ? html`<p class="cp-reco" id="cp-reco">Conseillé</p>` : html`<span aria-hidden="true"></span>`}
+            <button type="button" class="cp-tile" aria-pressed=${sel === c.id} aria-describedby=${c.id === "marlowe" ? "cp-reco" : undefined} onClick=${() => pick(c)}>
+              <img src=${COACH_DIR + c.portrait} alt="" width="512" height="512" />
+              <span>${c.nom}</span>
+            </button>
+          </div>`)}
         </div>
         <button type="button" id="cp-go" class="cb-btn cb-gold cp-go" disabled=${!cur} onClick=${choose}>${cur ? `Choisir ${cur.nom}` : "Choisis un coach"}</button>
         ${onBack && html`<div><button type="button" class="st-link" onClick=${() => { stop(); onBack(); }}>Retour</button></div>`}
@@ -2896,7 +2901,7 @@ function Onboarding({ onDone, prev }) {
   const prog = html`<p class="ob-prog"><span>Étape ${disp + 1} sur ${OB_STEPS}</span><span>${pct} %</span></p>`;
 
   if (!picked) return html`<div class="min-h-screen">${head}
-    <div class="ob-wrap" style=${{ maxWidth: "760px" }}>
+    <div class="ob-wrap ob-pick" style=${{ maxWidth: "760px" }}>
       <${CoachPicker} initial=${chose ? coachId : null} top=${prog}
         sub="Tous sont gratuits pendant la bêta. Tu pourras en changer depuis ton compte."
         onChoose=${(id) => { setCoachId(id); setChose(true); setPicked(true); window.scrollTo(0, 0); }} />
@@ -3725,6 +3730,7 @@ function AccountPanel({ onReset }) {
     <button type="button" id="acct-logout" disabled=${busy} onClick=${() => { setBusy(true); auth.signOut(); }} class="text-left text-muted hover:text-txt min-h-[32px]">Se déconnecter</button>
     <button type="button" id="acct-delete" disabled=${busy} onClick=${del} class="text-left hover:brightness-110 min-h-[32px]" style=${{ color: "var(--late-text)" }}>Supprimer mon compte</button>
     ${err && html`<p class="text-xs" style=${{ color: "var(--late-text)" }}>${err}</p>`}
+    <p id="acct-ai" class="text-xs text-muted">Les visuels et les voix des coachs sont générés par IA.</p>
   </div>`;
 }
 function AccountMenu() {
