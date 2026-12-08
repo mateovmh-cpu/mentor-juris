@@ -1614,9 +1614,9 @@ async function loadTask(m, partiel, profile) {
     else task = fallbackTask(m, idx);
   }
   const fb = fallbackTask(m, idx);
-  // La journée tient dans le temps disponible (« 1 h ou plus » : pas de plafond).
+  // La journée tient dans le temps disponible (« Plus de 3 h » : pas de plafond).
   const ry = (profile || {}).rythme || "";
-  const dispo = ry && !/h/.test(ry) ? rythmeMin(ry) : 0;
+  const dispo = rythmeMax(ry);
   let duree = task.duree || 30;
   let taches = (Array.isArray(task.taches) && task.taches.length ? task.taches : fb.taches).slice(0, 3).map((x) => ({ titre: x.titre, duree: x.duree || 20, outil: x.outil || "relecture", done: false }));
   if (dispo) {
@@ -2623,10 +2623,15 @@ const SUGGESTIONS = {
   "Prépa CRFPA": ["Note de synthèse", "Grand oral", "Procédure civile", "Procédure pénale", "Droit des obligations", "Libertés fondamentales", "Droit des sociétés"],
   "Autre": []
 };
-const OBJECTIFS = ["Valider", "Viser plus de 12", "Viser la mention"];
-const RYTHMES = ["15 min", "30 min", "45 min", "1 h ou plus"];
-// Minutes disponibles par jour (anciennes réponses comprises : « 2 h », « 3 h ou plus »).
-const rythmeMin = (r) => { const s = String(r || ""), n = parseInt((s.match(/\d+/) || ["60"])[0], 10); return /h/.test(s) ? n * 60 : n; };
+const OBJECTIFS = ["Avoir la moyenne (10)", "Avoir 12", "Avoir 14", "Avoir 16 et plus"];
+const RYTHMES = ["Moins de 30 min", "30 min à 1 h", "1 h à 2 h", "2 h à 3 h", "Plus de 3 h"];
+// Plafond de minutes par jour : la borne haute de la réponse (0 si pas de plafond : « Plus de 3 h », « 1 h ou plus », vide).
+const rythmeMax = (r) => {
+  const s = String(r || "");
+  if (!s || /plus/i.test(s)) return 0;
+  const m = [...s.matchAll(/(\d+)\s*(h|min)/g)].pop();
+  return m ? (m[2] === "h" ? +m[1] * 60 : +m[1]) : 0;
+};
 const OINPUT = "w-full bg-panel2 border border-line rounded-xl px-3 py-2.5 text-sm outline-none focus:border-line2";
 const clean = (s, n = 60) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 
@@ -3382,7 +3387,8 @@ function planFromBilan(setItems) {
     return d === undefined ? 1 : 1 + 7 / (d + 7);
   };
   const top = b.map((x) => ({ ...x, score: (x.status === "rouge" ? 1 : 0.5) * urg(x.matiere) })).sort((x, y) => y.score - x.score).slice(0, 6);
-  const per = Math.max(1, Math.round(rythmeMin((store.get("mj_profile", null) || {}).rythme) / 60));
+  const ryt = (store.get("mj_profile", null) || {}).rythme || "";
+  const per = Math.max(1, Math.round((rythmeMax(ryt) || (ryt ? 180 : 60)) / 60));
   const tasks = top.map((x, i) => ({ id: uid(), date: isoIn(Math.floor(i / per)), title: `Revoir ${x.chapitre} (${x.matiere})`, type: "revision", matiere: x.matiere, done: false, src: "test" }));
   setItems((xs) => [...xs.filter((i) => !(i.src === "test" && !i.done)).map((i) => i.go === "test" && !i.done ? { ...i, done: true, doneOn: TODAY } : i), ...tasks]);
   return tasks.length;

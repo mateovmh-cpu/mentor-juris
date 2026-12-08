@@ -52,19 +52,21 @@ function refsOk(s, notes) {
 }
 const clean = (s, notes, n) => { const t = tone(str(s, n)); return t && refsOk(t, notes) ? t : null; };
 
-// Temps disponible par jour, en minutes (null si inconnu ; « 1 h ou plus » n'impose pas de plafond).
+// Temps disponible par jour : borne haute de la réponse, en minutes (null si inconnu ou « Plus de 3 h »).
 function dispoMin(r) {
   const s = str(r, 30);
-  const n = parseInt((s.match(/\d+/) || [""])[0], 10);
-  if (!Number.isFinite(n) || n <= 0) return null;
-  return /h/.test(s) ? null : n;
+  if (!s || /plus/i.test(s)) return null;
+  const m = [...s.matchAll(/(\d+)\s*(h|min)/g)].pop();
+  if (!m) return null;
+  return m[2] === "h" ? Number(m[1]) * 60 : Number(m[1]);
 }
 // Niveau d'exigence selon l'objectif (anciennes réponses comprises).
 function exigence(o) {
   const s = str(o, 40).toLowerCase();
   if (/mention|16/.test(s)) return "Exigence maximale : précision des définitions, arrêts et nuances, exceptions et débats, rédaction soignée.";
-  if (/12|14/.test(s)) return "Exigence soutenue : règles et conditions précises, arrêts principaux, application rigoureuse au cas.";
-  if (/valider|10/.test(s)) return "Exigence ciblée : l'essentiel qui tombe au partiel, définitions et règles de base, méthode solide.";
+  if (/14/.test(s)) return "Exigence élevée : règles et conditions exactes, arrêts principaux et leur portée, application rigoureuse au cas.";
+  if (/12/.test(s)) return "Exigence soutenue : règles et conditions précises, arrêts essentiels, méthode appliquée sans approximation.";
+  if (/moyenne|valider|10/.test(s)) return "Exigence ciblée : l'essentiel qui tombe au partiel, définitions et règles de base, méthode solide.";
   return "";
 }
 
