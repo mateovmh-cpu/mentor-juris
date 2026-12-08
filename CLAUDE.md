@@ -15,7 +15,7 @@ SaaS pour étudiants en droit : un coach (Professeur Marlowe) qui suit l'étudia
 - Les textes légaux de landing.html (mentions, confidentialité) ne sont jamais reformulés.
 - Le lien en bio TikTok va vers /landing.html, jamais vers un lien ?invite=.
 - Aucune clé API ou secret dans le repo (les clés Anthropic sont dans les variables d'environnement Vercel).
-- Design : fond #0A0B0E, accent or #E8C87A, titres serif, texte police système, pas de dégradé ni d'emoji. Utilise /hallmark audit pour le design et emil-design-eng pour la finition.
+- Design : style de la version du 1er décembre (d60e5ee) : fond #0b0f15, accent or #d2ad63, titres et texte en police système, cartes en aplat à filet fin, lueur dorée autour de la carte du coach, lignes dorées verticales discrètes en fond. Pas d'emoji, pas de dégradé violet. Contrastes AA. Utilise /hallmark audit pour le design et emil-design-eng pour la finition.
 - Teste sur mobile (390px) et bureau (1280px), sans défilement horizontal, avant de dire que c'est fini.
 - Réponses courtes. Ne change que ce qui est demandé.
 
