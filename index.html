@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mentor Juris</title>
 <meta name="description" content="Mentor Juris : le mentor IA des étudiants en droit. Planning de révision, fiches d'arrêt, cas pratiques et examens blancs.">
-<meta name="theme-color" content="#0d1320">
+<meta name="theme-color" content="#0A0B0E">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -21,21 +21,26 @@
   /* Layout: slim top bar with discreet tab nav; Pilotage = mentor order on top, compact year tracker centred below. Apple-style system type, hairline borders. */
   :root {
     color-scheme: dark;
-    --ink: #0b0f15;        /* page ground */
+    --ink: #0A0B0E;        /* page ground */
     --panel: #11161f;      /* surfaces */
     --panel-2: #171e2a;    /* inputs, nested */
     --line: rgba(255, 255, 255, .08);   /* hairlines */
     --line-2: rgba(255, 255, 255, .16);
     --text: #e4e1d9;
     --muted: #7f8899;
-    --dim: #4f586a;
+    --dim: #7d8594;        /* AA sur tous les fonds */
     --red: #ff3b4e;        /* échéances : rouge vif */
     --red-soft: rgba(255, 59, 78, .12);
-    --brass: #d2ad63;      /* aujourd'hui, sélection */
-    --brass-soft: rgba(210, 173, 99, .12);
+    --brass: #E8C87A;      /* accent or */
+    --brass-soft: rgba(232, 200, 122, .12);
+    --gold-dim: #3B3320;
+    --late: #6E3238;       /* jour manqué : rouge sourd */
+    --late-ink: #F4D4D4;
+    --late-text: #E8A0A8;
+    --ease: cubic-bezier(.23,1,.32,1);
     --ok: #4fbf8b;
     --exam: #06080b;       /* salle d'examen, plus sombre */
-    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
     --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-mono: var(--font-body);
     --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -43,7 +48,7 @@
   html, body { background: var(--ink); color: var(--text); overflow-x: clip; }
   body { font-family: var(--font-body); font-size: 14.5px; line-height: 1.55; font-weight: 400; letter-spacing: -0.005em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  .display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+  .display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; text-wrap: balance; }
   .code { font-family: var(--font-code); font-size: 12.5px; }
   .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .eyebrow { font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
@@ -106,6 +111,97 @@
   button:active:not(:disabled), select:active { transform: translateY(1px); }
   button:disabled, input:disabled, textarea:disabled, select:disabled { cursor: not-allowed; opacity: .55; }
   .navfade { -webkit-mask-image: linear-gradient(to right, var(--ink) 88%, transparent); mask-image: linear-gradient(to right, var(--ink) 88%, transparent); }
+
+  /* ===== Coach : écran unique ===== */
+  .cb-top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--ink); border-bottom: 1px solid var(--line); }
+  .cb-top-in { max-width: 640px; margin: 0 auto; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+  .cb-logo { font-family: var(--font-display); font-size: 19px; margin-right: auto; white-space: nowrap; background: none; border: 0; color: var(--text); padding: 0; cursor: pointer; }
+  .cb-logo b { color: var(--brass); font-weight: 400; }
+  .cb-streak { font-size: 13px; color: var(--brass); white-space: nowrap; }
+  .cb-streak .s { display: none; }
+  @media (max-width: 359px) { .cb-streak .l { display: none; } .cb-streak .s { display: inline; } }
+  .cb-av { width: 32px; height: 32px; border-radius: 50%; background: var(--gold-dim); color: var(--brass); display: grid; place-items: center; font: 400 15px/1 var(--font-display); flex: none; }
+  .cb-menu { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line-2); background: transparent; color: var(--text); cursor: pointer; }
+  .cb-menu:hover { border-color: var(--muted); }
+  .cb-wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 72px max(16px, env(safe-area-inset-left, 0px)); }
+  .cb-due { padding: 28px 0 20px; }
+  .cb-due-main { font-size: 15px; color: var(--muted); margin: 0; }
+  .cb-due-main b { color: var(--text); font-weight: 500; }
+  .cb-late { margin: 6px 0 0; font-size: 14px; color: var(--late-text); }
+  .cb-card { border: 1px solid var(--line-2); border-radius: 16px; background: var(--panel); padding: 24px 20px; }
+  .cb-label { font-size: 12px; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin: 0; }
+  .cb-order { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.25; margin: 12px 0 0; text-wrap: pretty; overflow-wrap: break-word; }
+  .cb-wait { color: var(--muted); }
+  .cb-meta { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .cb-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  .cb-btns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; margin-top: 24px; }
+  .cb-btns.one { grid-template-columns: minmax(0,1fr); }
+  .cb-btn { min-height: 52px; width: 100%; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform .16s var(--ease), filter .15s, border-color .15s; }
+  .cb-gold { background: var(--brass); color: var(--ink); border: 0; }
+  .cb-gold:hover { filter: brightness(1.07); }
+  .cb-line { background: transparent; color: var(--text); border: 1px solid var(--line-2); font-weight: 500; }
+  .cb-line:hover { border-color: var(--muted); }
+  .cb-btn:active:not(:disabled) { transform: scale(.97); }
+  .cb-off, .cb-off:disabled { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); opacity: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .cb-done-text { color: var(--muted); font-size: 15px; margin: 8px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cb-corr { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .cb-corr ul { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+  .cb-corr li { padding-left: 16px; position: relative; }
+  .cb-corr li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 1px; background: var(--brass); }
+  .cb-fold { animation: cbIn .28s var(--ease) both; }
+  @keyframes cbIn { from { opacity: 0; transform: translateY(-6px); } }
+  .cb-cal-sec { margin-top: 36px; }
+  .cb-h2 { font: 400 1.25rem/1.2 var(--font-display); margin: 0; }
+  .cb-days, .cb-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .cb-days { margin-top: 14px; }
+  .cb-days span { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 4px; }
+  .cb-cal { list-style: none; margin: 0; padding: 0; }
+  .cb-cell { height: 44px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .cb-cell.ok { background: var(--brass); color: var(--ink); font-weight: 600; }
+  .cb-cell.miss { background: var(--late); color: var(--late-ink); }
+  .cb-cell.todo { background: var(--panel-2); color: var(--muted); }
+  .cb-cell.off { border: 1px solid var(--line); color: var(--muted); }
+  .cb-cell.exam { box-shadow: inset 0 0 0 2px var(--brass); color: var(--brass); font-weight: 600; }
+  .cb-cell.ok.exam { color: var(--ink); }
+  .cb-cell.now { outline: 2px solid var(--text); outline-offset: 2px; }
+  .cb-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: 13px; color: var(--muted); }
+  .cb-legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .cb-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  @media (min-width: 640px) {
+    .cb-card { padding: 32px; } .cb-order { font-size: 2rem; }
+    .cb-cell { height: 56px; } .cb-days, .cb-cal { gap: 8px; }
+  }
+  /* Écrans d'étape (accueil, collage, quiz) */
+  .st-h1 { font: 400 clamp(1.7rem, 6vw, 2.3rem)/1.15 var(--font-display); margin: 0; text-wrap: balance; }
+  .st-sub { color: var(--muted); margin: 10px 0 0; font-size: 15px; }
+  .st-input { width: 100%; min-height: 52px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; padding: 0 16px; font-size: 16px; color: var(--text); }
+  .st-input:focus-visible, .st-area:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .st-area { width: 100%; min-height: 220px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.55; color: var(--text); resize: vertical; }
+  .st-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .st-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--text); font-size: 15px; cursor: pointer; }
+  .st-chip[aria-pressed="true"] { border-color: var(--brass); background: var(--brass-soft); color: var(--text); }
+  .st-err { color: var(--late-text); font-size: 14px; margin: 0; }
+  .st-link { background: none; border: 0; color: var(--muted); font-size: 15px; cursor: pointer; padding: 12px 4px; text-decoration: underline; text-underline-offset: 3px; }
+  .st-link:hover { color: var(--text); }
+  .qz-o { width: 100%; text-align: left; min-height: 52px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); font-size: 15px; display: flex; gap: 12px; cursor: pointer; }
+  .qz-o:hover { border-color: var(--muted); }
+  .qz-o span:first-child { color: var(--muted); flex: none; }
+  /* Tiroir */
+  .dw-back { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); }
+  .dw { position: fixed; top: 0; right: 0; bottom: 0; z-index: 61; width: min(360px, 88vw); background: var(--panel); border-left: 1px solid var(--line-2); display: flex; flex-direction: column; overflow-y: auto; padding-top: env(safe-area-inset-top, 0px); animation: dwIn .24s var(--ease) both; }
+  @keyframes dwIn { from { transform: translateX(24px); opacity: 0; } }
+  .dw-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--line); min-height: 60px; }
+  .dw-item { width: 100%; text-align: left; min-height: 52px; padding: 0 20px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font-size: 16px; cursor: pointer; }
+  .dw-item:hover { background: var(--panel-2); }
+  .dw-item[aria-current="page"] { color: var(--brass); }
+  .dw-acct { margin-top: auto; padding: 20px; border-top: 1px solid var(--line); }
+  .tool-head { max-width: 72rem; margin: 0 auto; padding: 12px 16px 0; }
+  /* Écran tarif */
+  .px { position: fixed; inset: 0; z-index: 70; background: var(--ink); overflow-y: auto; }
+  .px-in { max-width: 560px; margin: 0 auto; padding: max(64px, 12vh) 20px 48px; display: flex; flex-direction: column; gap: 20px; }
+  .px-btns { display: grid; gap: 10px; }
+  .px-btns .cb-line[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
+  @media (prefers-reduced-motion: reduce) { .cb-fold, .dw { animation: none; } .cb-btn { transition: none; } }
   @media (min-resolution: 2dppx) {
     .border { border-width: .5px !important; }
     .border-b { border-bottom-width: .5px !important; }
@@ -150,7 +246,7 @@ const store = {
 const SB_URL = "https://quszlzddqwhmnrjihded.supabase.co";
 const SB_KEY = "sb_publishable_WdcG0rZi3lTWrmjq3dyS2A_bf7R0y2c";
 const SESSION_KEY = "mj_session";
-const SYNC_KEYS = ["mj_profile", "mj_items", "mj_cours", "mj_quiz", "mj_qbank", "mj_daily", "mj_mentor"];
+const SYNC_KEYS = ["mj_profile", "mj_items", "mj_cours", "mj_quiz", "mj_qbank", "mj_daily", "mj_mentor", "mj_coach"];
 
 const auth = {
   _refreshing: null,
@@ -308,28 +404,6 @@ const TYPES = {
 };
 const isDeadline = (it) => TYPES[it.type]?.deadline;
 
-function seedItems() {
-  const s = (d, title, type, matiere, done = false) => ({ id: uid(), date: isoIn(d), title, type, matiere, done, doneOn: done ? isoIn(d) : undefined });
-  return [
-    s(-4, "Fiche d'arrêt : Mercier (Civ. 20 mai 1936)", "revision", "Responsabilité civile", true),
-    s(-3, "Fiche d'arrêt : Perruche (Ass. plén. 2000)", "revision", "Responsabilité civile", true),
-    s(-2, "Relire CM séance 6 — vices du consentement", "revision", "Droit des contrats", true),
-    s(-1, "Relire les fiches de responsabilité civile", "revision", "Responsabilité civile", true),
-    s(-1, "Exercices TD 5 — clauses abusives", "tache", "Droit des contrats"),
-    s(0, "Ficher Chronopost + Faurecia", "revision", "Droit des contrats"),
-    s(0, "Relire CM séance 7", "revision", "Droit des contrats", true),
-    s(1, "Plan du commentaire Com. 29 juin 2010", "tache", "Droit des contrats"),
-    s(2, "Rédiger l'introduction du commentaire", "tache", "Droit des contrats"),
-    s(3, "Rendu TD — commentaire Com. 29 juin 2010", "td", "Droit des contrats"),
-    s(5, "Fiches : Blanco, Cadot, Terrier", "revision", "Droit administratif"),
-    s(7, "Cas pratique chronométré (3 h)", "revision", "Droit des contrats"),
-    s(10, "Rendu cas pratique — responsabilité administrative", "td", "Droit administratif"),
-    s(12, "Relecture de toutes les fiches contrats", "revision", "Droit des contrats"),
-    s(18, "Partiel — Droit des contrats", "partiel", "Droit des contrats"),
-    s(24, "Partiel — Droit administratif", "partiel", "Droit administratif"),
-  ];
-}
-
 const EXAMPLE_NOTES = `CM Droit des contrats — séance 7 (clauses limitatives)
 Arrêt Chronopost, Com. 22 oct. 1996
 - Sté Banchereau confie à Chronopost un pli (soumission à une adjudication), livraison promise avant midi le lendemain
@@ -373,7 +447,7 @@ const MENTORS = {
     tag: "Sévère · Harvard Law",
     desc: "Ordres directs, aucune excuse acceptée. Pour ceux qui veulent être poussés.",
     quote: "Une fiche non relue est une fiche perdue.",
-    prompt: "Tu es le Professeur Marlowe, mentor juridique exigeant formé à Harvard, qui coache un étudiant français en droit. Tu vouvoies, tu es direct et précis.",
+    prompt: "Tu es le Professeur Marlowe, mentor juridique exigeant formé à Harvard, qui coache un étudiant français en droit. Tu tutoies. Ton strict et sec, jamais encourageant : phrases courtes à l'impératif, aucun compliment, aucun point d'exclamation.",
   },
   vasseur: {
     name: "Claire Vasseur", short: "Vasseur", initial: "C", tone: "neutral", pro: false,
@@ -412,53 +486,6 @@ const NO_SAMPLE = "La génération fonctionne quand la page est ouverte dans Cla
 const errorText = (e) => e?.code === "no_sample" ? NO_SAMPLE : (ERRORS[e?.code] || "Échec de la génération. Relancez dans un instant.");
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
-function mentorOrder(items, tone = "strict") {
-  const pending = items.filter((i) => !i.done && !isDeadline(i));
-  const fz0 = (store.get("mj_profile", null) || {}).focus, fM = fz0 && fz0.until >= TODAY ? fz0.matiere : null;
-  const overdue = pending.filter((i) => i.date < TODAY && (!fM || i.matiere === fM)).sort((a, b) => a.date.localeCompare(b.date));
-  const deadlines = items.filter((i) => isDeadline(i) && i.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date));
-  const next = deadlines[0];
-  const todayTasks = pending.filter((i) => i.date === TODAY);
-  const fz = (store.get("mj_profile", null) || {}).focus;
-  const focusM = fz && fz.until >= TODAY ? fz.matiere : null;
-  const nextIn = next ? diffDays(TODAY, next.date) : null;
-  const strict = tone === "strict";
-
-  if (overdue.length) {
-    const o = overdue[0], late = diffDays(o.date, TODAY);
-    return { task: o,
-      order: strict ? `Terminez « ${o.title} » avant toute autre chose.` : `Commencez par « ${o.title} », qui est en retard.`,
-      why: strict
-        ? `En retard depuis ${plural(late, "jour")}.${next ? ` ${next.title} dans ${nextIn} jours : chaque retard se paie le jour J.` : ""}`
-        : `Prévue il y a ${plural(late, "jour")}. La rattraper maintenant allège le reste de la semaine.` };
-  }
-  if (todayTasks.length) {
-    const t = (focusM && todayTasks.find((i) => i.matiere === focusM)) || todayTasks.find((i) => next && i.matiere === next.matiere) || todayTasks[0];
-    const rest = todayTasks.length - 1;
-    return { task: t,
-      order: strict ? `Aujourd'hui : « ${t.title} ». Rien d'autre tant que ce n'est pas fait.` : `Priorité du jour : « ${t.title} ».`,
-      why: [next && `${next.title} dans ${plural(nextIn, "jour")}.`, rest > 0 && `Puis ${plural(rest, "autre tâche")} aujourd'hui.`].filter(Boolean).join(" ") };
-  }
-  if (next && nextIn <= 14) {
-    return { plan: true,
-      order: strict ? `Rien n'est prévu aujourd'hui et « ${next.title} » tombe dans ${nextIn} jours. Planifiez vos séances maintenant.`
-                    : `« ${next.title} » arrive dans ${nextIn} jours et rien n'est prévu aujourd'hui. Planifions quelques séances.`,
-      why: strict ? "Un jour sans plan est un jour perdu." : "Quelques séances courtes suffisent pour démarrer." };
-  }
-  return {
-    order: strict ? "Calendrier dégagé. Avancez une fiche d'arrêt aujourd'hui, même courte." : "Rien d'urgent aujourd'hui. Une fiche d'arrêt courte serait un bon usage de votre temps.",
-    why: next ? `Prochaine échéance : ${next.title}, dans ${nextIn} jours.` : "" };
-}
-
-function streakOf(items) {
-  const days = new Set(items.filter((i) => i.done && !isDeadline(i)).map((i) => i.doneOn || i.date));
-  const validatedToday = days.has(TODAY);
-  let n = 0, d = validatedToday ? 0 : -1;
-  while (days.has(isoIn(d))) { n++; d--; }
-  const week = Array.from({ length: 7 }, (_, i) => days.has(isoIn(i - 6)));
-  return { n, validatedToday, week };
-}
-
 function Spinner() {
   return html`<svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56" /></svg>`;
 }
@@ -489,74 +516,6 @@ function PageHead({ cmd, title, sub }) {
     <h1 class="display text-2xl sm:text-[1.9rem] leading-tight">${title}</h1>
     ${sub && html`<p class="text-muted max-w-[62ch]">${sub}</p>`}
   </div>`;
-}
-
-function Avatar({ mentor, size = 28 }) {
-  return html`<span class="shrink-0 rounded-full grid place-items-center font-medium text-ink"
-    style=${{ width: size, height: size, fontSize: size * 0.42, background: mentor.pro ? "linear-gradient(135deg, #e9cf94, var(--brass))" : "var(--brass)" }}
-    aria-hidden="true">${mentor.initial}</span>`;
-}
-
-function StreakBadge({ streak, compact }) {
-  const hot = streak.n > 0;
-  if (compact) {
-    return html`<span class="mono text-xs inline-flex items-center gap-1 px-2 py-1 rounded-full border border-line whitespace-nowrap shrink-0 ${hot ? "text-txt" : "text-dim"}"
-      title=${`Série de révision : ${plural(streak.n, "jour")}`}>${streak.n} j</span>`;
-  }
-  return html`<div class="flex items-center gap-3">
-    <div class="hidden sm:flex gap-[3px]" aria-hidden="true">
-      ${streak.week.map((on, i) => html`<span key=${i} class="sq" style=${on ? { background: "var(--ok)" } : { background: "var(--panel-2)" }}></span>`)}
-    </div>
-    <div class="flex flex-col items-end leading-tight">
-      <span class="text-[13px] font-medium whitespace-nowrap">Série : ${plural(streak.n, "jour")}</span>
-      <span class="text-[11px] text-right max-w-[7.5rem] ${streak.validatedToday ? "text-ok" : "text-brass"}">
-        ${streak.validatedToday ? "Validée aujourd'hui" : "Validez une tâche pour la garder"}</span>
-    </div>
-  </div>`;
-}
-
-function nextDeadline(items) {
-  const d = items.filter((i) => isDeadline(i) && i.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date))[0];
-  if (!d) return null;
-  const n = Math.round((fromIso(d.date) - fromIso(TODAY)) / 864e5);
-  return { title: d.title, n };
-}
-
-function MentorMessage({ items, mentor, streak, onDone, onPlan, onGo, planning }) {
-  const m = mentorOrder(items, mentor.tone);
-  const [read, setRead] = useState(false);
-  const dl = nextDeadline(items);
-  const btn = "btn-main";
-  return html`<section aria-labelledby="msg-h" class="coachcard rounded-2xl border bg-panel" style=${{ borderColor: "rgba(210,173,99,.35)" }}>
-    <div class="cc-head">
-      <div class="flex items-center gap-3 min-w-0">
-        <${Avatar} mentor=${mentor} size=${36} />
-        <div class="flex flex-col min-w-0 leading-tight">
-          <span id="msg-h" class="text-sm font-medium truncate">${mentor.name}</span>
-          <span class="text-xs text-muted inline-flex items-center gap-1.5 whitespace-nowrap">
-            ${!read && html`<span class="sq" style=${{ background: "var(--red)", borderRadius: "50%", width: 6, height: 6 }} aria-hidden="true"></span>`}
-            ${read ? "Message lu" : "Consigne du jour"}</span>
-        </div>
-      </div>
-      <${StreakBadge} streak=${streak} />
-    </div>
-    <div class="cc-body">
-      <p class="display cc-order">${m.order}</p>
-      ${m.why && html`<p class="cc-why">${m.why}</p>`}
-      <div class="cc-act">
-        ${m.task && (m.task.go === "cours" || m.task.go === "test") && html`<button id="msg-go" onClick=${() => onGo && onGo(m.task.go)}
-          class=${btn}>${m.task.go === "test" ? "Passer le test" : "Aller à Mes cours"}</button>`}
-        ${m.task && html`<button id="msg-done" onClick=${() => { onDone(m.task.id); setRead(true); }}
-          class=${btn}>C'est fait</button>`}
-        ${m.plan && html`<button onClick=${onPlan} disabled=${planning}
-          class=${btn}>
-          ${planning && html`<${Spinner} />`} Planifier mes révisions</button>`}
-        ${!read && html`<button onClick=${() => setRead(true)} class="btn-ghost">Compris</button>`}
-      </div>
-    </div>
-    ${dl && !(m.why || "").includes(dl.title) && html`<div class="cc-foot">
-      <span class="text-txt font-medium">${dl.title}</span>, ${dl.n === 0 ? "aujourd'hui" : dl.n === 1 ? "demain" : "dans " + dl.n + " jours"}</div>`}
-  </section>`;
 }
 
 function statusOf(it) {
@@ -804,8 +763,8 @@ Réponds uniquement en JSON : {"matiere":"string","echeance":{"date":"YYYY-MM-DD
 }
 
 const ASK_LIMIT = 5;
-function AskMentor({ items, setItems, mentor }) {
-  const [open, setOpen] = useState(false);
+function AskMentor({ items, setItems, mentor, startOpen }) {
+  const [open, setOpen] = useState(!!startOpen);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -819,7 +778,7 @@ function AskMentor({ items, setItems, mentor }) {
     setErr(""); setApplied(null);
     const q = clean(text, 400);
     if (!q) return setErr("Écris ta question au coach.");
-    if (left <= 0) return setErr("Tu as posé tes " + ASK_LIMIT + " questions du jour. Reviens demain.");
+    if (left <= 0) return setErr(ERRORS.beta_limit);
     setBusy(true);
     try {
       const prof = store.get("mj_profile", null) || {};
@@ -835,7 +794,7 @@ Règles :
 - Si l'étudiant demande de réorganiser, d'ajouter ou de décaler quelque chose, propose-le dans "changes" (6 au plus). Sinon "changes" est vide.
 - "add" crée une séance de révision (date entre aujourd'hui et dans 90 jours, titre de 60 caractères max). "move" change la date d'une tâche existante avec son id. Ne touche jamais à une échéance (partiel, contrôle, TD).
 - Tu n'inventes ni règle de droit, ni date d'examen, ni information absente de la liste ci-dessus. Si tu ne sais pas, dis-le et demande la précision.
-- Réponds uniquement en JSON : {"message":"string","changes":[{"op":"add","date":"YYYY-MM-DD","titre":"string","matiere":"string"},{"op":"move","id":"string","date":"YYYY-MM-DD"}]}`, undefined, "claude-haiku-5-5");
+- Réponds uniquement en JSON : {"message":"string","changes":[{"op":"add","date":"YYYY-MM-DD","titre":"string","matiere":"string"},{"op":"move","id":"string","date":"YYYY-MM-DD"}]}`, undefined, "claude-haiku-5-5", "ask");
       const msg = clean(data && data.message, 500);
       if (!msg) throw { code: "failed" };
       const ids = new Set(items.filter((i) => !i.done && !isDeadline(i)).map((i) => i.id));
@@ -845,6 +804,7 @@ Règles :
       const n = used + 1; setUsed(n); store.set("mj_ask", { date: TODAY, n });
       setReply({ q, msg, changes }); setText("");
     } catch (e) {
+      if (e && e.code === "beta_limit") { setUsed(ASK_LIMIT); store.set("mj_ask", { date: TODAY, n: ASK_LIMIT }); }
       setErr(e && e.code ? errorText(e) : "Le coach n'a pas pu répondre. Réessaie dans un instant.");
     } finally { setBusy(false); }
   };
@@ -880,93 +840,6 @@ Règles :
     ${err && html`<p class="ask-err">${err}</p>`}
     <div class="cc-act"><button type="button" id="ask-send" onClick=${send} disabled=${busy || left <= 0} class="btn-main">${busy && html`<${Spinner} />`} ${busy ? "Le coach réfléchit…" : "Demander"}</button></div>
   </section>`;
-}
-
-function Semaines({ items, selected, setSelected }) {
-  const byDate = useMemo(() => {
-    const m = {};
-    for (const it of items) (m[it.date] ||= []).push(it);
-    return m;
-  }, [items]);
-  const start = fromIso(TODAY);
-  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-  const days = Array.from({ length: 35 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return toIso(d); });
-  const names = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-  const list = byDate[selected] || [];
-  const summary = list.length ? [list.find(isDeadline)?.title, `${list.filter((i) => !isDeadline(i)).length} tâche(s)`].filter(Boolean).join(", ") : "rien de prévu";
-  return html`<section aria-labelledby="sem-h" class="rounded-2xl border border-line bg-panel sem-card">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-      <h2 id="sem-h" class="display text-xl">Les cinq prochaines semaines</h2>
-      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-        ${[["deadline", "échéance ou retard"], ["done", "validé"], ["todo", "à faire"]].map(([k, l]) => html`<span key=${k} class="inline-flex items-center gap-1.5"><span class="sq" style=${CELL[k]}></span>${l}</span>`)}
-      </div>
-    </div>
-    <div class="overflow-x-auto -mx-1 px-1 pb-1" role="region" aria-label="Calendrier, défilable" tabindex="0">
-      <div class="sem-grid" role="grid">
-        ${names.map((n) => html`<span key=${n} class="sem-day">${n}</span>`)}
-        ${days.map((iso) => {
-          const st = dayState(byDate[iso] || [], iso);
-          const ring = iso === TODAY ? "0 0 0 2px var(--brass)" : iso === selected ? "0 0 0 2px var(--text)" : null;
-          const style = { ...CELL[st], ...(ring ? { boxShadow: [CELL[st].boxShadow, ring].filter(Boolean).join(",") } : null) };
-          const lit = st === "deadline" || st === "late" || st === "done" || st === "partial";
-          return html`<button key=${iso} role="gridcell" aria-selected=${iso === selected}
-            aria-label=${`${longDate(iso)} : ${STATE_LABEL[st]}`} onClick=${() => setSelected(iso)}
-            class="sem-cell${lit ? " lit" : ""}" style=${style}>${fromIso(iso).getDate()}</button>`;
-        })}
-      </div>
-    </div>
-    <p class="text-sm text-muted"><span class="capitalize text-txt">${shortDate(selected)}</span>, ${summary}</p>
-  </section>`;
-}
-
-function Pilotage({ items, setItems, sample, setPage, mentor, streak }) {
-  const [selected, setSelected] = useState(TODAY);
-  const [planning, setPlanning] = useState(false);
-  const [error, setError] = useState("");
-
-  const toggle = (id) => setItems((xs) => xs.map((i) => i.id === id ? { ...i, done: !i.done, doneOn: i.done ? undefined : TODAY } : i));
-  const done = (id) => setItems((xs) => xs.map((i) => i.id === id ? { ...i, done: true, doneOn: TODAY } : i));
-  const remove = (id) => setItems((xs) => xs.filter((i) => i.id !== id));
-  const add = (it) => setItems((xs) => [...xs, { id: uid(), done: false, matiere: "", ...it }]);
-
-  const plan = async () => {
-    setError(""); setPlanning(true);
-    try {
-      const deadlines = items.filter((i) => isDeadline(i) && i.date >= TODAY).map((i) => `${i.date} : ${i.title} (${i.matiere})`).join("\n");
-      const existing = items.filter((i) => !isDeadline(i) && i.date >= TODAY).map((i) => `${i.date} : ${i.title}`).join("\n") || "aucune";
-      const data = await askJson(sample, `${MENTOR}
-Aujourd'hui : ${TODAY}. Construis des séances de révision jusqu'aux échéances ci-dessous : répétition espacée, fiches d'arrêt, cas pratiques chronométrés, un examen blanc avant chaque partiel. Au plus 2 séances par jour, 12 au total, dates entre demain et la veille de chaque échéance, sans doublon avec les séances existantes.
-ÉCHÉANCES :
-${deadlines}
-SÉANCES EXISTANTES :
-${existing}
-Réponds uniquement avec un tableau JSON : [{"date":"YYYY-MM-DD","titre":"séance précise et actionnable (max 60 caractères)","matiere":"nom de la matière","type":"revision"}]`);
-      if (Array.isArray(data)) {
-        const added = data.map((d) => ({ id: uid(), date: d.date, title: d.titre, type: "revision", matiere: d.matiere || "Droit des contrats", done: false }));
-        setItems((xs) => [...xs, ...added]);
-      }
-    } catch (e) {
-      setError(errorText(e));
-    } finally {
-      setPlanning(false);
-    }
-  };
-
-  return html`<div class="flex flex-col gap-6">
-    <${MentorMessage} items=${items} mentor=${mentor} streak=${streak} onDone=${done} onPlan=${plan} onGo=${(g) => setPage(g || "cours")} planning=${planning} />
-    ${error && html`<div class="rounded-xl p-4 border border-red/30 bg-red-soft text-red text-sm">${error}</div>`}
-    <${AskMentor} items=${items} setItems=${setItems} mentor=${mentor} />
-    <${Semaines} items=${items} selected=${selected} setSelected=${setSelected} />
-    <${DayRail} items=${items} selected=${selected} onToggle=${toggle} onAdd=${add} onRemove=${remove} />
-    <details class="rounded-2xl border border-line bg-panel">
-      <summary class="more-sum">Voir l'année et les autres outils du jour</summary>
-      <div class="px-3 sm:px-5 pb-5 flex flex-col gap-6">
-        <${Tracker} items=${items} selected=${selected} setSelected=${setSelected} />
-        <${PriorityBox} items=${items} setItems=${setItems} sample=${sample} />
-        <${DailyQuestion} />
-      </div>
-    </details>
-  </div>`;
 }
 
 function FichesArrêt({ sample }) {
@@ -1372,125 +1245,539 @@ Réponds uniquement en JSON valide :
   </div>`;
 }
 
-function App() {
-  const [page, setPage] = useState("pilotage");
-  const [mentorKey, setMentorKey] = useState(() => store.get("mj_mentor", "marlowe"));
-  const [items, setItems] = useState(() => store.get("mj_items", seedItems()));
-  const [sample, setSample] = useState(null);
-  const [sampleState, setSampleState] = useState("checking");
+/* ===== Coach : données ===== */
+const COACH_KEY = "mj_coach";
+const getCoach = () => { const c = store.get(COACH_KEY, null); return c && typeof c === "object" ? c : {}; };
+function patchCoach(fn) { const c = getCoach(); const n = { ...c, ...fn(c) }; store.set(COACH_KEY, n); return n; }
 
-  const mentor = MENTORS[mentorKey];
+// Événements d'usage (table events, RLS : chacun n'écrit que les siens). Jamais bloquant.
+function track(name, value) {
+  const s = auth.session();
+  if (!s || !s.user) return;
+  auth.token().then((t) => fetch(SB_URL + "/rest/v1/events", {
+    method: "POST", keepalive: true,
+    headers: { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ user_id: s.user.id, name, value: value == null ? null : String(value).slice(0, 64) })
+  })).catch(() => {});
+}
+
+const COURSE_MAX = 3;
+const baseCourse = (m) => String(m).replace(/ \(partie \d+\)$/, "");
+function coachCourses() {
+  const out = [];
+  for (const [k, v] of Object.entries(getCours())) {
+    const b = baseCourse(k);
+    if (v && (v.notes || "").trim().length >= 40 && !out.includes(b)) out.push(b);
+  }
+  return out;
+}
+const courseText = (m) => { const c = getCours(); return Object.keys(c).filter((k) => baseCourse(k) === m).map((k) => c[k].notes || "").join("\n\n"); };
+function nextPartiel(m, items) {
+  return items.filter((i) => i.type === "partiel" && i.matiere === m && i.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+}
+// Une seule consigne active : le cours dont le partiel arrive le premier.
+function pickActive(courses, items, profile) {
+  const dated = courses.map((m) => [m, nextPartiel(m, items)]).filter(([, p]) => p).sort((a, b) => a[1].date.localeCompare(b[1].date));
+  if (dated.length) return dated[0][0];
+  if (profile && courses.includes(profile.matiere)) return profile.matiere;
+  return courses[0];
+}
+const dayIndex = (coach) => Math.max(0, diffDays(coach.start || TODAY, TODAY));
+function coachStreak(coach) {
+  const d = coach.days || {};
+  let n = 0, k = d[TODAY] ? 0 : -1;
+  while (d[isoIn(k)]) { n++; k--; }
+  return n;
+}
+// Jours manqués des 7 derniers jours (depuis le début du suivi). Un jour manqué reste manqué.
+function missedRecent(coach) {
+  const d = coach.days || {}, start = coach.start || TODAY;
+  let n = 0;
+  for (let k = -7; k <= -1; k++) { const iso = isoIn(k); if (iso >= start && !d[iso]) n++; }
+  return n;
+}
+function notesWindow(m, idx, size = 12000) {
+  const t = courseText(m);
+  if (t.length <= size) return t;
+  const parts = chunkText(t, size);
+  return parts[idx % parts.length];
+}
+function notesSample(m, size = 12000) {
+  const t = courseText(m);
+  if (t.length <= size) return t;
+  const n = 5, w = Math.floor(size / n);
+  return Array.from({ length: n }, (_, i) => t.slice(Math.floor((i * (t.length - w)) / (n - 1)), Math.floor((i * (t.length - w)) / (n - 1)) + w)).join("\n[…]\n");
+}
+
+// Consignes de repli : construites sur le plan du cours collé, sans aucune référence inventée.
+const shortTitle = (h) => h.split(/\s+/).slice(0, 8).join(" ").replace(/[«»"]/g, "");
+function headingsOf(m) {
+  const fromDigest = Object.entries(getCours()).filter(([k, v]) => baseCourse(k) === m && v && v.digest).flatMap(([, v]) => v.digest.plan || []);
+  if (fromDigest.length) return fromDigest.map(shortTitle).filter((h) => h.length >= 4);
+  const re = /^(?:[IVX]+[.)\-–]|[A-H][.)]|\d+[.)]|§|chapitre|section|titre|partie|sous-section)\s*/i;
+  const lines = courseText(m).split("\n").map((x) => x.trim()).filter((x) => x.length >= 6 && x.length <= 80 && re.test(x));
+  return [...new Set(lines.map((x) => shortTitle(x.replace(re, "").replace(/[:.\s]+$/, "")).trim()).filter((x) => x.length >= 4))].slice(0, 40);
+}
+const REPLI = [
+  (h) => ({ consigne: `Reprends « ${h} ». Récite le plan sans notes. Vérifie ensuite dans ton cours.`, courte: `Récite « ${h} ». Sans notes.`, duree: 30,
+    correction: [`Le plan de « ${h} », dans l'ordre.`, "Chaque notion définie en une phrase.", "Chaque oubli noté, puis relu."] }),
+  (h) => ({ consigne: `Rédige une fiche sur « ${h} ». Une page. Ne recopie pas le cours.`, courte: `Une fiche sur « ${h} ». Une page.`, duree: 40,
+    correction: ["Une définition par notion clé.", "Les règles et leurs conditions, sans paraphrase.", "La fiche relue contre le cours."] }),
+  (h) => ({ consigne: `Écris trois questions de partiel sur « ${h} ». Réponds par écrit. Sans notes.`, courte: `Trois questions sur « ${h} ». Réponds.`, duree: 45,
+    correction: ["Trois questions précises, pas des généralités.", "Des réponses appuyées sur le cours.", "Les erreurs corrigées avec le cours."] }),
+  (h) => ({ consigne: `Explique « ${h} » à voix haute. Dix minutes. Compare ensuite avec ton cours.`, courte: `Explique « ${h} ». Dix minutes.`, duree: 20,
+    correction: ["Une explication sans lire tes notes.", "Les notions dans le bon ordre.", "Les écarts avec le cours repérés."] }),
+];
+function fallbackTask(m, idx) {
+  const hs = headingsOf(m);
+  const h = hs.length ? hs[idx % hs.length] : shortTitle(m);
+  return REPLI[idx % REPLI.length](h);
+}
+
+async function coachApi(body) {
+  const t = await auth.token();
+  let r;
+  try { r = await fetch("/api/coach", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(body) }); }
+  catch { throw { code: "network" }; }
+  if (!r.ok) throw { code: r.status === 401 ? "auth" : "failed" };
+  return r.json();
+}
+
+// Consigne du jour : cache local → serveur (une génération par jour et par cours) → consigne en cache → repli.
+async function loadTask(m, partiel, profile) {
+  const c = getCoach();
+  const cur = (c.tasks || {})[TODAY];
+  if (cur && cur.course === m) return cur;
+  const idx = dayIndex(c);
+  const calib = (c.calib || {})[m];
+  const prev = (c.tasks || {})[isoIn(-1)];
+  let task = null, src = "repli", limited = null;
+  try {
+    const d = await coachApi({
+      action: "task", course: m, notes: notesWindow(m, idx), partiel: partiel ? partiel.date : null,
+      missed: missedRecent(c), niveau: (profile || {}).niveau || "",
+      calib: calib && Number.isFinite(calib.score) ? { score: calib.score, total: calib.total, wrong: calib.wrong || [] } : null,
+      previous: prev && prev.course === m ? prev.consigne : ""
+    });
+    if (d && d.limited) limited = d.limited;
+    else if (d && d.task) { task = d.task; src = "coach"; }
+  } catch {}
+  if (!task) {
+    const recent = Object.entries(c.tasks || {}).filter(([iso, t]) => iso < TODAY && iso >= isoIn(-3) && t.course === m && t.src === "coach" && t.state !== "done").sort((a, b) => b[0].localeCompare(a[0]))[0];
+    if (recent) { task = recent[1]; src = "cache"; }
+    else task = fallbackTask(m, idx);
+  }
+  const fb = fallbackTask(m, idx);
+  const t = {
+    course: m, consigne: task.consigne, courte: task.courte || task.consigne, duree: task.duree || 30,
+    correction: (task.correction && task.correction.length ? task.correction : fb.correction).slice(0, 3),
+    src, state: "open", limited
+  };
+  patchCoach((x) => {
+    const tasks = Object.fromEntries(Object.entries(x.tasks || {}).filter(([iso]) => iso >= isoIn(-21)));
+    return { tasks: { ...tasks, [TODAY]: t } };
+  });
+  return t;
+}
+
+/* ===== Coach : interface ===== */
+function useNow(ms) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(t); }, [ms]);
+  return now;
+}
+
+function CoachBar({ coach, onMenu, menuOpen, onHome }) {
+  const n = coachStreak(coach);
+  return html`<header class="cb-top">
+    <div class="cb-top-in">
+      <button type="button" class="cb-logo" onClick=${onHome} aria-label="Mentor Juris, consigne du jour">Mentor <b>Juris</b></button>
+      <span class="cb-streak" aria-label=${`Série : ${plural(n, "jour")}`}><span class="l">Série : ${plural(n, "jour")}</span><span class="s" aria-hidden="true">${n} j</span></span>
+      <span class="cb-av" title="Professeur Marlowe" aria-hidden="true">M</span>
+      <button type="button" id="cb-menu" class="cb-menu" onClick=${onMenu} aria-label="Ouvrir les outils" aria-expanded=${menuOpen} aria-controls="cb-drawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </header>`;
+}
+
+function Countdown() {
+  const now = useNow(30000);
+  const d = new Date(now), mid = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+  const left = mid - now;
+  useEffect(() => { if (left <= 0 && document.visibilityState === "visible") location.reload(); }, [left <= 0]);
+  const tm = Math.max(1, Math.ceil(left / 60000)), h = Math.floor(tm / 60), m = tm % 60;
+  const txt = h > 0 ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
+  return html`<button type="button" class="cb-btn cb-off" disabled aria-label=${`Prochaine consigne demain, dans ${txt}`}>Demain · dans ${txt}</button>`;
+}
+
+function CoachCalendar({ coach, partiel }) {
+  const start = fromIso(isoIn(-14));
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const days = Array.from({ length: 35 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return toIso(d); });
+  const done = coach.days || {}, begin = coach.start || TODAY;
+  const LBL = { ok: "validé", miss: "manqué", todo: "à venir", off: "avant le début du suivi" };
+  return html`<section class="cb-cal-sec" aria-labelledby="cb-cal-h">
+    <h2 id="cb-cal-h" class="cb-h2">Cinq semaines</h2>
+    <div class="cb-days" aria-hidden="true">${["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map((n) => html`<span key=${n}>${n}</span>`)}</div>
+    <ol class="cb-cal" aria-label="Calendrier des cinq semaines">
+      ${days.map((iso) => {
+        const st = done[iso] ? "ok" : iso < begin ? "off" : iso < TODAY ? "miss" : "todo";
+        const exam = partiel && partiel.date === iso;
+        const label = `${longDate(iso)} : ${LBL[st]}${exam ? ", partiel" : ""}${iso === TODAY ? ", aujourd'hui" : ""}`;
+        return html`<li key=${iso} class=${`cb-cell ${st}${exam ? " exam" : ""}${iso === TODAY ? " now" : ""}`} aria-label=${label}>${fromIso(iso).getDate()}</li>`;
+      })}
+    </ol>
+    <div class="cb-legend">
+      <span><i style=${{ background: "var(--brass)" }}></i>Validé</span>
+      <span><i style=${{ background: "var(--late)" }}></i>Manqué</span>
+      <span><i style=${{ background: "var(--panel-2)", boxShadow: "inset 0 0 0 1px var(--line-2)" }}></i>À venir</span>
+      <span><i style=${{ boxShadow: "inset 0 0 0 2px var(--brass)" }}></i>Partiel</span>
+    </div>
+  </section>`;
+}
+
+function CoachMain({ active, partiel, profile, coach, setCoach, onPrice }) {
+  const task = (coach.tasks || {})[TODAY];
+  const ready = !!(task && task.course === active);
+  useEffect(() => {
+    if (ready) return;
+    let on = true;
+    loadTask(active, partiel, profile).then(() => { if (on) setCoach(getCoach()); });
+    return () => { on = false; };
+  }, [active, ready]);
+  useEffect(() => {
+    if (ready && coach.viewed !== TODAY) { track("task_viewed", active.slice(0, 64)); setCoach(patchCoach(() => ({ viewed: TODAY }))); }
+  }, [ready]);
+
+  const done = () => {
+    const n = patchCoach((c) => ({
+      days: { ...(c.days || {}), [TODAY]: 1 },
+      tasks: { ...(c.tasks || {}), [TODAY]: { ...task, state: "done" } },
+      corrections: (c.corrections || 0) + 1
+    }));
+    setCoach(n);
+    track("task_done", task.src);
+    if (n.corrections >= 2 && !n.priceAsked) onPrice();
+  };
+  const understood = () => {
+    setCoach(patchCoach((c) => ({ tasks: { ...(c.tasks || {}), [TODAY]: { ...task, state: "understood" } } })));
+    track("task_understood");
+  };
+
+  const n = partiel ? diffDays(TODAY, partiel.date) : null;
+  const when = n === null ? "" : n === 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`;
+  const missed = missedRecent(coach);
+  const state = ready ? task.state : "loading";
+
+  return html`<main class="cb-wrap">
+    <div class="cb-due">
+      <p class="cb-due-main"><b>Partiel — ${active}</b> · ${when}</p>
+      ${missed > 0 && html`<p class="cb-late">${plural(missed, "jour")} à rattraper</p>`}
+    </div>
+    <section class="cb-card" aria-labelledby="cb-label" aria-live="polite">
+      ${state === "done" ? html`<div class="cb-fold">
+        <p id="cb-label" class="cb-label">CONSIGNE DU JOUR · FAITE</p>
+        <p class="cb-done-text">${task.consigne}</p>
+        <div class="cb-corr">
+          <p class="cb-label">CORRECTION</p>
+          <ul>${task.correction.map((l, i) => html`<li key=${i}>${l}</li>`)}</ul>
+        </div>
+        <div class="cb-btns one"><${Countdown} /></div>
+      </div>` : html`<div>
+        <p id="cb-label" class="cb-label">CONSIGNE DU JOUR</p>
+        ${state === "loading"
+          ? html`<p class="cb-order cb-wait">Le coach prépare ta consigne.</p>`
+          : html`<p class="cb-order" id="cb-order">${state === "understood" ? task.courte : task.consigne}</p>
+            <p class="cb-meta">Durée estimée : ${task.duree} min</p>
+            ${task.limited === "courses" && html`<p class="cb-note">Limite de la bêta atteinte : ${COURSE_MAX} cours maximum.</p>`}
+            <div class=${"cb-btns" + (state === "understood" ? " one" : "")}>
+              <button type="button" id="cb-done" class="cb-btn cb-gold" onClick=${done}>C'est fait</button>
+              ${state === "open" && html`<button type="button" id="cb-ok" class="cb-btn cb-line" onClick=${understood}>Compris</button>`}
+            </div>`}
+      </div>`}
+    </section>
+    <${CoachCalendar} coach=${coach} partiel=${partiel} />
+  </main>`;
+}
+
+// Écran de fin de 2e correction : aucun paiement, une question sur le tarif envisagé.
+function PriceScreen({ onClose }) {
+  const [ans, setAns] = useState(null);
+  const first = useRef(null);
+  useEffect(() => { if (first.current) first.current.focus(); const k = (e) => { if (e.key === "Escape") onClose(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  const pick = (v) => { if (ans) return; setAns(v); track("price_answer", v); patchCoach(() => ({ price: v })); };
+  const OPTS = [["correct", "Correct"], ["trop_cher", "Trop cher"], ["non", "Je ne paierais pas"]];
+  return html`<div class="px" role="dialog" aria-modal="true" aria-labelledby="px-h">
+    <div class="px-in">
+      <h1 id="px-h" class="st-h1">Mentor Juris est gratuit pendant la bêta. Tu ne paies rien aujourd'hui.</h1>
+      <p class="st-sub" id="px-q">Tarif envisagé après la bêta : 39 €/an ou 9,90 €/mois. Il te paraît :</p>
+      <div class="px-btns" role="group" aria-labelledby="px-q">
+        ${OPTS.map(([v, l], i) => html`<button key=${v} type="button" ref=${i === 0 ? first : null} class="cb-btn cb-line" aria-pressed=${ans === v} onClick=${() => pick(v)}>${l}</button>`)}
+      </div>
+      ${ans && html`<p class="st-sub" role="status">Réponse notée.</p>`}
+      <div><button type="button" id="px-go" class="st-link" onClick=${onClose}>Continuer</button></div>
+    </div>
+  </div>`;
+}
+
+function StepShell({ children }) {
+  return html`<main class="cb-wrap"><div class="flex flex-col gap-5 pt-8 sm:pt-12">${children}</div></main>`;
+}
+
+// Collage du cours : texte, bouton Coller, ou fichier.
+function CoursePaste({ matiere, title, sub, cta, onSaved, onBack }) {
+  const [text, setText] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState("");
+  const area = useRef(null);
+  const paste = async () => {
+    setErr("");
+    try { const t = await navigator.clipboard.readText(); if (t && t.trim()) setText((x) => (x ? x + "\n\n" : "") + t); else setErr("Le presse-papiers est vide. Copie ton cours, puis recommence."); }
+    catch { if (area.current) area.current.focus(); setErr("Collage bloqué par le navigateur. Colle directement dans le champ."); }
+  };
+  const file = async (f) => {
+    if (!f) return;
+    setErr(""); setBusy("Lecture du fichier.");
+    try { const t = (await readFileText(f)).trim(); if (t) setText((x) => (x ? x + "\n\n" : "") + t); else setErr("Fichier vide."); }
+    catch (e) { setErr(fileErrorText(e).replace(/^./, (c) => c.toUpperCase())); }
+    setBusy("");
+  };
+  const save = () => {
+    const t = text.trim();
+    if (t.length < 200) return setErr("Colle au moins une page de cours.");
+    const { cours } = placeCours(getCours(), matiere, t.slice(0, COURS_CAP * COURS_MAX_PARTS));
+    if (!saveCours(cours)) return setErr("Le stockage du navigateur est plein. Raccourcis ton cours.");
+    refreshContext();
+    track("course_pasted", String(t.length));
+    onSaved();
+  };
+  return html`<${StepShell}>
+    <h1 class="st-h1">${title || "Colle ton cours. Le coach s'occupe du reste."}</h1>
+    ${sub && html`<p class="st-sub">${sub}</p>`}
+    <label class="sr-only" htmlFor="cp-text">Ton cours de ${matiere}</label>
+    <textarea id="cp-text" ref=${area} class="st-area" value=${text} onInput=${(e) => { setErr(""); setText(e.target.value); }} placeholder=${`Ton cours de ${matiere} : plan, notes de CM, fiches.`}></textarea>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" id="cp-paste" class="cb-btn cb-line" style=${{ width: "auto", padding: "0 20px" }} onClick=${paste}>Coller</button>
+      <label class="cb-btn cb-line inline-flex items-center justify-center" style=${{ width: "auto", padding: "0 20px" }}>Fichier
+        <input type="file" accept=${FILE_ACCEPT} class="sr-only" onChange=${(e) => { file(e.target.files[0]); e.target.value = ""; }} /></label>
+    </div>
+    ${busy && html`<p class="st-sub" role="status">${busy}</p>`}
+    ${err && html`<p class="st-err" role="alert">${err}</p>`}
+    <button type="button" id="cp-save" class="cb-btn cb-gold" onClick=${save}>${cta || "Envoyer au coach"}</button>
+    ${onBack && html`<div><button type="button" class="st-link" onClick=${onBack}>Retour</button></div>`}
+    <p class="text-xs text-muted">Ton cours est enregistré sur ton compte. Il est envoyé à une IA (Anthropic) pour préparer tes consignes. L'IA peut se tromper : vérifie les références. <a href="/landing.html#confidentialite" target="_blank" rel="noopener" class="underline" style=${{ color: "var(--brass)" }}>Confidentialité</a></p>
+  <//>`;
+}
+
+function PartielGate({ matiere, onSaved, setItems }) {
+  const [date, setDate] = useState("");
+  const [err, setErr] = useState("");
+  const save = () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setErr("Entre la date du partiel.");
+    if (date < TODAY) return setErr("Cette date est passée.");
+    setItems((xs) => [...xs, { id: uid(), date, title: "Partiel — " + matiere, type: "partiel", matiere, done: false }]);
+    onSaved();
+  };
+  return html`<${StepShell}>
+    <h1 class="st-h1">Ton partiel de ${matiere}. La date.</h1>
+    <label class="sr-only" htmlFor="pg-date">Date du partiel</label>
+    <input id="pg-date" type="date" min=${TODAY} value=${date} onInput=${(e) => { setErr(""); setDate(e.target.value); }} class="st-input" />
+    ${err && html`<p class="st-err" role="alert">${err}</p>`}
+    <button type="button" id="pg-save" class="cb-btn cb-gold" onClick=${save}>Continuer</button>
+  <//>`;
+}
+
+// Quiz de calibrage : 5 questions à choix unique, générées une fois par cours, sans correction pendant le quiz.
+function Calibration({ course, setCoach, onDone }) {
+  const saved = ((getCoach().calib || {})[course]) || {};
+  const [qs, setQs] = useState(saved.questions || null);
+  const [idx, setIdx] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [score, setScore] = useState(null);
+  const skip = () => { setCoach(patchCoach((c) => ({ calib: { ...(c.calib || {}), [course]: { skipped: TODAY, retried: !!(saved.skipped) } } }))); onDone(); };
+  useEffect(() => {
+    if (qs) return;
+    let on = true;
+    coachApi({ action: "quiz", course, notes: notesSample(course) })
+      .then((d) => {
+        if (!on) return;
+        if (d && Array.isArray(d.questions) && d.questions.length >= 3) {
+          setCoach(patchCoach((c) => ({ calib: { ...(c.calib || {}), [course]: { questions: d.questions } } })));
+          setQs(d.questions);
+        } else skip();
+      })
+      .catch(() => { if (on) skip(); });
+    return () => { on = false; };
+  }, []);
+  const choose = (i) => {
+    const a = [...answers, i];
+    setAnswers(a);
+    if (a.length < qs.length) { setIdx(a.length); return; }
+    const ok = a.map((x, k) => x === qs[k].bonne);
+    const s = ok.filter(Boolean).length;
+    const wrong = [...new Set(qs.filter((q, k) => !ok[k]).map((q) => q.chapitre))];
+    setCoach(patchCoach((c) => ({
+      calib: { ...(c.calib || {}), [course]: { questions: qs, answers: a, score: s, total: qs.length, wrong, at: TODAY } },
+      days: { ...(c.days || {}), [TODAY]: 1 }
+    })));
+    const st = getQuiz();
+    qs.forEach((q, k) => st.results.push({ id: uid(), matiere: course, chapitre: q.chapitre, ok: ok[k], idk: false, date: TODAY, q: q.q.slice(0, 160), calib: true }));
+    st.results = st.results.slice(-400);
+    saveQuiz(st);
+    refreshContext();
+    track("quiz_done", `${s}/${qs.length}`);
+    setScore(s);
+    setTimeout(onDone, 1800);
+  };
+  if (score !== null) return html`<${StepShell}><h1 class="st-h1" role="status" id="qz-score">${score}/${qs.length} — le coach ajuste</h1><//>`;
+  if (!qs) return html`<${StepShell}><p class="st-sub flex items-center gap-2" role="status"><${Spinner} /> Le coach prépare 5 questions.</p><//>`;
+  const q = qs[idx];
+  return html`<${StepShell}>
+    <p class="st-sub" style=${{ marginTop: 0 }}>Calibrage · question ${idx + 1} sur ${qs.length}</p>
+    <h1 class="st-h1" id="qz-q" style=${{ fontSize: "1.45rem", lineHeight: 1.3 }}>${q.q}</h1>
+    <div class="flex flex-col gap-2" role="group" aria-labelledby="qz-q">
+      ${q.choix.map((c, i) => html`<button key=${idx + "-" + i} type="button" class="qz-o" onClick=${() => choose(i)}><span>${"ABCD"[i]}</span><span>${c}</span></button>`)}
+    </div>
+  <//>`;
+}
+
+const TOOLS = [
+  { id: "fiches", label: "Fiches d'arrêt" },
+  { id: "cas", label: "Cas pratiques" },
+  { id: "qcm", label: "QCM" },
+  { id: "notes", label: "Notes de cours" },
+  { id: "bilan", label: "Bilan" },
+  { id: "examen", label: "Cellule d'examen" },
+  { id: "question", label: "Question au coach" },
+  { id: "planning", label: "Planning" },
+];
+
+function Drawer({ page, onPick, onClose, onReset }) {
+  const panel = useRef(null);
+  useEffect(() => {
+    const prev = document.activeElement;
+    const first = panel.current && panel.current.querySelector("button");
+    if (first) first.focus();
+    const key = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); onClose(); }
+      if (e.key === "Tab" && panel.current) {
+        const f = [...panel.current.querySelectorAll("button:not([disabled]), a[href]")];
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("keydown", key); if (prev && prev.focus) prev.focus(); };
+  }, []);
+  return html`<${React.Fragment}>
+    <div class="dw-back" onClick=${onClose} aria-hidden="true"></div>
+    <nav id="cb-drawer" class="dw" ref=${panel} role="dialog" aria-modal="true" aria-label="Outils">
+      <div class="dw-head"><span class="cb-label">OUTILS</span>
+        <button type="button" class="cb-menu" style=${{ border: 0 }} onClick=${onClose} aria-label="Fermer les outils">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <button type="button" class="dw-item" aria-current=${page === "coach" ? "page" : null} onClick=${() => onPick("coach")}>Consigne du jour</button>
+      ${TOOLS.map((t) => html`<button key=${t.id} type="button" class="dw-item" aria-current=${page === t.id ? "page" : null} onClick=${() => onPick(t.id)}>${t.label}</button>`)}
+      <div class="dw-acct"><${AccountPanel} onReset=${() => { onClose(); onReset(); }} /></div>
+    </nav>
+  <//>`;
+}
+
+function PlanningPage({ items, setItems, sample }) {
+  const [selected, setSelected] = useState(TODAY);
+  const toggle = (id) => setItems((xs) => xs.map((i) => i.id === id ? { ...i, done: !i.done, doneOn: i.done ? undefined : TODAY } : i));
+  const remove = (id) => setItems((xs) => xs.filter((i) => i.id !== id));
+  const add = (it) => setItems((xs) => [...xs, { id: uid(), done: false, matiere: "", ...it }]);
+  return html`<div class="flex flex-col gap-6">
+    <${PageHead} title="Planning" sub="Tes échéances, tes séances et l'année entière." />
+    <${PriorityBox} items=${items} setItems=${setItems} sample=${sample} />
+    <${DayRail} items=${items} selected=${selected} onToggle=${toggle} onAdd=${add} onRemove=${remove} />
+    <${Tracker} items=${items} selected=${selected} setSelected=${setSelected} />
+  </div>`;
+}
+
+function App({ profile, onReset }) {
+  const [page, setPageRaw] = useState("coach");
+  const [drawer, setDrawer] = useState(false);
+  const [price, setPrice] = useState(false);
+  const [items, setItems] = useState(() => store.get("mj_items", []));
+  const [coach, setCoach] = useState(() => getCoach().start ? getCoach() : patchCoach(() => ({ start: TODAY })));
+  const [, bump] = useState(0);
+  const mentor = MENTORS.marlowe;
   MENTOR = mentor.prompt;
   MENTOR_SHORT = mentor.short;
 
   useEffect(() => { store.set("mj_items", items); }, [items]);
-  useEffect(() => {
-    store.set("mj_mentor", mentorKey);
-    MENTOR = MENTORS[mentorKey].prompt;
-    MENTOR_SHORT = MENTORS[mentorKey].short;
-  }, [mentorKey]);
-
-  useEffect(() => {
-    let active = true;
-    async function initClaude() {
-      if (window.ai?.languageModel) {
-        try {
-          const s = await window.ai.languageModel.create();
-          if (active) { setSample(s); setSampleState("ready"); return; }
-        } catch {}
-      }
-      if (active) setSampleState("unavailable");
-    }
-    initClaude();
-    return () => { active = false; };
-  }, []);
-
-  const streak = useMemo(() => streakOf(items), [items]);
-
-  const coursDot = !anyDigest();
-  const testDot = anyDigest() && !hasResults();
+  useEffect(() => { track("app_open"); }, []);
   useEffect(() => { ensureTestNudge(setItems); }, []);
-  const EXO = [
-    { id: "fiches", label: "Fiches d'arrêt" },
-    { id: "cas", label: "Cas pratiques" },
-    { id: "notes", label: "Notes de cours" },
-    { id: "examen", label: "Cellule d'examen" },
-  ];
-  const inExo = EXO.some((e) => e.id === page);
-  const navs = [
-    { id: "pilotage", label: "Aujourd'hui", on: page === "pilotage" },
-    { id: "fiches", label: "Exercices", on: inExo },
-    { id: "cours", label: "Mes cours", dot: coursDot, on: page === "cours" },
-    { id: "test", label: hasResults() ? "Bilan" : "Test", dot: testDot, on: page === "test" },
-  ];
+  useEffect(() => { window.scrollTo(0, 0); }, [page]);
 
-  return html`<div class="min-h-screen flex flex-col pb-16">
-    <header class="topbar border-b border-line px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-4 min-w-0">
-        <button onClick=${() => setPage("pilotage")} class="flex items-center gap-2.5 text-left group shrink-0">
-          <span class="w-7 h-7 rounded-lg grid place-items-center text-xs font-medium text-ink" style=${{ background: "var(--brass)" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span>
-          <span class="hidden sm:inline display font-medium tracking-tight group-hover:opacity-80 whitespace-nowrap">Mentor Juris</span>
-        </button>
-        <nav class="hidden md:flex navscroll items-center gap-0.5 pl-4 border-l border-line" aria-label="Navigation principale">
-          ${navs.map((n) => html`
-            <button key=${n.id} onClick=${() => setPage(n.id)}
-              class=${`text-sm px-3 py-1.5 rounded-[10px] transition-colors whitespace-nowrap ${n.on ? "bg-panel2 text-txt border border-line" : "text-muted hover:text-txt"}`}>
-              ${n.label}${n.dot && html`<span class="inline-block w-1.5 h-1.5 rounded-full ml-1.5 pulse" style=${{ background: "var(--brass)" }} aria-label="À faire"></span>`}</button>
-          `)}
-        </nav>
-      </div>
+  const ALIAS = { pilotage: "coach", cours: "notes", test: "qcm" };
+  const setPage = (p) => {
+    const id = ALIAS[p] || p;
+    if (id === "qcm" && (QZ.s.phase === "intro" || QZ.s.phase === "result")) setQZ({ phase: "intro", again: hasResults() });
+    setPageRaw(id);
+  };
+  const refresh = () => bump((x) => x + 1);
 
-      <div class="flex items-center gap-3">
-        <${StreakBadge} streak=${streak} compact=${true} />
-        <div class="relative">
-          <label class="sr-only" htmlFor="mentor-sel">Mentor</label>
-          <select id="mentor-sel" value=${mentorKey} onChange=${(e) => setMentorKey(e.target.value)}
-            class="bg-panel2 border border-line rounded-[10px] px-3 py-1.5 mono text-xs text-txt outline-none cursor-pointer">
-            ${Object.entries(MENTORS).map(([k, m]) => html`<option key=${k} value=${k}>${m.name}${m.pro ? " (Pro)" : ""}</option>`)}
-          </select>
-        </div>
-      </div>
-    </header>
+  const courses = coachCourses();
+  const pm = profile.matiere || (profile.matieres || [])[0] || "Droit";
+  const active = courses.length ? pickActive(courses, items, profile) : null;
+  const partiel = active ? nextPartiel(active, items) : null;
+  const cal = active ? (coach.calib || {})[active] : null;
+  const needCalib = active && (!cal || (!cal.score && cal.score !== 0 && !(cal.skipped && (cal.skipped >= TODAY || cal.retried))));
 
-    <div class="md:hidden navscroll navfade flex items-center gap-1 px-4 py-2 bg-panel border-b border-line">
-      ${navs.map((n) => html`
-        <button key=${n.id} onClick=${() => setPage(n.id)}
-          class=${`text-sm px-3 py-1.5 rounded-[10px] whitespace-nowrap ${n.on ? "bg-panel2 text-txt border border-line" : "text-muted"}`}>
-          ${n.label}${n.dot && html`<span class="inline-block w-1.5 h-1.5 rounded-full ml-1.5 pulse" style=${{ background: "var(--brass)" }} aria-label="À faire"></span>`}</button>
-      `)}
-    </div>
+  let body;
+  if (page === "coach") {
+    if (!active) body = html`<${CoursePaste} matiere=${pm} onSaved=${refresh} />`;
+    else if (!partiel) body = html`<${PartielGate} matiere=${active} setItems=${setItems} onSaved=${refresh} />`;
+    else if (needCalib) body = html`<${Calibration} key=${active} course=${active} setCoach=${setCoach} onDone=${refresh} />`;
+    else body = html`<${CoachMain} key=${active} active=${active} partiel=${partiel} profile=${profile} coach=${coach} setCoach=${setCoach} onPrice=${() => { setCoach(patchCoach(() => ({ priceAsked: true }))); setPrice(true); }} />`;
+  } else {
+    const tool = TOOLS.find((t) => t.id === page);
+    body = html`<div>
+      <div class="tool-head"><button type="button" id="tool-back" class="st-link" style=${{ textDecoration: "none" }} onClick=${() => setPage("coach")}>← Consigne du jour</button></div>
+      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 pb-16 flex flex-col gap-6" aria-label=${tool ? tool.label : ""}>
+        ${page === "fiches" && html`<${FichesArrêt} sample=${null} />`}
+        ${page === "cas" && html`<${CasPratiques} sample=${null} />`}
+        ${page === "qcm" && html`<${React.Fragment}><${DailyQuestion} /><${TestDepart} setItems=${setItems} setPage=${setPage} /><//>`}
+        ${page === "notes" && html`<${React.Fragment}><${MesCours} setItems=${setItems} setPage=${setPage} /><${NotesCours} sample=${null} /><//>`}
+        ${page === "bilan" && html`<${BilanView} fresh=${false} nTasks=${0} setPage=${setPage} onAgain=${() => { setQZ({ phase: "intro", again: true }); setPageRaw("qcm"); }} />`}
+        ${page === "examen" && html`<${CelluleEntrainement} sample=${null} />`}
+        ${page === "question" && html`<${AskMentor} items=${items} setItems=${setItems} mentor=${mentor} startOpen=${true} />`}
+        ${page === "planning" && html`<${PlanningPage} items=${items} setItems=${setItems} sample=${null} />`}
+      </main>
+    </div>`;
+  }
 
-    ${inExo && html`<div class="navscroll flex items-center gap-1 px-4 sm:px-6 py-2 border-b border-line exo-row">
-      ${EXO.map((e) => html`<button key=${e.id} onClick=${() => setPage(e.id)}
-        class=${`text-sm px-3 py-1.5 rounded-[10px] whitespace-nowrap ${page === e.id ? "bg-panel2 text-txt border border-line" : "text-muted hover:text-txt"}`}>${e.label}</button>`)}
-    </div>`}
-
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 flex flex-col gap-6">
-      ${page === "pilotage" && html`<${Pilotage} items=${items} setItems=${setItems} sample=${sample} setPage=${setPage} mentor=${mentor} streak=${streak} />`}
-      ${page === "fiches" && html`<${FichesArrêt} sample=${sample} />`}
-      ${page === "cas" && html`<${CasPratiques} sample=${sample} />`}
-      ${page === "notes" && html`<${NotesCours} sample=${sample} />`}
-      ${page === "examen" && html`<${CelluleEntrainement} sample=${sample} />`}
-      ${page === "cours" && html`<${MesCours} setItems=${setItems} setPage=${setPage} />`}
-      ${page === "test" && html`<${TestDepart} setItems=${setItems} setPage=${setPage} />`}
-    </main>
+  return html`<div class="min-h-screen flex flex-col">
+    <${CoachBar} coach=${coach} menuOpen=${drawer} onMenu=${() => setDrawer(true)} onHome=${() => setPage("coach")} />
+    ${body}
+    ${drawer && html`<${Drawer} page=${page} onPick=${(p) => { setDrawer(false); setPage(p); }} onClose=${() => setDrawer(false)} onReset=${onReset} />`}
+    ${price && html`<${PriceScreen} onClose=${() => setPrice(false)} />`}
   </div>`;
 }
 
-async function askJson(sample, prompt, signal, model) {
+async function limitError(r) {
+  let d = {};
+  try { d = await r.json(); } catch {}
+  return { code: d.error === "beta_limit" ? "beta_limit" : d.error === "budget" ? "budget" : "rate_limited" };
+}
+async function askJson(sample, prompt, signal, model, kind) {
   const token = await auth.token();
   let r;
   try {
     r = await fetch("/api/corriger", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ prompt, model }),
+      body: JSON.stringify({ prompt, model, kind }),
       signal
     });
   } catch { throw { code: "network" }; }
   if (r.status === 401) throw { code: "auth" };
   if (r.status === 400) throw { code: "prompt_too_large" };
-  if (r.status === 429) throw { code: "rate_limited" };
+  if (r.status === 429) throw await limitError(r);
   if (!r.ok) throw { code: "failed" };
   const { text } = await r.json();
   const s = (text || "").trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "");
@@ -1511,7 +1798,7 @@ async function askText(prompt, model) {
     });
   } catch { throw { code: "network" }; }
   if (r.status === 401) throw { code: "auth" };
-  if (r.status === 429) throw { code: "rate_limited" };
+  if (r.status === 429) throw await limitError(r);
   if (!r.ok) { let d = {}; try { d = await r.json(); } catch {} throw { code: "failed", info: r.status + (d.status ? "/" + d.status : "") + (d.detail ? " : " + d.detail : "") }; }
   let j; try { j = await r.json(); } catch { throw { code: "failed", info: "réponse illisible" }; }
   const text = j && j.text;
@@ -1555,6 +1842,8 @@ function ExplainBox({ q, picked }) {
   </div>`;
 }
 ERRORS.auth = "Ta session a expiré. Recharge la page pour te reconnecter.";
+ERRORS.beta_limit = "Limite de la bêta atteinte. Reviens demain.";
+ERRORS.budget = "Limite de la bêta atteinte pour ce mois.";
 ERRORS.network = "Connexion impossible. Vérifiez votre réseau puis relancez.";
 /* ===== Parcours d'accueil ===== */
 const MJ_FORM = "https://formspree.io/f/xeagaqaa";
@@ -1747,7 +2036,8 @@ function OChip({ on, onClick, children }) {
 }
 
 function applyProfileContext(p) {
-  const ctx = ` Contexte de l'étudiant : prénom ${p.prenom}, niveau ${p.niveau}, matières : ${p.matieres.join(", ")}. Objectif : ${p.objectif}. Rythme de révision : ${p.rythme}. Appelle-le par son prénom et adapte l'exigence à son niveau.` + coursContext() + testContext();
+  const bits = [p.prenom && `prénom ${p.prenom}`, p.fac && `fac : ${p.fac}`, p.niveau && `niveau ${p.niveau}`, p.matieres.length && `matières : ${p.matieres.join(", ")}`].filter(Boolean).join(", ");
+  const ctx = ` Contexte de l'étudiant : ${bits}.${p.objectif ? ` Objectif : ${p.objectif}.` : ""}${p.rythme ? ` Rythme de révision : ${p.rythme}.` : ""}${p.prenom ? " Appelle-le par son prénom." : ""} Adapte l'exigence à son niveau.` + coursContext() + testContext();
   for (const m of Object.values(MENTORS)) {
     if (!m.prompt) continue;
     if (m.base === undefined) m.base = m.prompt;
@@ -1755,213 +2045,75 @@ function applyProfileContext(p) {
   }
 }
 
+const ANNEES = ["L1", "L2", "L3", "M1", "M2", "CRFPA"];
+// Accueil en 5 écrans : fac, année, matière principale, date du partiel, cours. Ensuite : quiz, série à 1, première consigne.
 function Onboarding({ onDone }) {
   const [step, setStep] = useState(0);
-  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [prenom, setPrenom] = useState("");
-  const [email, setEmail] = useState(() => ((auth.session() || {}).user || {}).email || "");
-  const [consent, setConsent] = useState(false);
+  const [fac, setFac] = useState("");
   const [niveau, setNiveau] = useState("");
-  const [matieres, setMatieres] = useState([]);
+  const [matiere, setMatiere] = useState("");
   const [custom, setCustom] = useState("");
-  const [rows, setRows] = useState([]);
-  const [notes, setNotes] = useState({});
-  const [mentor, setMentor] = useState("marlowe");
-  const [objectif, setObjectif] = useState(OBJECTIFS[0]);
-  const [rythme, setRythme] = useState(RYTHMES[1]);
+  const [date, setDate] = useState("");
+  const go = (n) => { setErr(""); setStep(n); window.scrollTo(0, 0); };
+  const sugg = SUGGESTIONS[niveau === "CRFPA" ? "Prépa CRFPA" : niveau] || [];
 
-  useEffect(() => { setErr(""); }, [prenom, email, consent, niveau, matieres, rows]);
-
-  const toggleMatiere = (m) => setMatieres((xs) => xs.includes(m) ? xs.filter((x) => x !== m) : [...xs, m]);
-  const addCustom = () => {
-    const m = clean(custom, 50);
-    if (m && !matieres.includes(m)) setMatieres((xs) => [...xs, m]);
-    setCustom("");
+  const next = () => {
+    if (step === 0 && !clean(fac, 80)) return setErr("Écris le nom de ta fac.");
+    if (step === 1 && !niveau) return setErr("Choisis ton année.");
+    if (step === 2 && !clean(matiere, 50)) return setErr("Choisis ta matière principale.");
+    if (step === 3) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setErr("Entre la date du partiel.");
+      if (date < TODAY) return setErr("Cette date est passée.");
+    }
+    go(step + 1);
   };
-  const setRow = (id, patch) => setRows((rs) => rs.map((r) => r.id === id ? { ...r, ...patch } : r));
-  const syncRows = () => setRows((rs) => {
-    const kept = rs.filter((r) => matieres.includes(r.matiere));
-    const have = new Set(kept.map((r) => r.matiere));
-    const added = matieres.filter((m) => !have.has(m)).map((m) => ({ id: uid(), matiere: m, type: "partiel", date: "" }));
-    return [...kept, ...added];
-  });
-
-  async function next() {
-    setErr("");
-    if (step === 0) {
-      if (!clean(prenom, 30)) return setErr("Dis-moi comment je dois t'appeler.");
-      if (email.trim()) {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setErr("Cette adresse e-mail n'a pas l'air valide.");
-        if (!consent) return setErr("Coche la case pour recevoir des nouvelles, ou laisse l'e-mail vide.");
-      }
-      return setStep(1);
-    }
-    if (step === 1) {
-      if (!niveau) return setErr("Choisis ton niveau.");
-      if (!matieres.length) return setErr("Choisis au moins une matière.");
-      syncRows();
-      return setStep(2);
-    }
-    if (step === 2) {
-      if (rows.some((r) => r.date && r.date < TODAY)) return setErr("Une des dates est déjà passée. Corrige-la ou laisse-la vide.");
-      return setStep(3);
-    }
-    if (step === 3) return setStep(4);
-    return finish();
-  }
-
-  function finish() {
-    const dated = rows.filter((r) => r.date);
-    const items = dated.map((r) => ({ id: uid(), date: r.date, title: (r.type === "partiel" ? "Partiel — " : "Rendu — ") + r.matiere, type: r.type, matiere: r.matiere, done: false }));
-    const nextOne = [...dated].sort((a, b) => a.date.localeCompare(b.date))[0];
-    const first = nextOne ? nextOne.matiere : matieres[0];
-    const withNotes = matieres.filter((m) => (notes[m] || "").trim());
-    const target = withNotes.length ? (withNotes.includes(first) ? first : withNotes[0]) : first;
-    const title = withNotes.length ? "Fais analyser tes notes de " + target : "Dépose ou colle ton cours de " + target + " dans l'onglet Mes cours";
-    items.push({ id: uid(), date: TODAY, title, type: "tache", matiere: target, done: false, go: "cours" });
-    const profile = { prenom: clean(prenom, 30), niveau, matieres, objectif, rythme, mentor, createdAt: TODAY };
-    if (email.trim() && consent) {
-      const fd = new FormData();
-      fd.append("email", email.trim()); fd.append("niveau", niveau); fd.append("source", "app"); fd.append("consentement", "oui");
-      fetch(MJ_FORM, { method: "POST", headers: { Accept: "application/json" }, body: fd }).catch(() => {});
-    }
-    let cours = getCours();
-    for (const m of matieres) if ((notes[m] || "").trim()) cours = placeCours(cours, m, notes[m]).cours;
-    saveCours(cours);
-    store.set("mj_items", items);
-    store.set("mj_mentor", mentor);
+  const finish = () => {
+    const m = clean(matiere, 50);
+    const profile = { fac: clean(fac, 80), niveau, matiere: m, matieres: [m], createdAt: TODAY, v: 2 };
+    store.set("mj_items", [{ id: uid(), date, title: "Partiel — " + m, type: "partiel", matiere: m, done: false }]);
+    store.set("mj_mentor", "marlowe");
+    store.set("mj_coach", { start: TODAY });
     store.set("mj_profile", profile);
     onDone(profile);
-  }
+  };
 
-  const titles = ["Bienvenue", "Ton cursus", "Tes échéances", "Tes cours", "Ton mentor"];
-  const subs = [
-    "Quelques questions, trois minutes. Ensuite, le mentor te dit quoi faire dès aujourd'hui.",
-    "Pour adapter l'exigence et les exercices à ton niveau.",
-    "Sans dates, le mentor ne peut pas te donner d'ordre du jour. Tu peux en ajouter d'autres plus tard.",
-    "Colle ton plan de cours ou tes notes, matière par matière. Plus le mentor en sait, plus ses séances sont précises. Tu peux passer cette étape.",
-    "Le ton change, pas l'exigence. Tu pourras en changer à tout moment."
-  ];
+  const head = html`<header class="cb-top"><div class="cb-top-in">
+    <span class="cb-logo" style=${{ cursor: "default" }}>Mentor <b>Juris</b></span>
+    <span class="text-sm text-muted" aria-live="polite">${step + 1} / 5</span>
+  </div></header>`;
+  if (step === 4) return html`<div class="min-h-screen">${head}
+    <${CoursePaste} matiere=${clean(matiere, 50)} onSaved=${finish} onBack=${() => go(3)} /></div>`;
 
-  return html`<div class="min-h-screen flex flex-col items-center px-4 py-8 sm:py-12">
-    <div class="w-full max-w-xl flex flex-col gap-5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-lg grid place-items-center text-xs font-medium text-ink" style=${{ background: "var(--brass)" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span>
-          <span class="display font-medium tracking-tight">Mentor Juris</span>
+  const onKey = (e) => { if (e.key === "Enter") { e.preventDefault(); next(); } };
+  return html`<div class="min-h-screen">${head}
+    <${StepShell}>
+      ${step === 0 && html`<${React.Fragment}>
+        <h1 class="st-h1"><label htmlFor="ob-fac">Ta fac.</label></h1>
+        <input id="ob-fac" class="st-input" autoComplete="organization" value=${fac} onInput=${(e) => { setErr(""); setFac(e.target.value); }} onKeyDown=${onKey} placeholder="Nom de ta faculté" />
+      <//>`}
+      ${step === 1 && html`<${React.Fragment}>
+        <h1 class="st-h1" id="ob-an">Ton année.</h1>
+        <div class="st-chips" role="group" aria-labelledby="ob-an">
+          ${ANNEES.map((a) => html`<button key=${a} type="button" class="st-chip" aria-pressed=${niveau === a} onClick=${() => { setErr(""); setNiveau(a); setMatiere(""); }}>${a}</button>`)}
         </div>
-        <span class="mono text-xs text-dim">Étape ${step + 1} sur 5</span>
-      </div>
-      <div class="flex gap-1.5" aria-hidden="true">
-        ${[0, 1, 2, 3, 4].map((i) => html`<span key=${i} class="h-1 flex-1 rounded-full" style=${{ background: i <= step ? "var(--brass)" : "var(--panel-2)" }}></span>`)}
-      </div>
-
-      <div class="rounded-2xl border border-line bg-panel p-5 sm:p-6 flex flex-col gap-5">
-        <div class="flex flex-col gap-1">
-          <h1 class="display text-2xl leading-tight">${titles[step]}</h1>
-          <p class="text-muted text-sm">${subs[step]}</p>
+      <//>`}
+      ${step === 2 && html`<${React.Fragment}>
+        <h1 class="st-h1" id="ob-mat">Ta matière principale.</h1>
+        <div class="st-chips" role="group" aria-labelledby="ob-mat">
+          ${sugg.map((m) => html`<button key=${m} type="button" class="st-chip" aria-pressed=${matiere === m} onClick=${() => { setErr(""); setMatiere(m); setCustom(""); }}>${m}</button>`)}
         </div>
-
-        ${step === 0 && html`<div class="flex flex-col gap-4">
-          <div class="flex flex-col gap-1.5">
-            <label class="eyebrow" htmlFor="ob-prenom">Ton prénom</label>
-            <input id="ob-prenom" type="text" autoComplete="given-name" value=${prenom} onInput=${(e) => setPrenom(e.target.value)} class=${OINPUT} placeholder="Comment le mentor doit t'appeler" />
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <label class="eyebrow" htmlFor="ob-email">E-mail pour les nouveautés (facultatif)</label>
-            <input id="ob-email" type="email" autoComplete="email" value=${email} onInput=${(e) => setEmail(e.target.value)} class=${OINPUT} placeholder="Pour être prévenu des nouveautés" />
-            ${email.trim() && html`<label class="flex gap-2.5 items-start text-xs text-muted">
-              <input type="checkbox" checked=${consent} onChange=${(e) => setConsent(e.target.checked)} class="mt-0.5" style=${{ accentColor: "var(--brass)" }} />
-              <span>J'accepte de recevoir des e-mails sur Mentor Juris. Je peux me désinscrire à tout moment.</span></label>`}
-          </div>
-          <p class="text-xs text-dim">Les textes que tu soumets sont traités par une IA (Anthropic). L'IA peut se tromper : vérifie toujours les références. <a href="/landing.html#confidentialite" target="_blank" rel="noopener" class="underline" style=${{ color: "var(--brass)" }}>Confidentialité</a></p>
-        </div>`}
-
-        ${step === 1 && html`<div class="flex flex-col gap-5">
-          <div class="flex flex-col gap-2">
-            <span class="eyebrow">Ton niveau</span>
-            <div class="flex flex-wrap gap-2">${NIVEAUX.map((n) => html`<${OChip} key=${n} on=${niveau === n} onClick=${() => setNiveau(n)}>${n}<//>`)}</div>
-          </div>
-          <div class="flex flex-col gap-2">
-            <span class="eyebrow">Tes matières ce semestre</span>
-            <div class="flex flex-wrap gap-2">
-              ${(SUGGESTIONS[niveau] || []).map((m) => html`<${OChip} key=${m} on=${matieres.includes(m)} onClick=${() => toggleMatiere(m)}>${m}<//>`)}
-              ${matieres.filter((m) => !(SUGGESTIONS[niveau] || []).includes(m)).map((m) => html`<${OChip} key=${m} on=${true} onClick=${() => toggleMatiere(m)}>${m} ✕<//>`)}
-            </div>
-            ${!niveau && html`<p class="text-xs text-dim">Choisis d'abord ton niveau pour voir des suggestions.</p>`}
-            <div class="flex gap-2">
-              <input type="text" value=${custom} onInput=${(e) => setCustom(e.target.value)} onKeyDown=${(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } }}
-                class=${OINPUT} placeholder="Ajouter une autre matière" aria-label="Ajouter une autre matière" />
-              <button type="button" onClick=${addCustom} class="mono text-xs px-4 rounded-xl border border-line text-muted hover:text-txt shrink-0">Ajouter</button>
-            </div>
-          </div>
-        </div>`}
-
-        ${step === 2 && html`<div class="flex flex-col gap-3">
-          ${rows.map((r) => html`<div key=${r.id} class="grid gap-2 rounded-xl border border-line p-3" style=${{ background: "var(--panel-2)" }}>
-            <div class="flex gap-2 items-center">
-              <select value=${r.matiere} onChange=${(e) => setRow(r.id, { matiere: e.target.value })} aria-label="Matière" class="flex-1 min-w-0 bg-panel border border-line rounded-lg px-2.5 py-2 text-sm outline-none">
-                ${matieres.map((m) => html`<option key=${m} value=${m}>${m}</option>`)}
-              </select>
-              <button type="button" onClick=${() => setRows((rs) => rs.filter((x) => x.id !== r.id))} aria-label="Supprimer cette échéance" class="mono text-xs text-dim hover:text-red px-2 py-2">✕</button>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <select value=${r.type} onChange=${(e) => setRow(r.id, { type: e.target.value })} aria-label="Type d'échéance" class="min-w-0 bg-panel border border-line rounded-lg px-2.5 py-2 text-sm outline-none">
-                <option value="partiel">Partiel / examen</option>
-                <option value="td">Rendu de TD / galop</option>
-              </select>
-              <input type="date" value=${r.date} min=${TODAY} onInput=${(e) => setRow(r.id, { date: e.target.value })} aria-label="Date" class="min-w-0 bg-panel border border-line rounded-lg px-2.5 py-2 text-sm outline-none" />
-            </div>
-          </div>`)}
-          <button type="button" onClick=${() => setRows((rs) => [...rs, { id: uid(), matiere: matieres[0], type: "partiel", date: "" }])}
-            class="mono text-xs py-2 px-4 rounded-lg border border-line text-muted hover:text-txt w-fit">+ Ajouter une échéance</button>
-          <p class="text-xs text-dim">Laisse la date vide si tu ne la connais pas encore.</p>
-        </div>`}
-
-        ${step === 3 && html`<div class="flex flex-col gap-4">
-          ${matieres.map((m) => html`<div key=${m} class="flex flex-col gap-1.5">
-            <label class="eyebrow" htmlFor=${"ob-n-" + m}>${m}</label>
-            <textarea id=${"ob-n-" + m} rows="4" value=${notes[m] || ""} onInput=${(e) => setNotes((n) => ({ ...n, [m]: e.target.value.slice(0, COURS_CAP * COURS_MAX_PARTS) }))}
-              placeholder="Colle ici ton plan de cours ou tes notes (facultatif)" class=${OINPUT + " font-mono resize-y leading-relaxed"}></textarea>
-            ${(notes[m] || "").length > 0 && html`<span class="mono text-[11px] text-dim">${fmtN((notes[m] || "").length)} caractères${(notes[m] || "").length > COURS_CAP ? ` · cours long : il sera réparti automatiquement en ${splitCours(notes[m]).parts.length} parties` : ""}</span>`}
-          </div>`)}
-          <p class="text-xs text-dim">Tu pourras en ajouter à tout moment dans l'onglet « Mes cours », où le mentor les analyse.</p>
-        </div>`}
-
-        ${step === 4 && html`<div class="flex flex-col gap-5">
-          <div class="grid gap-2.5">
-            ${Object.entries(MENTORS).map(([k, m]) => html`<button key=${k} type="button" disabled=${m.pro} onClick=${() => setMentor(k)} aria-pressed=${mentor === k}
-              class="text-left rounded-xl border p-3.5 flex gap-3 items-start disabled:opacity-50"
-              style=${mentor === k ? { borderColor: "var(--brass)", background: "var(--brass-soft)" } : { borderColor: "var(--line)" }}>
-              <${Avatar} mentor=${m} size=${34} />
-              <span class="flex flex-col gap-0.5 min-w-0">
-                <span class="text-sm font-medium">${m.name} ${m.pro ? html`<span class="mono text-[10px] text-dim ml-1">Pro · bientôt</span>` : ""}</span>
-                <span class="text-xs text-muted">${m.tag}</span>
-                <span class="text-xs text-muted">${m.desc}</span>
-                <span class="text-xs text-dim italic mt-1">${m.quote}</span>
-              </span></button>`)}
-          </div>
-          <div class="flex flex-col gap-2">
-            <span class="eyebrow">Ton objectif</span>
-            <div class="flex flex-wrap gap-2">${OBJECTIFS.map((o) => html`<${OChip} key=${o} on=${objectif === o} onClick=${() => setObjectif(o)}>${o}<//>`)}</div>
-          </div>
-          <div class="flex flex-col gap-2">
-            <span class="eyebrow">Ton temps de révision</span>
-            <div class="flex flex-wrap gap-2">${RYTHMES.map((o) => html`<${OChip} key=${o} on=${rythme === o} onClick=${() => setRythme(o)}>${o}<//>`)}</div>
-          </div>
-        </div>`}
-
-        ${err && html`<div role="alert" class="rounded-xl p-3 border text-xs" style=${{ borderColor: "rgba(255,59,78,.3)", background: "var(--red-soft)", color: "var(--red)" }}>${err}</div>`}
-
-        <div class="flex items-center justify-between pt-1">
-          ${step > 0 ? html`<button type="button" onClick=${() => { setErr(""); setStep(step - 1); }} class="mono text-xs text-muted hover:text-txt px-2 py-2">← Retour</button>` : html`<span></span>`}
-          <button type="button" onClick=${next} disabled=${busy}
-            class="mono text-xs px-5 py-2.5 rounded-xl text-ink font-medium hover:brightness-110 disabled:opacity-60 inline-flex items-center gap-2" style=${{ background: "var(--brass)" }}>
-            ${busy && html`<${Spinner} />`} ${step === 4 ? "Commencer" : "Continuer"}</button>
-        </div>
-      </div>
-    </div>
+        <label class="sr-only" htmlFor="ob-autre">Autre matière</label>
+        <input id="ob-autre" class="st-input" value=${custom} onInput=${(e) => { setErr(""); setCustom(e.target.value); setMatiere(e.target.value); }} onKeyDown=${onKey} placeholder="Autre matière" />
+      <//>`}
+      ${step === 3 && html`<${React.Fragment}>
+        <h1 class="st-h1"><label htmlFor="ob-date">Ton partiel de ${clean(matiere, 50)}. La date.</label></h1>
+        <input id="ob-date" type="date" min=${TODAY} class="st-input" value=${date} onInput=${(e) => { setErr(""); setDate(e.target.value); }} />
+      <//>`}
+      ${err && html`<p class="st-err" role="alert">${err}</p>`}
+      <button type="button" id="ob-next" class="cb-btn cb-gold" onClick=${next}>Continuer</button>
+      ${step > 0 && html`<div><button type="button" class="st-link" onClick=${() => go(step - 1)}>Retour</button></div>`}
+    <//>
   </div>`;
 }
 
@@ -2028,6 +2180,8 @@ function MesCours({ setItems, setPage }) {
   const clear = (m) => { if (confirm("Vider les notes et l'analyse de « " + m + " » ?")) update(m, { notes: "", digest: undefined, skipped: undefined, analyzedLen: undefined }); };
   const addMatiere = () => {
     const m = clean(extra, 50);
+    const bases = new Set(matieres.map(baseCourse));
+    if (m && !bases.has(baseCourse(m)) && bases.size >= COURSE_MAX) { setMsg(`Limite de la bêta atteinte : ${COURSE_MAX} cours maximum.`); return; }
     if (m && !matieres.includes(m)) update(m, { notes: "" });
     setExtra("");
   };
@@ -2249,7 +2403,7 @@ function BilanView({ fresh, nTasks, setPage, onAgain }) {
     <div class="rounded-2xl border border-line bg-panel p-4 flex flex-col gap-1">
       <div class="eyebrow">${MENTOR_SHORT}</div>
       <p class="display text-[1.05rem]">${bilanSentence(b) || "Pas encore de résultat exploitable."}</p>
-      ${fresh && nTasks > 0 && html`<p class="text-sm text-muted">J'ai ajouté ${nTasks} séance${nTasks > 1 ? "s" : ""} de révision à ton Pilotage, dans cet ordre.</p>`}
+      ${fresh && nTasks > 0 && html`<p class="text-sm text-muted">J'ai ajouté ${nTasks} séance${nTasks > 1 ? "s" : ""} de révision à ton planning, dans cet ordre.</p>`}
     </div>
     ${mats.map((m) => html`<section key=${m} class="rounded-2xl border border-line bg-panel p-4 flex flex-col gap-2">
       <h2 class="text-sm font-medium">${m}</h2>
@@ -2260,7 +2414,7 @@ function BilanView({ fresh, nTasks, setPage, onAgain }) {
       </div>`)}
     </section>`)}
     <div class="flex flex-wrap gap-2">
-      ${fresh && html`<button type="button" onClick=${() => setPage("pilotage")} class="mono text-xs px-4 py-2 rounded-[10px] text-ink font-medium hover:brightness-110" style=${{ background: "var(--brass)" }}>Voir mon Pilotage →</button>`}
+      ${fresh && html`<button type="button" onClick=${() => setPage("pilotage")} class="mono text-xs px-4 py-2 rounded-[10px] text-ink font-medium hover:brightness-110" style=${{ background: "var(--brass)" }}>Retour à la consigne →</button>`}
       <button type="button" onClick=${onAgain} class=${fresh ? "mono text-xs px-4 py-2 rounded-[10px] border border-line text-muted hover:text-txt" : "mono text-xs px-4 py-2 rounded-[10px] text-ink font-medium hover:brightness-110"} style=${fresh ? {} : { background: "var(--brass)" }}>Refaire un test</button>
     </div>
   </div>`;
@@ -2642,8 +2796,7 @@ function NewPassword({ rec, onDone }) {
 }
 
 const SYNC_LABEL = { ok: "Synchronisé", pending: "Modifications en attente…", saving: "Enregistrement…", offline: "Hors ligne : nouvel essai automatique", auth: "Session expirée : recharge la page" };
-function AccountMenu({ onReset }) {
-  const [open, setOpen] = useState(false);
+function AccountPanel({ onReset }) {
   const [st, setSt] = useState(sync.status);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -2656,20 +2809,23 @@ function AccountMenu({ onReset }) {
     setBusy(true); setErr("");
     try { await auth.deleteAccount(); } catch (x) { setErr(x.code === "auth" ? SYNC_LABEL.auth : "La suppression a échoué. Réessaie ou écris à mentorjuris.contact@gmail.com."); setBusy(false); }
   }
+  return html`<div class="flex flex-col gap-3 text-sm">
+    <div class="flex flex-col gap-0.5">
+      <span class="eyebrow">Compte</span>
+      <span class="truncate">${email}</span>
+      <span id="acct-sync" class="text-xs text-muted flex items-center gap-1.5"><span class="sq" style=${{ background: dot }}></span>${SYNC_LABEL[st]}</span>
+    </div>
+    <button type="button" onClick=${onReset} class="text-left text-muted hover:text-txt min-h-[32px]">Refaire la configuration</button>
+    <button type="button" id="acct-logout" disabled=${busy} onClick=${() => { setBusy(true); auth.signOut(); }} class="text-left text-muted hover:text-txt min-h-[32px]">Se déconnecter</button>
+    <button type="button" id="acct-delete" disabled=${busy} onClick=${del} class="text-left hover:brightness-110 min-h-[32px]" style=${{ color: "var(--late-text)" }}>Supprimer mon compte</button>
+    ${err && html`<p class="text-xs" style=${{ color: "var(--late-text)" }}>${err}</p>`}
+  </div>`;
+}
+function AccountMenu({ onReset }) {
+  const [open, setOpen] = useState(false);
   return html`<div class="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-2">
-    ${open && html`<div id="acct-panel" class="w-72 rounded-xl border border-line p-4 flex flex-col gap-3 text-sm" style=${{ background: "var(--panel)" }}>
-      <div class="flex flex-col gap-0.5">
-        <span class="eyebrow">Compte</span>
-        <span class="truncate">${email}</span>
-        <span id="acct-sync" class="text-xs text-muted flex items-center gap-1.5"><span class="sq" style=${{ background: dot }}></span>${SYNC_LABEL[st]}</span>
-      </div>
-      <button type="button" onClick=${() => { setOpen(false); onReset(); }} class="text-left text-muted hover:text-txt">Refaire la configuration</button>
-      <button type="button" id="acct-logout" disabled=${busy} onClick=${() => { setBusy(true); auth.signOut(); }} class="text-left text-muted hover:text-txt">Se déconnecter</button>
-      <button type="button" id="acct-delete" disabled=${busy} onClick=${del} class="text-left hover:brightness-110" style=${{ color: "var(--red)" }}>Supprimer mon compte</button>
-      ${err && html`<p class="text-xs" style=${{ color: "var(--red)" }}>${err}</p>`}
-    </div>`}
-    <button id="acct-btn" type="button" onClick=${() => setOpen((o) => !o)} aria-expanded=${open} class="mono text-[11px] px-2.5 py-1.5 rounded-lg border border-line text-dim hover:text-muted flex items-center gap-1.5" style=${{ background: "var(--ink)" }}>
-      <span class="sq" style=${{ background: dot }}></span>Compte</button>
+    ${open && html`<div id="acct-panel" class="w-72 rounded-xl border border-line p-4" style=${{ background: "var(--panel)" }}><${AccountPanel} onReset=${() => { setOpen(false); onReset(); }} /></div>`}
+    <button id="acct-btn" type="button" onClick=${() => setOpen((o) => !o)} aria-expanded=${open} class="mono text-[11px] px-2.5 py-1.5 rounded-lg border border-line text-muted hover:text-txt flex items-center gap-1.5" style=${{ background: "var(--ink)" }}>Compte</button>
   </div>`;
 }
 
@@ -2703,12 +2859,10 @@ function Root() {
     if (!confirm("Refaire la configuration ? Ton calendrier actuel sera remplacé. Tes notes de cours sont conservées.")) return;
     store.set("mj_profile", null);
     store.set("mj_items", []);
+    store.set("mj_coach", null);
     setProfile(null);
   };
-  return html`<${React.Fragment}>
-    <${App} />
-    <${AccountMenu} onReset=${reset} />
-  <//>`;
+  return html`<${App} profile=${profile} onReset=${reset} />`;
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${Root} />`);
