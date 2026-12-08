@@ -8,6 +8,16 @@
 <meta name="theme-color" content="#0A0B0E">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.png">
+<script>
+/* Sur « / » : un utilisateur déjà connecté, ou un lien de connexion par e-mail (jeton dans l'URL), part vers l'app en gardant la query et le hash. */
+(function(){try{
+  if(location.pathname!=="/")return;
+  var q=location.search,h=location.hash,s=null;
+  try{s=JSON.parse(localStorage.getItem("mj_session")||"null")}catch(e){}
+  var lien=/(^|[?#&])(access_token|refresh_token|token_hash|code|type|error|error_code|essai|invite)=/.test(q+h);
+  if((s&&s.refresh_token)||lien)location.replace("/app"+q+h);
+}catch(e){}})();
+</script>
 <style>
 /* Hallmark v2.0.0 | custom: Mentor Juris landing | genre modern-minimal | dark, gold single accent | system faces */
 /* critique: one idea per screen, the day screen is the proof; no figures that are not true */
@@ -203,7 +213,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--mute);fo
     <a class="logo" href="#top" aria-label="Mentor Juris">Mentor <b>Juris</b></a>
     <a class="l hide-m" href="#comment">Comment ça marche</a>
     <a class="l hide-m" href="#beta">La bêta</a>
-    <a class="l" href="/">Se connecter</a>
+    <a class="l" href="/app">Se connecter</a>
     <a class="cta" href="#acces">Demander l'accès</a>
   </div>
 </header>
@@ -360,7 +370,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--mute);fo
       <a class="logo" href="#top">Mentor <b>Juris</b></a>
       <a href="#mentions">Mentions légales</a>
       <a href="#confidentialite">Confidentialité</a>
-      <a href="/">Se connecter</a>
+      <a href="/app">Se connecter</a>
     </div>
     <div class="legal">
       <section id="mentions">
