@@ -319,6 +319,51 @@
   .coach-d { font-size: 14px; }
   .coach-q { font-size: 13.5px; color: var(--muted); font-style: italic; }
   @media (prefers-reduced-motion: reduce) { .pop, .ob-bar i, .bar i { animation: none; transition: none; } .tl-box, .tool, .coach-card, .tb-av, .tl-go { transition: none; } }
+  /* ===== Ambiance : rayons dorés, verre fumé, lueur ===== */
+  html { background: var(--ink); }
+  body { background: transparent; position: relative; }
+  .rays { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: var(--ink); }
+  .rays::before { content: ""; position: absolute; inset: -10% -10% 0;
+    background:
+      radial-gradient(45% 60% at 50% 0%, rgba(232,200,122,.42), rgba(232,200,122,0) 70%),
+      radial-gradient(28% 70% at 4% 10%, rgba(232,200,122,.34), rgba(232,200,122,0) 70%),
+      radial-gradient(28% 70% at 96% 10%, rgba(232,200,122,.34), rgba(232,200,122,0) 70%); }
+  .rays::after { content: ""; position: absolute; inset: 0 0 35%;
+    background: repeating-linear-gradient(90deg, rgba(232,200,122,0) 0 38px, rgba(232,200,122,.11) 38px 40px, rgba(232,200,122,0) 40px 64px, rgba(255,230,170,.06) 64px 70px, rgba(232,200,122,0) 70px 120px);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.5) 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.5) 45%, transparent 100%); }
+  :root { --glass: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.018)); --glass-line: rgba(232,200,122,.16); --glass-hi: inset 0 1px 0 rgba(255,255,255,.06); }
+  .dash-card, .cb-card, .tool, .say, .coach-card, .qz-o, .ask-card, .st-input, .st-area, .ask-input {
+    background: var(--glass), rgba(14,15,19,.72); border-color: var(--glass-line); box-shadow: var(--glass-hi); }
+  .cb-card { border-color: rgba(232,200,122,.28); box-shadow: var(--glass-hi), 0 30px 80px -40px rgba(232,200,122,.35); }
+  .coach-card[aria-checked="true"] { border-color: var(--brass); box-shadow: var(--glass-hi), inset 0 0 0 1px var(--brass), 0 0 32px -10px rgba(232,200,122,.5); }
+  .tool:hover, .qz-o:hover { border-color: rgba(232,200,122,.4); }
+  .stats { background: var(--glass-line); border-color: var(--glass-line); }
+  .stat { background: rgba(14,15,19,.82); padding: 18px 16px; }
+  .stat dd { font-size: 1.75rem; color: #f3ead6; }
+  .btn-main, .cb-gold { background: linear-gradient(180deg, #F6E0A6 0%, #E8C87A 55%, #CFA95C 100%); color: #14110a;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 1px rgba(232,200,122,.55), 0 10px 32px -8px rgba(232,200,122,.6); }
+  .btn-main:hover:not(:disabled), .cb-gold:hover:not(:disabled) { filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 1px rgba(232,200,122,.7), 0 12px 40px -6px rgba(232,200,122,.75); }
+  .btn-ghost, .cb-line, .tl-go, .st-chip { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.14); }
+  .st-chip[aria-pressed="true"] { background: rgba(232,200,122,.14); border-color: var(--brass); box-shadow: 0 0 20px -8px rgba(232,200,122,.6); }
+  .cb-top, .topbar { background: rgba(10,11,14,.55); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); border-bottom-color: rgba(232,200,122,.12); }
+  .bn { background: rgba(10,11,14,.78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top-color: rgba(232,200,122,.12); }
+  .pop { background: rgba(18,19,24,.88); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-color: rgba(232,200,122,.2); }
+  .tb-link[aria-current="page"] { background: rgba(232,200,122,.1); color: var(--brass); }
+  .tb-av { box-shadow: 0 0 18px -6px rgba(232,200,122,.6); }
+  .dash-h1 { font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -0.02em; }
+  .bar i, .ob-bar i { background: linear-gradient(90deg, #CFA95C, #F6E0A6); box-shadow: 0 0 12px rgba(232,200,122,.6); }
+  .cb-cell.ok { background: linear-gradient(180deg, #F2D998, #D9B466); box-shadow: 0 0 14px -4px rgba(232,200,122,.6); }
+  .cb-cell.todo { background: rgba(255,255,255,.05); }
+  /* Courbe de progression */
+  .pg-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; }
+  .pg-nums { display: flex; gap: 22px; }
+  .pg-n dt { font-size: 12.5px; color: var(--muted); }
+  .pg-n dd { margin: 2px 0 0; font: 400 1.9rem/1.1 var(--font-display); color: #f3ead6; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pg-svg { display: block; width: 100%; height: 150px; margin-top: 16px; overflow: visible; }
+  .pg-ax { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .pg-empty { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) { .pg-svg { animation: pgIn .6s var(--ease) both; } }
+  @keyframes pgIn { from { opacity: 0; transform: translateY(6px); } }
   @media (min-resolution: 2dppx) {
     .border { border-width: .5px !important; }
     .border-b { border-bottom-width: .5px !important; }
@@ -338,6 +383,7 @@
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 </head>
 <body>
+<div class="rays" aria-hidden="true"></div>
 <div id="root"></div>
 
 <script>
@@ -1775,6 +1821,46 @@ function Stats({ coach, profile, items, wide }) {
   </dl>`;
 }
 
+// Courbe : part de bonnes réponses par jour de quiz (30 derniers jours), à partir des vrais résultats.
+function ProgressCard({ coach, profile, items }) {
+  const from = isoIn(-29);
+  const byDay = {};
+  getQuiz().results.forEach((r) => {
+    if (r.flagged || !r.date || r.date < from) return;
+    const d = byDay[r.date] || (byDay[r.date] = { ok: 0, n: 0 });
+    d.n++; if (r.ok) d.ok++;
+  });
+  const days = Object.keys(byDay).sort();
+  const pts = days.map((d) => ({ d, v: Math.round(100 * byDay[d].ok / byDay[d].n) }));
+  const nextP = partielsOf(items)[0];
+  const lv = levelPct(coach, profile.matieres || []);
+  const W = 600, H = 150, pad = 8;
+  const x = (i) => pts.length < 2 ? W / 2 : pad + (i * (W - 2 * pad)) / (pts.length - 1);
+  const y = (v) => H - pad - (v / 100) * (H - 2 * pad);
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(" ");
+  const last = pts[pts.length - 1];
+  return html`<section class="dash-card" aria-labelledby="pg-h">
+    <div class="pg-top">
+      <div><h2 id="pg-h" class="cb-h2">Ta progression</h2><p class="sec-meta">Bonnes réponses par jour de quiz</p></div>
+      <dl class="pg-nums" style=${{ margin: 0 }}>
+        <div class="pg-n"><dt>Série</dt><dd>${plural(coachStreak(coach), "jour")}</dd></div>
+        <div class="pg-n"><dt>Niveau</dt><dd>${lv === null ? "—" : lv + " %"}</dd></div>
+        <div class="pg-n"><dt>Partiel</dt><dd>${nextP ? "J-" + diffDays(TODAY, nextP.date) : "—"}</dd></div>
+      </dl>
+    </div>
+    ${pts.length < 2
+      ? html`<p class="pg-empty">${pts.length ? `Premier jour de quiz : ${last.v} % de bonnes réponses. La courbe apparaît dès le deuxième jour.` : "La courbe apparaît après deux jours de quiz."}</p>`
+      : html`<svg class="pg-svg" viewBox=${`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label=${`Bonnes réponses : ${pts.map((p) => p.v + " %").join(", ")}`}>
+          <defs><linearGradient id="pg-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C87A" stop-opacity=".32" /><stop offset="1" stop-color="#E8C87A" stop-opacity="0" /></linearGradient></defs>
+          ${[25, 50, 75].map((g) => html`<line key=${g} x1="0" x2=${W} y1=${y(g)} y2=${y(g)} stroke="rgba(255,255,255,.07)" vector-effect="non-scaling-stroke" />`)}
+          <path d=${`${line} L${x(pts.length - 1).toFixed(1)} ${H} L${x(0).toFixed(1)} ${H} Z`} fill="url(#pg-fill)" />
+          <path d=${line} fill="none" stroke="#E8C87A" stroke-opacity=".25" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          <path d=${line} fill="none" stroke="#F6E0A6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="pg-ax"><span>${shortDate(pts[0].d)}</span><span>Dernier : ${last.v} %</span><span>${shortDate(last.d)}</span></div>`}
+  </section>`;
+}
+
 function MatieresCard({ profile, items, coach, setPage }) {
   const mats = profile.matieres || [];
   return html`<section class="dash-card" aria-labelledby="mt-h">
@@ -1817,7 +1903,7 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
         <${AskMentor} items=${items} setItems=${setItems} mentor=${m} />
       </div>
       <div class="dash-col">
-        <${Stats} coach=${coach} profile=${profile} items=${items} />
+        <${ProgressCard} coach=${coach} profile=${profile} items=${items} />
         <${MatieresCard} profile=${profile} items=${items} coach=${coach} setPage=${setPage} />
         <div class="dash-card"><${CoachCalendar} coach=${coach} exams=${partielsOf(items).map((p) => p.date)} /></div>
       </div>
