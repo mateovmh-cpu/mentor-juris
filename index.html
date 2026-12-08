@@ -202,6 +202,123 @@
   .px-btns { display: grid; gap: 10px; }
   .px-btns .cb-line[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
   @media (prefers-reduced-motion: reduce) { .cb-fold, .dw { animation: none; } .cb-btn { transition: none; } }
+  /* ===== Tableau de bord ===== */
+  .tb-in { position: relative; max-width: 1120px; margin: 0 auto; height: 60px; display: flex; align-items: center; gap: 14px; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+  .tb-nav { display: none; gap: 2px; margin-right: auto; }
+  .tb-link { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font-size: 14.5px; cursor: pointer; white-space: nowrap; transition: color .15s, background-color .15s; }
+  .tb-link:hover { color: var(--text); }
+  .tb-link[aria-current="page"] { color: var(--text); background: var(--panel-2); }
+  .tb-av { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line-2); background: var(--gold-dim); color: var(--brass); font: 400 17px/1 var(--font-display); cursor: pointer; display: grid; place-items: center; transition: border-color .15s, transform .16s var(--ease); }
+  .tb-av:hover { border-color: var(--brass); }
+  .tb-av:active { transform: scale(.95); }
+  .bn { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--ink); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  .bn-i { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; padding: 0 2px; min-width: 0; }
+  .bn-i span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .bn-i[aria-current="page"] { color: var(--brass); }
+  .app-body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  @media (min-width: 880px) { .tb-nav { display: flex; } .tb-in .cb-logo { margin-right: 10px; } .bn { display: none; } .app-body { padding-bottom: 0; } }
+  .pop { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); top: 60px; z-index: 50; width: min(320px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow-y: auto; background: var(--panel); border: 1px solid var(--line-2); border-radius: 16px; padding: 20px; box-shadow: 0 16px 48px rgba(0,0,0,.55); transform-origin: top right; animation: popIn .18s var(--ease) both; }
+  @keyframes popIn { from { opacity: 0; transform: scale(.96); } }
+  .pop-name { font: 400 1.25rem/1.2 var(--font-display); margin: 0; }
+  .pop-coaches { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .pop-coach { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text); font-size: 14.5px; cursor: pointer; text-align: left; }
+  .pop-coach:hover { background: var(--panel-2); }
+  .pop-coach[aria-checked="true"] { border-color: var(--brass); background: var(--brass-soft); }
+  .pop-acct { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .dash { width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 20px; }
+  .dash-date { font-size: 13.5px; color: var(--muted); margin: 0; }
+  .dash-h1 { font: 400 clamp(1.8rem, 5vw, 2.4rem)/1.15 var(--font-display); margin: 4px 0 0; overflow-wrap: anywhere; text-wrap: balance; }
+  .dash-sub { color: var(--muted); margin: 8px 0 0; font-size: 15px; max-width: 62ch; }
+  .dash-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+  .dash-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  @media (min-width: 980px) { .dash-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
+  .dash-card { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 20px; min-width: 0; }
+  .dash-card .cb-cal-sec { margin-top: 0; }
+  .dash-sec { padding-top: 8px; }
+  .cards3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; min-width: 0; }
+  .sec-meta { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
+  .sec-link { background: none; border: 0; color: var(--muted); font-size: 14px; cursor: pointer; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; flex: none; }
+  .sec-link:hover { color: var(--text); }
+  .pr-head { display: flex; align-items: center; gap: 10px; }
+  .pr-course { margin: 16px 0 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .pr-course + .cb-order { margin-top: 6px; }
+  .tl { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+  .tl-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .tl-row:first-child { border-top: 0; }
+  .tl-check { width: 44px; height: 44px; margin: -8px; flex: none; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; padding: 0; }
+  .tl-box { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--line-2); display: grid; place-items: center; color: var(--ink); transition: background-color .15s, border-color .15s, transform .16s var(--ease); }
+  .tl-box svg { opacity: 0; transition: opacity .15s; }
+  .tl-check:hover .tl-box { border-color: var(--muted); }
+  .tl-check[aria-pressed="true"] .tl-box { background: var(--brass); border-color: var(--brass); }
+  .tl-check[aria-pressed="true"] .tl-box svg { opacity: 1; }
+  .tl-check:active .tl-box { transform: scale(.9); }
+  .tl-dot { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 1.5px dashed var(--line-2); }
+  .tl-txt { flex: 1; min-width: 0; }
+  .tl-t { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+  .tl-m { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .tl-row.done .tl-t { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-2); }
+  .tl-go { flex: none; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: transparent; color: var(--text); font-size: 14px; cursor: pointer; transition: border-color .15s, transform .16s var(--ease); }
+  .tl-go:hover { border-color: var(--muted); }
+  .tl-go:active { transform: scale(.97); }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 0; }
+  @media (min-width: 640px) { .stats.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .stat { background: var(--panel); padding: 16px; min-width: 0; }
+  .stat dt { font-size: 12.5px; color: var(--muted); }
+  .stat dd { margin: 4px 0 0; font: 400 1.45rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mt-list { list-style: none; margin: 8px 0 0; padding: 0; }
+  .mt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .mt-row:first-child { border-top: 0; }
+  .mt-n { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+  .mt-m { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .mt-s { font-size: 13px; color: var(--brass); white-space: nowrap; flex: none; }
+  .mt-s.off { color: var(--muted); }
+  .fld { display: block; font-size: 14px; color: var(--muted); margin: 16px 0 6px; }
+  .row { display: flex; gap: 8px; }
+  .row > .st-input { flex: 1; min-width: 0; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+  .tool { text-align: left; padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-height: 112px; transition: border-color .15s, transform .16s var(--ease); }
+  .tool:hover { border-color: var(--line-2); }
+  .tool:active { transform: scale(.98); }
+  .tool b { font: 400 1.15rem/1.2 var(--font-display); }
+  .tool span { font-size: 14px; color: var(--muted); }
+  /* Quiz de niveau */
+  .qz-wrap { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .qz-wrap .cb-label { overflow-wrap: anywhere; }
+  .bar { height: 6px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--brass); border-radius: 99px; transition: width .4s var(--ease); }
+  .qz-pct { color: var(--muted); font-size: .55em; }
+  .qz-score { font: 400 2rem/1.1 var(--font-display); margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+  .say { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .say p { margin: 0; font-size: 15.5px; }
+  .say .say-n { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .cb-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  .cb-list li { padding-left: 16px; position: relative; overflow-wrap: anywhere; }
+  .cb-list li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 1px; background: var(--late-text); }
+  .cb-list.ok li::before { background: var(--brass); }
+  .qz-det summary { cursor: pointer; color: var(--muted); font-size: 14px; min-height: 44px; display: flex; align-items: center; }
+  .qz-det summary:hover { color: var(--text); }
+  .qz-c { padding: 12px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+  /* Questionnaire d'accueil */
+  .ob-bar { height: 3px; background: var(--line); }
+  .ob-bar i { display: block; height: 100%; background: var(--brass); transition: width .45s var(--ease); }
+  .ob-wrap { max-width: 640px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 20px; }
+  .ob-prog { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
+  .ob-eye { font-size: 13.5px; color: var(--brass); margin: 0 0 8px; }
+  .ob-grp { display: flex; flex-direction: column; gap: 10px; }
+  .ob-lbl { font-size: 14px; color: var(--muted); margin: 0; }
+  .coach-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (min-width: 600px) { .coach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .coach-card { text-align: left; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .16s var(--ease); }
+  .coach-card:hover { border-color: var(--muted); }
+  .coach-card[aria-checked="true"] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .coach-card:active { transform: scale(.98); }
+  .coach-top { display: flex; align-items: center; gap: 12px; }
+  .coach-n { display: block; font: 400 1.1rem/1.2 var(--font-display); }
+  .coach-t { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .coach-d { font-size: 14px; }
+  .coach-q { font-size: 13.5px; color: var(--muted); font-style: italic; }
+  @media (prefers-reduced-motion: reduce) { .pop, .ob-bar i, .bar i { animation: none; transition: none; } .tl-box, .tool, .coach-card, .tb-av, .tl-go { transition: none; } }
   @media (min-resolution: 2dppx) {
     .border { border-width: .5px !important; }
     .border-b { border-bottom-width: .5px !important; }
@@ -277,6 +394,13 @@ const auth = {
     catch { throw { code: "network" }; }
     if (!r.ok) { const e = await r.json().catch(() => ({})); throw { code: e.error || "failed" }; }
     return auth.signIn(email, password);
+  },
+  async guest(code) {
+    let r;
+    try { r = await fetch("/api/essai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) }); }
+    catch { throw { code: "network" }; }
+    if (!r.ok) { const e = await r.json().catch(() => ({})); throw { code: e.error === "bad_code" ? "bad_guest" : e.error || "failed" }; }
+    return auth.save(await r.json());
   },
   async recover(email) {
     const to = encodeURIComponent(location.origin + location.pathname);
@@ -443,32 +567,37 @@ const EXAMPLE_RESOLUTION = {
 
 const MENTORS = {
   marlowe: {
-    name: "Professeur Marlowe", short: "Marlowe", initial: "M", tone: "strict", pro: false,
+    id: "marlowe", name: "Professeur Marlowe", short: "Marlowe", initial: "M", tu: true,
     tag: "Sévère · Harvard Law",
     desc: "Ordres directs, aucune excuse acceptée. Pour ceux qui veulent être poussés.",
     quote: "Une fiche non relue est une fiche perdue.",
     prompt: "Tu es le Professeur Marlowe, mentor juridique exigeant formé à Harvard, qui coache un étudiant français en droit. Tu tutoies. Ton strict et sec, jamais encourageant : phrases courtes à l'impératif, aucun compliment, aucun point d'exclamation.",
   },
   vasseur: {
-    name: "Claire Vasseur", short: "Vasseur", initial: "C", tone: "neutral", pro: false,
-    tag: "Méthodique · Neutre",
-    desc: "Un cadre clair et un ton posé. Les priorités sont expliquées, sans pression.",
+    id: "vasseur", name: "Claire Vasseur", short: "Vasseur", initial: "V", tu: false,
+    tag: "Méthodique · Ton posé",
+    desc: "Un cadre clair, des priorités expliquées, sans pression inutile.",
     quote: "Une chose à la fois, dans le bon ordre.",
-    prompt: "Tu es Claire Vasseur, mentor juridique méthodique au ton posé et neutre, qui coache un étudiant français en droit. Tu vouvoies, tu expliques clairement.",
+    prompt: "Tu es Claire Vasseur, mentor juridique méthodique au ton posé et neutre, qui coache un étudiant français en droit. Tu vouvoies, tu expliques clairement la raison de chaque priorité. Aucun compliment, aucun point d'exclamation.",
   },
   hartmann: {
-    name: "Juge Hartmann", short: "Hartmann", initial: "H", tone: "strict", pro: true,
+    id: "hartmann", name: "Juge Hartmann", short: "Hartmann", initial: "H", tu: false,
     tag: "Intransigeant · Ancien magistrat",
-    desc: "Interrogations surprises et corrections au barème le plus sévère. Pour viser la mention.",
+    desc: "Exigence de précision absolue. Pour viser la mention.",
     quote: "La Cour ne lit pas les brouillons.",
+    prompt: "Tu es le Juge Hartmann, ancien magistrat devenu mentor d'un étudiant français en droit. Tu vouvoies. Ton intransigeant : tu exiges des qualifications exactes et des raisonnements complets. Aucun compliment, aucun point d'exclamation.",
   },
   delcourt: {
-    name: "Maître Delcourt", short: "Delcourt", initial: "D", tone: "strict", pro: true,
-    tag: "Stratège · Prépa CRFPA",
-    desc: "Plan de bataille sur six mois, notes de synthèse et grand oral.",
-    quote: "Le concours se gagne en novembre.",
+    id: "delcourt", name: "Maître Delcourt", short: "Delcourt", initial: "D", tu: true,
+    tag: "Stratège · Compte à rebours",
+    desc: "Tout est calculé sur le temps qui reste avant l'épreuve.",
+    quote: "Le partiel se gagne trois semaines avant.",
+    prompt: "Tu es Maître Delcourt, avocate et stratège, qui coache un étudiant français en droit. Tu tutoies. Tu raisonnes en temps restant avant l'épreuve et tu tranches les priorités. Aucun compliment, aucun point d'exclamation.",
   },
 };
+const COACH_IDS = Object.keys(MENTORS);
+const coachOf = (p) => MENTORS[(p && p.coach) || store.get("mj_mentor", "marlowe")] || MENTORS.marlowe;
+const say = (m, tu, vous) => (m && m.tu === false ? vous : tu);
 let MENTOR = MENTORS.marlowe.prompt;
 let MENTOR_SHORT = MENTORS.marlowe.short;
 
@@ -1331,7 +1460,15 @@ const REPLI = [
 function fallbackTask(m, idx) {
   const hs = headingsOf(m);
   const h = hs.length ? hs[idx % hs.length] : shortTitle(m);
-  return REPLI[idx % REPLI.length](h);
+  const h2 = hs.length > 1 ? hs[(idx + 1) % hs.length] : h;
+  return { ...REPLI[idx % REPLI.length](h), taches: fallbackTaches(m, h2) };
+}
+// Tâches secondaires de repli : toujours liées à un outil réel de l'app.
+function fallbackTaches(m, h) {
+  return [
+    { titre: `Cinq questions sur « ${h} »`, duree: 15, outil: "qcm" },
+    { titre: `Relis « ${h} » et surligne l'essentiel`, duree: 20, outil: "relecture" },
+  ];
 }
 
 async function coachApi(body) {
@@ -1355,7 +1492,8 @@ async function loadTask(m, partiel, profile) {
   try {
     const d = await coachApi({
       action: "task", course: m, notes: notesWindow(m, idx), partiel: partiel ? partiel.date : null,
-      missed: missedRecent(c), niveau: (profile || {}).niveau || "",
+      missed: missedRecent(c), niveau: (profile || {}).niveau || "", coach: coachOf(profile).id,
+      objectif: (profile || {}).objectif || "", rythme: (profile || {}).rythme || "", ressenti: (profile || {}).ressenti || "",
       calib: calib && Number.isFinite(calib.score) ? { score: calib.score, total: calib.total, wrong: calib.wrong || [] } : null,
       previous: prev && prev.course === m ? prev.consigne : ""
     });
@@ -1371,6 +1509,7 @@ async function loadTask(m, partiel, profile) {
   const t = {
     course: m, consigne: task.consigne, courte: task.courte || task.consigne, duree: task.duree || 30,
     correction: (task.correction && task.correction.length ? task.correction : fb.correction).slice(0, 3),
+    taches: (Array.isArray(task.taches) && task.taches.length ? task.taches : fb.taches).slice(0, 3).map((x) => ({ titre: x.titre, duree: x.duree || 20, outil: x.outil || "relecture", done: false })),
     src, state: "open", limited
   };
   patchCoach((x) => {
@@ -1380,25 +1519,11 @@ async function loadTask(m, partiel, profile) {
   return t;
 }
 
-/* ===== Coach : interface ===== */
+/* ===== Interface ===== */
 function useNow(ms) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(t); }, [ms]);
   return now;
-}
-
-function CoachBar({ coach, onMenu, menuOpen, onHome }) {
-  const n = coachStreak(coach);
-  return html`<header class="cb-top">
-    <div class="cb-top-in">
-      <button type="button" class="cb-logo" onClick=${onHome} aria-label="Mentor Juris, consigne du jour">Mentor <b>Juris</b></button>
-      <span class="cb-streak" aria-label=${`Série : ${plural(n, "jour")}`}><span class="l">Série : ${plural(n, "jour")}</span><span class="s" aria-hidden="true">${n} j</span></span>
-      <span class="cb-av" title="Professeur Marlowe" aria-hidden="true">M</span>
-      <button type="button" id="cb-menu" class="cb-menu" onClick=${onMenu} aria-label="Ouvrir les outils" aria-expanded=${menuOpen} aria-controls="cb-drawer">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-    </div>
-  </header>`;
 }
 
 function Countdown() {
@@ -1408,11 +1533,36 @@ function Countdown() {
   useEffect(() => { if (left <= 0 && document.visibilityState === "visible") location.reload(); }, [left <= 0]);
   const tm = Math.max(1, Math.ceil(left / 60000)), h = Math.floor(tm / 60), m = tm % 60;
   const txt = h > 0 ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
-  return html`<button type="button" class="cb-btn cb-off" disabled aria-label=${`Prochaine consigne demain, dans ${txt}`}>Demain · dans ${txt}</button>`;
+  return html`<button type="button" class="cb-btn cb-off" disabled aria-label=${`Prochaine priorité demain, dans ${txt}`}>Demain · dans ${txt}</button>`;
 }
 
-function CoachCalendar({ coach, partiel }) {
-  const start = fromIso(isoIn(-14));
+const OUTIL = {
+  qcm: { label: "QCM", page: "quiz" },
+  fiche: { label: "Fiche", page: "fiches" },
+  cas: { label: "Cas pratique", page: "cas" },
+  relecture: { label: "Relecture du cours", page: "cours" },
+  exam: { label: "Épreuve chronométrée", page: "examen" },
+};
+const partielsOf = (items) => items.filter((i) => i.type === "partiel" && i.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date));
+const jLabel = (n) => n <= 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`;
+const hasNotes = (m) => courseText(m).trim().length >= 40;
+const calibOf = (coach, m) => ((coach.calib || {})[m]) || null;
+const scored = (c) => !!c && Number.isFinite(c.score);
+function weekDone(coach) { const d = coach.days || {}; let n = 0; for (let k = -6; k <= 0; k++) if (d[isoIn(k)]) n++; return n; }
+function levelPct(coach, mats) {
+  const xs = mats.map((m) => calibOf(coach, m)).filter(scored);
+  if (!xs.length) return null;
+  return Math.round(100 * xs.reduce((a, c) => a + c.score, 0) / xs.reduce((a, c) => a + (c.total || 5), 0));
+}
+const upFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function CoachAv({ m, size }) {
+  return html`<span class="cb-av" style=${size ? { width: size + "px", height: size + "px", fontSize: Math.round(size * 0.46) + "px" } : null} aria-hidden="true">${m.initial}</span>`;
+}
+
+function CoachCalendar({ coach, exams }) {
+  const set = new Set(exams || []);
+  const start = fromIso(isoIn(-7));
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
   const days = Array.from({ length: 35 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return toIso(d); });
   const done = coach.days || {}, begin = coach.start || TODAY;
@@ -1423,7 +1573,7 @@ function CoachCalendar({ coach, partiel }) {
     <ol class="cb-cal" aria-label="Calendrier des cinq semaines">
       ${days.map((iso) => {
         const st = done[iso] ? "ok" : iso < begin ? "off" : iso < TODAY ? "miss" : "todo";
-        const exam = partiel && partiel.date === iso;
+        const exam = set.has(iso);
         const label = `${longDate(iso)} : ${LBL[st]}${exam ? ", partiel" : ""}${iso === TODAY ? ", aujourd'hui" : ""}`;
         return html`<li key=${iso} class=${`cb-cell ${st}${exam ? " exam" : ""}${iso === TODAY ? " now" : ""}`} aria-label=${label}>${fromIso(iso).getDate()}</li>`;
       })}
@@ -1437,7 +1587,83 @@ function CoachCalendar({ coach, partiel }) {
   </section>`;
 }
 
-function CoachMain({ active, partiel, profile, coach, setCoach, onPrice }) {
+/* ---- Navigation ---- */
+const NAV = [
+  { id: "today", label: "Aujourd'hui", icon: "M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { id: "cours", label: "Mes cours", icon: "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6" },
+  { id: "quiz", label: "Quiz", icon: "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
+  { id: "outils", label: "Outils", icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
+  { id: "bilan", label: "Bilan", icon: "M5 20v-8M12 20V5M19 20v-5M3 20h18" },
+];
+const navOf = (page) => NAV.some((n) => n.id === page) ? page : "outils";
+const isGuest = () => /^essai-[0-9a-f]+@example\.com$/.test(((auth.session() || {}).user || {}).email || "");
+
+function TopBar({ page, setPage, profile, coach, acct, setAcct, onProfile, onReset }) {
+  const n = coachStreak(coach);
+  const cur = navOf(page);
+  const ini = (profile.prenom || "?").trim().charAt(0).toUpperCase();
+  return html`<header class="cb-top">
+    <div class="tb-in">
+      <button type="button" class="cb-logo" onClick=${() => setPage("today")} aria-label="Mentor Juris, aujourd'hui">Mentor <b>Juris</b></button>
+      <nav class="tb-nav" aria-label="Navigation principale">
+        ${NAV.map((x) => html`<button key=${x.id} type="button" class="tb-link" aria-current=${cur === x.id ? "page" : null} onClick=${() => setPage(x.id)}>${x.label}</button>`)}
+      </nav>
+      <span class="cb-streak" aria-label=${`Série : ${plural(n, "jour")}`}><span class="l">Série : ${plural(n, "jour")}</span><span class="s" aria-hidden="true">${n} j</span></span>
+      <button type="button" id="acct-btn" class="tb-av" onClick=${() => setAcct(!acct)} aria-expanded=${acct} aria-controls="acct-pop" aria-label="Mon compte">${ini}</button>
+      ${acct && html`<${AccountPopover} profile=${profile} onProfile=${onProfile} onReset=${onReset} onClose=${() => setAcct(false)} />`}
+    </div>
+  </header>`;
+}
+
+function BottomNav({ page, setPage }) {
+  const cur = navOf(page);
+  return html`<nav class="bn" aria-label="Navigation principale">
+    ${NAV.map((x) => html`<button key=${x.id} type="button" class="bn-i" aria-current=${cur === x.id ? "page" : null} onClick=${() => setPage(x.id)}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${x.icon} /></svg>
+      <span>${x.label}</span></button>`)}
+  </nav>`;
+}
+
+function AccountPopover({ profile, onProfile, onReset, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const prev = document.activeElement;
+    const first = ref.current && (ref.current.querySelector("[aria-checked=true]") || ref.current.querySelector("button"));
+    if (first) first.focus();
+    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } };
+    const down = (e) => { if (ref.current && !ref.current.contains(e.target) && !e.target.closest("#acct-btn")) onClose(); };
+    document.addEventListener("keydown", key);
+    document.addEventListener("mousedown", down);
+    return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", down); if (prev && prev.focus) prev.focus(); };
+  }, []);
+  const cur = coachOf(profile).id;
+  const pick = (id) => { store.set("mj_mentor", id); onProfile({ ...profile, coach: id }); };
+  return html`<div id="acct-pop" class="pop" ref=${ref} role="dialog" aria-label="Mon compte">
+    <p class="pop-name">${profile.prenom || "Mon compte"}</p>
+    ${(profile.niveau || profile.fac) && html`<p class="sec-meta">${[profile.niveau, profile.fac].filter(Boolean).join(" · ")}</p>`}
+    <p class="cb-label" id="pop-coach-l" style=${{ marginTop: "18px" }}>TON COACH</p>
+    <div class="pop-coaches" role="radiogroup" aria-labelledby="pop-coach-l">
+      ${COACH_IDS.map((id) => { const m = MENTORS[id]; return html`<button key=${id} type="button" role="radio" aria-checked=${cur === id} class="pop-coach" onClick=${() => pick(id)}><${CoachAv} m=${m} size=${28} /><span>${m.name}</span></button>`; })}
+    </div>
+    <div class="pop-acct"><${AccountPanel} onReset=${() => { onClose(); onReset(); }} /></div>
+  </div>`;
+}
+
+/* ---- Aujourd'hui ---- */
+function PriorityCard(props) {
+  const { active, profile, setPage } = props;
+  const m = coachOf(profile);
+  if (active) return html`<${PriorityTask} key=${active} ...${props} />`;
+  return html`<section class="cb-card" aria-labelledby="pr-l">
+    <div class="pr-head"><${CoachAv} m=${m} /><p id="pr-l" class="cb-label">PRIORITÉ DU JOUR · ${m.short.toUpperCase()}</p></div>
+    <p class="cb-order">${say(m, "Donne-moi ton cours. Sans lui, je ne prépare rien.", "Ajoutez votre cours. Sans lui, je ne peux rien préparer.")}</p>
+    <p class="cb-meta">Colle ton cours ou dépose un PDF, un Word ou un fichier texte.</p>
+    <div class="cb-btns one"><button type="button" id="pr-add" class="cb-btn cb-gold" onClick=${() => setPage("cours")}>Ajouter mon cours</button></div>
+  </section>`;
+}
+
+function PriorityTask({ active, partiel, profile, coach, setCoach, onPrice }) {
+  const m = coachOf(profile);
   const task = (coach.tasks || {})[TODAY];
   const ready = !!(task && task.course === active);
   useEffect(() => {
@@ -1453,7 +1679,7 @@ function CoachMain({ active, partiel, profile, coach, setCoach, onPrice }) {
   const done = () => {
     const n = patchCoach((c) => ({
       days: { ...(c.days || {}), [TODAY]: 1 },
-      tasks: { ...(c.tasks || {}), [TODAY]: { ...task, state: "done" } },
+      tasks: { ...(c.tasks || {}), [TODAY]: { ...c.tasks[TODAY], state: "done" } },
       corrections: (c.corrections || 0) + 1
     }));
     setCoach(n);
@@ -1461,43 +1687,316 @@ function CoachMain({ active, partiel, profile, coach, setCoach, onPrice }) {
     if (n.corrections >= 2 && !n.priceAsked) onPrice();
   };
   const understood = () => {
-    setCoach(patchCoach((c) => ({ tasks: { ...(c.tasks || {}), [TODAY]: { ...task, state: "understood" } } })));
+    setCoach(patchCoach((c) => ({ tasks: { ...(c.tasks || {}), [TODAY]: { ...c.tasks[TODAY], state: "understood" } } })));
     track("task_understood");
   };
-
-  const n = partiel ? diffDays(TODAY, partiel.date) : null;
-  const when = n === null ? "" : n === 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`;
-  const missed = missedRecent(coach);
   const state = ready ? task.state : "loading";
+  const when = partiel ? `Partiel ${jLabel(diffDays(TODAY, partiel.date))}` : "Date du partiel à indiquer";
+  return html`<section class="cb-card" aria-labelledby="cb-label" aria-live="polite">
+    <div class="pr-head"><${CoachAv} m=${m} /><p id="cb-label" class="cb-label">PRIORITÉ DU JOUR${state === "done" ? " · FAITE" : ""}</p></div>
+    <p class="pr-course">${active} · ${when}</p>
+    ${state === "done" ? html`<div class="cb-fold">
+      <p class="cb-done-text">${task.consigne}</p>
+      <div class="cb-corr">
+        <p class="cb-label">CORRECTION</p>
+        <ul>${task.correction.map((l, i) => html`<li key=${i}>${l}</li>`)}</ul>
+      </div>
+      <div class="cb-btns one"><${Countdown} /></div>
+    </div>` : state === "loading"
+      ? html`<p class="cb-order cb-wait">${m.short} prépare ta priorité.</p>`
+      : html`<p class="cb-order" id="cb-order">${state === "understood" ? task.courte : task.consigne}</p>
+        <p class="cb-meta">Durée estimée : ${task.duree} min</p>
+        ${task.limited === "courses" && html`<p class="cb-note">Limite de la bêta atteinte : ${COURSE_MAX} cours maximum.</p>`}
+        <div class=${"cb-btns" + (state === "understood" ? " one" : "")}>
+          <button type="button" id="cb-done" class="cb-btn cb-gold" onClick=${done}>C'est fait</button>
+          ${state === "open" && html`<button type="button" id="cb-ok" class="cb-btn cb-line" onClick=${understood}>Compris</button>`}
+        </div>`}
+  </section>`;
+}
 
-  return html`<main class="cb-wrap">
-    <div class="cb-due">
-      <p class="cb-due-main"><b>Partiel — ${active}</b> · ${when}</p>
-      ${missed > 0 && html`<p class="cb-late">${plural(missed, "jour")} à rattraper</p>`}
+function TaskList({ profile, items, coach, setCoach, setPage, active }) {
+  const mats = profile.matieres || [];
+  const setup = [];
+  for (const mt of mats) {
+    if (!hasNotes(mt)) setup.push({ id: "c-" + mt, titre: `Ajoute ton cours de ${mt}`, meta: "5 min · Mes cours", go: "cours" });
+    else if (!scored(calibOf(coach, mt))) setup.push({ id: "q-" + mt, titre: `Quiz de niveau en ${mt}`, meta: "5 questions · Quiz", go: "quiz" });
+    if (!nextPartiel(mt, items)) setup.push({ id: "p-" + mt, titre: `Indique la date du partiel de ${mt}`, meta: "1 min · Mes cours", go: "cours" });
+  }
+  const task = (coach.tasks || {})[TODAY];
+  const taches = task && task.course === active ? task.taches || [] : [];
+  const due = dueQuestions().length;
+  const toggle = (i) => {
+    const t = getCoach().tasks[TODAY];
+    const was = t.taches[i].done;
+    setCoach(patchCoach((c) => ({ tasks: { ...(c.tasks || {}), [TODAY]: { ...t, taches: t.taches.map((x, k) => k === i ? { ...x, done: !was } : x) } } })));
+    if (!was) track("task_done", "tache");
+  };
+  const nDone = taches.filter((x) => x.done).length;
+  const mins = taches.filter((x) => !x.done).reduce((a, x) => a + (x.duree || 0), 0);
+  const loading = active && !(task && task.course === active);
+  return html`<section class="dash-card" aria-labelledby="tl-h">
+    <div class="sec-head"><h2 id="tl-h" class="cb-h2">Tes tâches du jour</h2>
+      ${taches.length > 0 && html`<span class="sec-meta" style=${{ margin: 0 }}>${nDone}/${taches.length} faites${mins ? ` · ${mins} min restantes` : ""}</span>`}</div>
+    <p class="sec-meta">${loading ? "Le coach prépare tes tâches." : "Dans l'ordre. La priorité du jour passe avant."}</p>
+    <ul class="tl">
+      ${setup.map((x) => html`<li key=${x.id} class="tl-row">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-txt"><p class="tl-t">${x.titre}</p><p class="tl-m">${x.meta}</p></div>
+        <button type="button" class="tl-go" onClick=${() => setPage(x.go)}>Ouvrir</button>
+      </li>`)}
+      ${taches.map((x, i) => html`<li key=${"t" + i} class=${"tl-row" + (x.done ? " done" : "")}>
+        <button type="button" class="tl-check" aria-pressed=${!!x.done} aria-label=${(x.done ? "Faite : " : "Marquer comme faite : ") + x.titre} onClick=${() => toggle(i)}>
+          <span class="tl-box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg></span>
+        </button>
+        <div class="tl-txt"><p class="tl-t">${x.titre}</p><p class="tl-m">${x.duree} min · ${(OUTIL[x.outil] || OUTIL.relecture).label}</p></div>
+        <button type="button" class="tl-go" onClick=${() => setPage((OUTIL[x.outil] || OUTIL.relecture).page)}>Ouvrir</button>
+      </li>`)}
+      ${due > 0 && html`<li class="tl-row">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-txt"><p class="tl-t">${plural(due, "question")} à revoir</p><p class="tl-m">Révisions espacées · Quiz</p></div>
+        <button type="button" class="tl-go" onClick=${() => setPage("quiz")}>Ouvrir</button>
+      </li>`}
+    </ul>
+    ${!loading && !setup.length && !taches.length && !due && html`<p class="sec-meta">Rien d'autre aujourd'hui.</p>`}
+  </section>`;
+}
+
+function Stats({ coach, profile, items, wide }) {
+  const nextP = partielsOf(items)[0];
+  const lv = levelPct(coach, profile.matieres || []);
+  const cells = [
+    ["Série", plural(coachStreak(coach), "jour")],
+    ["Cette semaine", `${weekDone(coach)}/7 jours`],
+    ["Niveau au quiz", lv === null ? "—" : `${lv} %`],
+    ["Prochain partiel", nextP ? `J-${diffDays(TODAY, nextP.date)}` : "—"],
+  ];
+  return html`<dl class=${"stats" + (wide ? " wide" : "")}>
+    ${cells.map(([k, v]) => html`<div key=${k} class="stat"><dt>${k}</dt><dd>${v}</dd></div>`)}
+  </dl>`;
+}
+
+function MatieresCard({ profile, items, coach, setPage }) {
+  const mats = profile.matieres || [];
+  return html`<section class="dash-card" aria-labelledby="mt-h">
+    <div class="sec-head"><h2 id="mt-h" class="cb-h2">Tes matières</h2><button type="button" class="sec-link" onClick=${() => setPage("cours")}>Gérer</button></div>
+    <ul class="mt-list">
+      ${mats.map((mt) => {
+        const p = nextPartiel(mt, items), c = calibOf(coach, mt);
+        return html`<li key=${mt} class="mt-row">
+          <div style=${{ minWidth: 0 }}><p class="mt-n">${mt}</p><p class="mt-m">${p ? `Partiel le ${shortDate(p.date)} · ${jLabel(diffDays(TODAY, p.date))}` : "Date du partiel à indiquer"}</p></div>
+          <span class=${"mt-s" + (scored(c) ? "" : " off")}>${scored(c) ? `Quiz ${c.score}/${c.total || 5}` : hasNotes(mt) ? "Quiz à faire" : "Cours à ajouter"}</span>
+        </li>`;
+      })}
+    </ul>
+  </section>`;
+}
+
+function coachLine(m, active, partiel, missed) {
+  if (!active) return say(m, "Ajoute ton cours. Je prépare ensuite ton programme jusqu'au partiel.", "Ajoutez votre cours. Je prépare ensuite votre programme jusqu'au partiel.");
+  const due = partiel ? `Partiel de ${active} ${jLabel(diffDays(TODAY, partiel.date))}. ` : "";
+  if (missed > 0) return due + say(m, `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} cette semaine. Rattrape aujourd'hui.`, `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} cette semaine. Rattrapez aujourd'hui.`);
+  return due + say(m, "Commence par la priorité.", "Commencez par la priorité.");
+}
+
+function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice }) {
+  const m = coachOf(profile);
+  const courses = coachCourses();
+  const active = courses.length ? pickActive(courses, items, profile) : null;
+  const partiel = active ? nextPartiel(active, items) : null;
+  const h = new Date().getHours();
+  return html`<main class="dash" id="main">
+    <div>
+      <p class="dash-date">${upFirst(longDate(TODAY))}</p>
+      <h1 class="dash-h1">${h >= 18 ? "Bonsoir" : "Bonjour"}${profile.prenom ? " " + profile.prenom : ""}.</h1>
+      <p class="dash-sub">${coachLine(m, active, partiel, missedRecent(coach))}</p>
     </div>
-    <section class="cb-card" aria-labelledby="cb-label" aria-live="polite">
-      ${state === "done" ? html`<div class="cb-fold">
-        <p id="cb-label" class="cb-label">CONSIGNE DU JOUR · FAITE</p>
-        <p class="cb-done-text">${task.consigne}</p>
-        <div class="cb-corr">
-          <p class="cb-label">CORRECTION</p>
-          <ul>${task.correction.map((l, i) => html`<li key=${i}>${l}</li>`)}</ul>
-        </div>
-        <div class="cb-btns one"><${Countdown} /></div>
-      </div>` : html`<div>
-        <p id="cb-label" class="cb-label">CONSIGNE DU JOUR</p>
-        ${state === "loading"
-          ? html`<p class="cb-order cb-wait">Le coach prépare ta consigne.</p>`
-          : html`<p class="cb-order" id="cb-order">${state === "understood" ? task.courte : task.consigne}</p>
-            <p class="cb-meta">Durée estimée : ${task.duree} min</p>
-            ${task.limited === "courses" && html`<p class="cb-note">Limite de la bêta atteinte : ${COURSE_MAX} cours maximum.</p>`}
-            <div class=${"cb-btns" + (state === "understood" ? " one" : "")}>
-              <button type="button" id="cb-done" class="cb-btn cb-gold" onClick=${done}>C'est fait</button>
-              ${state === "open" && html`<button type="button" id="cb-ok" class="cb-btn cb-line" onClick=${understood}>Compris</button>`}
-            </div>`}
-      </div>`}
+    <div class="dash-grid">
+      <div class="dash-col">
+        <${PriorityCard} active=${active} partiel=${partiel} profile=${profile} coach=${coach} setCoach=${setCoach} onPrice=${onPrice} setPage=${setPage} />
+        <${TaskList} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} active=${active} />
+        <${AskMentor} items=${items} setItems=${setItems} mentor=${m} />
+      </div>
+      <div class="dash-col">
+        <${Stats} coach=${coach} profile=${profile} items=${items} />
+        <${MatieresCard} profile=${profile} items=${items} coach=${coach} setPage=${setPage} />
+        <div class="dash-card"><${CoachCalendar} coach=${coach} exams=${partielsOf(items).map((p) => p.date)} /></div>
+      </div>
+    </div>
+  </main>`;
+}
+
+/* ---- Mes cours ---- */
+function CoursesPage({ profile, onProfile, items, setItems }) {
+  const [edit, setEdit] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [msg, setMsg] = useState({});
+  const [extra, setExtra] = useState("");
+  const [err, setErr] = useState("");
+  const [, bump] = useState(0);
+  const mats = profile.matieres || [];
+  useEffect(() => { window.scrollTo(0, 0); }, [edit]);
+  const setDate = (mt, date) => {
+    if (date && date < TODAY) return;
+    setItems((xs) => {
+      const rest = xs.filter((i) => !(i.type === "partiel" && i.matiere === mt && i.date >= TODAY));
+      return date ? [...rest, { id: uid(), date, title: "Partiel — " + mt, type: "partiel", matiere: mt, done: false }] : rest;
+    });
+  };
+  const add = () => {
+    const mt = clean(extra, 50);
+    if (!mt) return setErr("Écris le nom de la matière.");
+    if (mats.some((x) => x.toLowerCase() === mt.toLowerCase())) return setErr("Cette matière est déjà dans ta liste.");
+    if (mats.length >= COURSE_MAX) return setErr(`Limite de la bêta atteinte : ${COURSE_MAX} matières maximum.`);
+    onProfile({ ...profile, matieres: [...mats, mt], matiere: profile.matiere || mt });
+    setExtra(""); setErr("");
+  };
+  const remove = (mt) => {
+    if (!confirm(`Retirer « ${mt} » de tes matières ? Le cours collé reste enregistré.`)) return;
+    const rest = mats.filter((x) => x !== mt);
+    onProfile({ ...profile, matieres: rest, matiere: rest[0] || "" });
+  };
+  const analyze = async (mt) => {
+    const notes = (getCours()[mt] || {}).notes || "";
+    if (!notes.trim() || busy) return;
+    setBusy(mt); setMsg({ ...msg, [mt]: "" });
+    try {
+      const { digest, skipped } = await analyzeCours(mt, notes);
+      const c = getCours();
+      saveCours({ ...c, [mt]: { ...(c[mt] || {}), digest, skipped, analyzedLen: notes.length } });
+      refreshContext();
+      setMsg({ ...msg, [mt]: `Plan analysé : ${plural(digest.plan.length, "partie")}, ${plural(digest.notions.length, "notion")}. Le test complet est disponible dans Quiz.` });
+    } catch (e) { setMsg({ ...msg, [mt]: errorText(e) }); }
+    setBusy("");
+  };
+  if (edit) return html`<main class="dash" id="main"><div class="qz-wrap">
+    <${CoursePaste} embedded=${true} matiere=${edit} initial=${(getCours()[edit] || {}).notes || ""} title=${`Ton cours de ${edit}`}
+      sub="Colle ton cours, ou dépose un PDF, un Word ou un fichier texte. Ce que tu enregistres remplace le texte précédent de cette matière."
+      cta="Enregistrer" onSaved=${() => { setEdit(null); bump((x) => x + 1); }} onBack=${() => setEdit(null)} />
+  </div></main>`;
+  return html`<main class="dash" id="main">
+    <div>
+      <h1 class="dash-h1">Mes cours</h1>
+      <p class="dash-sub">Jusqu'à ${COURSE_MAX} matières pendant la bêta. Pour chacune : ton cours et la date du partiel. Le coach ne travaille que sur ce que tu as collé.</p>
+    </div>
+    <div class="cards3">
+      ${mats.map((mt) => {
+        const n = courseText(mt).trim().length, p = nextPartiel(mt, items);
+        const id = "d-" + mats.indexOf(mt);
+        return html`<section key=${mt} class="dash-card">
+          <div class="sec-head"><h2 class="cb-h2" style=${{ overflowWrap: "anywhere" }}>${mt}</h2><button type="button" class="sec-link" onClick=${() => remove(mt)}>Retirer</button></div>
+          <p class="sec-meta">${n >= 40 ? `Cours enregistré · ${fmtN(n)} caractères` : "Aucun cours pour l'instant"}</p>
+          <label class="fld" htmlFor=${id}>Date du partiel</label>
+          <input id=${id} type="date" class="st-input" min=${TODAY} value=${p ? p.date : ""} onChange=${(e) => setDate(mt, e.target.value)} />
+          <div class="cb-btns one"><button type="button" class=${"cb-btn " + (n >= 40 ? "cb-line" : "cb-gold")} onClick=${() => setEdit(mt)}>${n >= 40 ? "Modifier le cours" : "Ajouter mon cours"}</button></div>
+          ${n >= 40 && (() => {
+            const c = getCours()[mt] || {}, fresh = c.digest && c.analyzedLen === (c.notes || "").length;
+            return html`<div style=${{ marginTop: "8px" }}>
+              ${fresh && !msg[mt] ? html`<p class="sec-meta">Plan analysé : test complet disponible dans Quiz.</p>`
+                : html`<button type="button" class="st-link" disabled=${!!busy} onClick=${() => analyze(mt)}>${busy === mt ? "Analyse du plan en cours" : "Analyser le plan (débloque le test complet)"}</button>`}
+              ${msg[mt] && html`<p class="sec-meta" role="status">${msg[mt]}</p>`}
+            </div>`;
+          })()}
+        </section>`;
+      })}
+    </div>
+    ${mats.length < COURSE_MAX && html`<section class="dash-card">
+      <label class="cb-h2" htmlFor="mc-add" style=${{ display: "block" }}>Ajouter une matière</label>
+      <div class="row" style=${{ marginTop: "14px" }}>
+        <input id="mc-add" class="st-input" value=${extra} onInput=${(e) => { setErr(""); setExtra(e.target.value); }} onKeyDown=${(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} placeholder="Ex. Droit administratif" />
+        <button type="button" class="cb-btn cb-line" style=${{ width: "auto", padding: "0 20px" }} onClick=${add}>Ajouter</button>
+      </div>
+      ${err && html`<p class="st-err" role="alert" style=${{ marginTop: "10px" }}>${err}</p>`}
+    </section>`}
+  </main>`;
+}
+
+/* ---- Quiz ---- */
+function QuizPage({ profile, coach, setCoach, setPage, setItems }) {
+  const [run, setRun] = useState(null);
+  const mats = profile.matieres || [];
+  useEffect(() => { window.scrollTo(0, 0); }, [run]);
+  if (run) return html`<main class="dash" id="main"><${Calibration} key=${run} course=${run} profile=${profile} setCoach=${setCoach} onDone=${() => setRun(null)} /></main>`;
+  return html`<main class="dash" id="main">
+    <div>
+      <h1 class="dash-h1">Quiz</h1>
+      <p class="dash-sub">Le quiz de niveau mesure où tu en es dans chaque matière, à partir de ton cours. Le coach s'en sert pour choisir tes priorités.</p>
+    </div>
+    <div class="cards3">
+      ${mats.map((mt) => {
+        const c = calibOf(coach, mt), ok = hasNotes(mt);
+        return html`<section key=${mt} class="dash-card">
+          <p class="cb-label">QUIZ DE NIVEAU</p>
+          <h2 class="cb-h2" style=${{ marginTop: "6px", overflowWrap: "anywhere" }}>${mt}</h2>
+          ${scored(c)
+            ? html`<p class="qz-score">${c.score}/${c.total || 5}</p>
+              <p class="sec-meta">${c.wrong && c.wrong.length ? `À revoir : ${c.wrong.join(", ")}` : "Aucune erreur."}</p>`
+            : html`<p class="sec-meta">${ok ? "5 questions tirées de ton cours. Environ 5 minutes." : "Ajoute d'abord ton cours de cette matière."}</p>`}
+          <div class="cb-btns one">${ok
+            ? html`<button type="button" class=${"cb-btn " + (scored(c) ? "cb-line" : "cb-gold")} onClick=${() => setRun(mt)}>${scored(c) ? "Repasser le quiz" : "Commencer"}</button>`
+            : html`<button type="button" class="cb-btn cb-line" onClick=${() => setPage("cours")}>Ajouter mon cours</button>`}</div>
+        </section>`;
+      })}
+    </div>
+    <section class="dash-sec" aria-labelledby="qz-rev">
+      <h2 id="qz-rev" class="cb-h2">Révisions espacées</h2>
+      <p class="dash-sub">Les questions ratées reviennent à 1, 3, 7 puis 16 jours.</p>
+      <div style=${{ marginTop: "14px" }}>${dueQuestions().length || getDaily().done
+        ? html`<${DailyQuestion} />`
+        : html`<p class="sec-meta">Aucune question à revoir aujourd'hui. Tes erreurs aux quiz reviennent ici à partir du lendemain.</p>`}</div>
     </section>
-    <${CoachCalendar} coach=${coach} partiel=${partiel} />
+    <section class="dash-sec" aria-label="Test complet"><${TestDepart} setItems=${setItems} setPage=${setPage} /></section>
+  </main>`;
+}
+
+/* ---- Outils ---- */
+const TOOLS = [
+  { id: "fiches", label: "Fiches d'arrêt", desc: "Colle un arrêt ou tes notes : la fiche structurée, prête à réviser." },
+  { id: "cas", label: "Cas pratiques", desc: "Soumets un cas : résolution selon le syllogisme attendu en examen." },
+  { id: "notes", label: "Notes de cours", desc: "Extrais l'essentiel à mémoriser de tes notes de CM." },
+  { id: "examen", label: "Cellule d'examen", desc: "Épreuve chronométrée, sans aide, copie corrigée à la fin." },
+  { id: "question", label: "Question au coach", desc: "Une question sur ton cours ou ton organisation." },
+  { id: "planning", label: "Planning", desc: "Tes échéances, tes séances et l'année entière." },
+];
+function OutilsPage({ setPage }) {
+  return html`<main class="dash" id="main">
+    <div>
+      <h1 class="dash-h1">Outils</h1>
+      <p class="dash-sub">Les exercices que le coach te prescrit. Tu peux aussi les ouvrir librement.</p>
+    </div>
+    <div class="tools">
+      ${TOOLS.map((t) => html`<button key=${t.id} type="button" class="tool" onClick=${() => setPage(t.id)}><b>${t.label}</b><span>${t.desc}</span></button>`)}
+    </div>
+  </main>`;
+}
+
+/* ---- Bilan ---- */
+function BilanPage({ profile, coach, items, setPage, onAgain }) {
+  const mats = profile.matieres || [];
+  return html`<main class="dash" id="main">
+    <div>
+      <h1 class="dash-h1">Bilan</h1>
+      <p class="dash-sub">Ce que tu as fait, et ce qu'il reste à revoir avant le partiel.</p>
+    </div>
+    <${Stats} coach=${coach} profile=${profile} items=${items} wide=${true} />
+    <div class="dash-grid">
+      <div class="dash-col">
+        <section class="dash-card" aria-labelledby="bl-h">
+          <h2 id="bl-h" class="cb-h2">Niveau par matière</h2>
+          <ul class="mt-list">
+            ${mats.map((mt) => {
+              const c = calibOf(coach, mt), pct = scored(c) ? Math.round(100 * c.score / (c.total || 5)) : null;
+              return html`<li key=${mt} class="mt-row" style=${{ display: "block" }}>
+                <div class="sec-head"><p class="mt-n">${mt}</p><span class=${"mt-s" + (pct === null ? " off" : "")}>${pct === null ? "Pas encore mesuré" : pct + " %"}</span></div>
+                ${pct !== null && html`<div class="bar" style=${{ marginTop: "8px" }} aria-hidden="true"><i style=${{ width: pct + "%" }}></i></div>`}
+                ${scored(c) && c.wrong && c.wrong.length > 0 && html`<p class="mt-m" style=${{ marginTop: "8px" }}>À revoir : ${c.wrong.join(", ")}</p>`}
+              </li>`;
+            })}
+          </ul>
+        </section>
+      </div>
+      <div class="dash-col"><div class="dash-card"><${CoachCalendar} coach=${coach} exams=${partielsOf(items).map((p) => p.date)} /></div></div>
+    </div>
+    ${hasResults() && html`<section class="dash-sec"><${BilanView} fresh=${false} nTasks=${0} setPage=${setPage} onAgain=${onAgain} /></section>`}
   </main>`;
 }
 
@@ -1511,7 +2010,7 @@ function PriceScreen({ onClose }) {
   return html`<div class="px" role="dialog" aria-modal="true" aria-labelledby="px-h">
     <div class="px-in">
       <h1 id="px-h" class="st-h1">Mentor Juris est gratuit pendant la bêta. Tu ne paies rien aujourd'hui.</h1>
-      <p class="st-sub" id="px-q">Tarif envisagé après la bêta : 39 €/an ou 9,90 €/mois. Il te paraît :</p>
+      <p class="st-sub" id="px-q">Tarif envisagé après la bêta : 39 €/an ou 9,90 €/mois. Il te paraît :</p>
       <div class="px-btns" role="group" aria-labelledby="px-q">
         ${OPTS.map(([v, l], i) => html`<button key=${v} type="button" ref=${i === 0 ? first : null} class="cb-btn cb-line" aria-pressed=${ans === v} onClick=${() => pick(v)}>${l}</button>`)}
       </div>
@@ -1524,10 +2023,11 @@ function PriceScreen({ onClose }) {
 function StepShell({ children }) {
   return html`<main class="cb-wrap"><div class="flex flex-col gap-5 pt-8 sm:pt-12">${children}</div></main>`;
 }
+const EmbedShell = ({ children }) => html`<div class="flex flex-col gap-5">${children}</div>`;
 
 // Collage du cours : texte, bouton Coller, ou fichier.
-function CoursePaste({ matiere, title, sub, cta, onSaved, onBack }) {
-  const [text, setText] = useState("");
+function CoursePaste({ matiere, title, sub, cta, onSaved, onBack, embedded, initial, skip }) {
+  const [text, setText] = useState(initial || "");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
   const area = useRef(null);
@@ -1545,57 +2045,54 @@ function CoursePaste({ matiere, title, sub, cta, onSaved, onBack }) {
   };
   const save = () => {
     const t = text.trim();
-    if (t.length < 200) return setErr("Colle au moins une page de cours.");
+    if (t.length < 200) return setErr("Colle au moins une page de cours (200 caractères).");
     const { cours } = placeCours(getCours(), matiere, t.slice(0, COURS_CAP * COURS_MAX_PARTS));
     if (!saveCours(cours)) return setErr("Le stockage du navigateur est plein. Raccourcis ton cours.");
     refreshContext();
     track("course_pasted", String(t.length));
     onSaved();
   };
-  return html`<${StepShell}>
-    <h1 class="st-h1">${title || "Colle ton cours. Le coach s'occupe du reste."}</h1>
-    ${sub && html`<p class="st-sub">${sub}</p>`}
+  const Shell = embedded ? EmbedShell : StepShell;
+  return html`<${Shell}>
+    <div>
+      <h1 class="st-h1">${title || "Colle ton cours. Le coach s'occupe du reste."}</h1>
+      ${sub && html`<p class="st-sub">${sub}</p>`}
+    </div>
     <label class="sr-only" htmlFor="cp-text">Ton cours de ${matiere}</label>
     <textarea id="cp-text" ref=${area} class="st-area" value=${text} onInput=${(e) => { setErr(""); setText(e.target.value); }} placeholder=${`Ton cours de ${matiere} : plan, notes de CM, fiches.`}></textarea>
-    <div class="flex flex-wrap gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <button type="button" id="cp-paste" class="cb-btn cb-line" style=${{ width: "auto", padding: "0 20px" }} onClick=${paste}>Coller</button>
-      <label class="cb-btn cb-line inline-flex items-center justify-center" style=${{ width: "auto", padding: "0 20px" }}>Fichier
+      <label class="cb-btn cb-line inline-flex items-center justify-center" style=${{ width: "auto", padding: "0 20px" }}>Déposer un fichier
         <input type="file" accept=${FILE_ACCEPT} class="sr-only" onChange=${(e) => { file(e.target.files[0]); e.target.value = ""; }} /></label>
+      ${text.trim().length > 0 && html`<span class="text-sm text-muted">${fmtN(text.trim().length)} caractères</span>`}
     </div>
     ${busy && html`<p class="st-sub" role="status">${busy}</p>`}
     ${err && html`<p class="st-err" role="alert">${err}</p>`}
     <button type="button" id="cp-save" class="cb-btn cb-gold" onClick=${save}>${cta || "Envoyer au coach"}</button>
-    ${onBack && html`<div><button type="button" class="st-link" onClick=${onBack}>Retour</button></div>`}
-    <p class="text-xs text-muted">Ton cours est enregistré sur ton compte. Il est envoyé à une IA (Anthropic) pour préparer tes consignes. L'IA peut se tromper : vérifie les références. <a href="/landing.html#confidentialite" target="_blank" rel="noopener" class="underline" style=${{ color: "var(--brass)" }}>Confidentialité</a></p>
+    ${(onBack || skip) && html`<div class="flex flex-wrap gap-4">
+      ${onBack && html`<button type="button" class="st-link" onClick=${onBack}>Retour</button>`}
+      ${skip && html`<button type="button" id="cp-skip" class="st-link" onClick=${skip}>Je l'ajouterai plus tard</button>`}
+    </div>`}
+    <p class="text-xs text-muted">Ton cours est enregistré sur ton compte. Il est envoyé à une IA (Anthropic) pour préparer tes consignes et tes quiz. L'IA peut se tromper : vérifie les références. <a href="/landing.html#confidentialite" target="_blank" rel="noopener" class="underline" style=${{ color: "var(--brass)" }}>Confidentialité</a></p>
   <//>`;
 }
 
-function PartielGate({ matiere, onSaved, setItems }) {
-  const [date, setDate] = useState("");
-  const [err, setErr] = useState("");
-  const save = () => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setErr("Entre la date du partiel.");
-    if (date < TODAY) return setErr("Cette date est passée.");
-    setItems((xs) => [...xs, { id: uid(), date, title: "Partiel — " + matiere, type: "partiel", matiere, done: false }]);
-    onSaved();
-  };
-  return html`<${StepShell}>
-    <h1 class="st-h1">Ton partiel de ${matiere}. La date.</h1>
-    <label class="sr-only" htmlFor="pg-date">Date du partiel</label>
-    <input id="pg-date" type="date" min=${TODAY} value=${date} onInput=${(e) => { setErr(""); setDate(e.target.value); }} class="st-input" />
-    ${err && html`<p class="st-err" role="alert">${err}</p>`}
-    <button type="button" id="pg-save" class="cb-btn cb-gold" onClick=${save}>Continuer</button>
-  <//>`;
+// Quiz de niveau : 5 questions à choix unique tirées du cours, corrigées à la fin.
+function verdict(m, pct, w) {
+  const q = w ? ` « ${w} »` : "";
+  if (pct < 40) return say(m, `Les bases manquent. On commence par${q || " le début du cours"}, dès aujourd'hui.`, `Les bases manquent. Nous commençons par${q || " le début du cours"}, dès aujourd'hui.`);
+  if (pct < 80) return say(m, `Le socle est là, pas la précision. Priorité :${q || " les définitions"}.`, `Le socle est là, pas encore la précision. Priorité :${q || " les définitions"}.`);
+  return say(m, `Peu d'erreurs.${w ? ` Reste${q} à fixer.` : ""} On passe aux exercices de partiel.`, `Peu d'erreurs.${w ? ` Reste${q} à fixer.` : ""} Nous passons aux exercices de partiel.`);
 }
-
-// Quiz de calibrage : 5 questions à choix unique, générées une fois par cours, sans correction pendant le quiz.
-function Calibration({ course, setCoach, onDone }) {
+function Calibration({ course, profile, setCoach, onDone, intro, onSkip }) {
+  const m = coachOf(profile);
   const saved = ((getCoach().calib || {})[course]) || {};
   const [qs, setQs] = useState(saved.questions || null);
-  const [idx, setIdx] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [started, setStarted] = useState(!intro);
   const [answers, setAnswers] = useState([]);
-  const [score, setScore] = useState(null);
-  const skip = () => { setCoach(patchCoach((c) => ({ calib: { ...(c.calib || {}), [course]: { skipped: TODAY, retried: !!(saved.skipped) } } }))); onDone(); };
+  const [res, setRes] = useState(null);
+  const markSkip = () => setCoach(patchCoach((c) => ({ calib: { ...(c.calib || {}), [course]: { ...((c.calib || {})[course] || {}), skipped: TODAY, retried: !!saved.skipped } } })));
   useEffect(() => {
     if (qs) return;
     let on = true;
@@ -1603,85 +2100,86 @@ function Calibration({ course, setCoach, onDone }) {
       .then((d) => {
         if (!on) return;
         if (d && Array.isArray(d.questions) && d.questions.length >= 3) {
-          setCoach(patchCoach((c) => ({ calib: { ...(c.calib || {}), [course]: { questions: d.questions } } })));
+          setCoach(patchCoach((c) => ({ calib: { ...(c.calib || {}), [course]: { ...((c.calib || {})[course] || {}), questions: d.questions } } })));
           setQs(d.questions);
-        } else skip();
+        } else { markSkip(); setFailed(true); }
       })
-      .catch(() => { if (on) skip(); });
+      .catch(() => { if (on) { markSkip(); setFailed(true); } });
     return () => { on = false; };
   }, []);
   const choose = (i) => {
     const a = [...answers, i];
     setAnswers(a);
-    if (a.length < qs.length) { setIdx(a.length); return; }
+    if (a.length < qs.length) return;
     const ok = a.map((x, k) => x === qs[k].bonne);
     const s = ok.filter(Boolean).length;
     const wrong = [...new Set(qs.filter((q, k) => !ok[k]).map((q) => q.chapitre))];
+    const right = [...new Set(qs.filter((q, k) => ok[k]).map((q) => q.chapitre))].filter((c) => !wrong.includes(c));
     setCoach(patchCoach((c) => ({
       calib: { ...(c.calib || {}), [course]: { questions: qs, answers: a, score: s, total: qs.length, wrong, at: TODAY } },
       days: { ...(c.days || {}), [TODAY]: 1 }
     })));
     const st = getQuiz();
-    qs.forEach((q, k) => st.results.push({ id: uid(), matiere: course, chapitre: q.chapitre, ok: ok[k], idk: false, date: TODAY, q: q.q.slice(0, 160), calib: true }));
+    qs.forEach((q, k) => st.results.push({ id: uid(), matiere: course, chapitre: q.chapitre, ok: ok[k], idk: a[k] === -1, date: TODAY, q: q.q.slice(0, 160), calib: true }));
     st.results = st.results.slice(-400);
     saveQuiz(st);
+    // Les questions ratées reviennent en révisions espacées (1, 3, 7, 16 jours).
+    qs.forEach((q, k) => { if (!ok[k]) bankAdd({ id: "cal-" + course.slice(0, 30) + "-" + k + "-" + q.q.length, matiere: course, chapitre: q.chapitre, q: q.q, opts: q.choix.map((t, i) => ({ t, ok: i === q.bonne })), why: "" }, false); });
     refreshContext();
     track("quiz_done", `${s}/${qs.length}`);
-    setScore(s);
-    setTimeout(onDone, 1800);
+    setRes({ s, ok, wrong, right });
+    window.scrollTo(0, 0);
   };
-  if (score !== null) return html`<${StepShell}><h1 class="st-h1" role="status" id="qz-score">${score}/${qs.length} — le coach ajuste</h1><//>`;
-  if (!qs) return html`<${StepShell}><p class="st-sub flex items-center gap-2" role="status"><${Spinner} /> Le coach prépare 5 questions.</p><//>`;
-  const q = qs[idx];
-  return html`<${StepShell}>
-    <p class="st-sub" style=${{ marginTop: 0 }}>Calibrage · question ${idx + 1} sur ${qs.length}</p>
+  const head = html`<p class="cb-label">QUIZ DE NIVEAU · ${course.toUpperCase()}</p>`;
+
+  if (failed) return html`<div class="qz-wrap">
+    ${head}
+    <h1 class="st-h1">Le quiz n'a pas pu être préparé maintenant.</h1>
+    <p class="st-sub">Tu pourras le passer plus tard depuis l'onglet Quiz. Le coach prépare quand même ta priorité du jour.</p>
+    <button type="button" id="qz-next" class="cb-btn cb-gold" onClick=${onDone}>Continuer</button>
+  </div>`;
+
+  if (!started) return html`<div class="qz-wrap">
+    <p class="ob-eye">Dernière étape</p>
+    <h1 class="st-h1">Voyons où tu en es en ${course}.</h1>
+    <div class="say"><${CoachAv} m=${m} size=${36} /><div><p class="say-n">${m.name}</p><p>${say(m, "Cinq questions tirées de ton cours. Pas d'aide, pas de notes. Je bâtis ton programme sur le résultat.", "Cinq questions tirées de votre cours. Sans aide ni notes. Je bâtis votre programme sur le résultat.")}</p></div></div>
+    <button type="button" id="qz-start" class="cb-btn cb-gold" onClick=${() => setStarted(true)}>Commencer le quiz</button>
+    <div><button type="button" class="st-link" onClick=${onSkip || onDone}>Passer pour l'instant</button></div>
+  </div>`;
+
+  if (!qs) return html`<div class="qz-wrap">${head}<p class="st-sub flex items-center gap-2" role="status"><${Spinner} /> ${m.short} prépare 5 questions sur ton cours.</p></div>`;
+
+  if (res) {
+    const pct = Math.round(100 * res.s / qs.length);
+    return html`<div class="qz-wrap">
+      ${head}
+      <h1 class="st-h1" id="qz-score" role="status">${res.s}/${qs.length} <span class="qz-pct">${pct} %</span></h1>
+      <div class="bar" aria-hidden="true"><i style=${{ width: pct + "%" }}></i></div>
+      <div class="say"><${CoachAv} m=${m} size=${36} /><div><p class="say-n">${m.name}</p><p>${verdict(m, pct, res.wrong[0])}</p></div></div>
+      ${res.wrong.length > 0 && html`<section><p class="cb-label">À REVOIR EN PRIORITÉ</p><ul class="cb-list">${res.wrong.map((c) => html`<li key=${c}>${c}</li>`)}</ul></section>`}
+      ${res.right.length > 0 && html`<section><p class="cb-label">ACQUIS</p><ul class="cb-list ok">${res.right.map((c) => html`<li key=${c}>${c}</li>`)}</ul></section>`}
+      <details class="qz-det">
+        <summary>Voir les corrections</summary>
+        ${qs.map((q, k) => html`<div key=${k} class="qz-c">
+          <p style=${{ margin: 0 }}>${q.q}</p>
+          <p class="tl-m">${res.ok[k] ? "Juste" : answers[k] === -1 ? "Tu ne savais pas" : `Ta réponse : ${q.choix[answers[k]]}`}</p>
+          ${!res.ok[k] && html`<p class="tl-m" style=${{ color: "var(--text)" }}>Bonne réponse : ${q.choix[q.bonne]}</p>`}
+        </div>`)}
+      </details>
+      <button type="button" id="qz-next" class="cb-btn cb-gold" onClick=${onDone}>${intro ? "Voir mon programme" : "Terminer"}</button>
+    </div>`;
+  }
+
+  const idx = answers.length, q = qs[idx];
+  return html`<div class="qz-wrap">
+    <div class="sec-head">${head}<span class="sec-meta" style=${{ margin: 0 }}>${idx + 1} / ${qs.length}</span></div>
+    <div class="bar" aria-hidden="true"><i style=${{ width: Math.round(100 * idx / qs.length) + "%" }}></i></div>
     <h1 class="st-h1" id="qz-q" style=${{ fontSize: "1.45rem", lineHeight: 1.3 }}>${q.q}</h1>
     <div class="flex flex-col gap-2" role="group" aria-labelledby="qz-q">
       ${q.choix.map((c, i) => html`<button key=${idx + "-" + i} type="button" class="qz-o" onClick=${() => choose(i)}><span>${"ABCD"[i]}</span><span>${c}</span></button>`)}
     </div>
-  <//>`;
-}
-
-const TOOLS = [
-  { id: "fiches", label: "Fiches d'arrêt" },
-  { id: "cas", label: "Cas pratiques" },
-  { id: "qcm", label: "QCM" },
-  { id: "notes", label: "Notes de cours" },
-  { id: "bilan", label: "Bilan" },
-  { id: "examen", label: "Cellule d'examen" },
-  { id: "question", label: "Question au coach" },
-  { id: "planning", label: "Planning" },
-];
-
-function Drawer({ page, onPick, onClose, onReset }) {
-  const panel = useRef(null);
-  useEffect(() => {
-    const prev = document.activeElement;
-    const first = panel.current && panel.current.querySelector("button");
-    if (first) first.focus();
-    const key = (e) => {
-      if (e.key === "Escape") { e.preventDefault(); onClose(); }
-      if (e.key === "Tab" && panel.current) {
-        const f = [...panel.current.querySelectorAll("button:not([disabled]), a[href]")];
-        if (!f.length) return;
-        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-      }
-    };
-    document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("keydown", key); if (prev && prev.focus) prev.focus(); };
-  }, []);
-  return html`<${React.Fragment}>
-    <div class="dw-back" onClick=${onClose} aria-hidden="true"></div>
-    <nav id="cb-drawer" class="dw" ref=${panel} role="dialog" aria-modal="true" aria-label="Outils">
-      <div class="dw-head"><span class="cb-label">OUTILS</span>
-        <button type="button" class="cb-menu" style=${{ border: 0 }} onClick=${onClose} aria-label="Fermer les outils">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <button type="button" class="dw-item" aria-current=${page === "coach" ? "page" : null} onClick=${() => onPick("coach")}>Consigne du jour</button>
-      ${TOOLS.map((t) => html`<button key=${t.id} type="button" class="dw-item" aria-current=${page === t.id ? "page" : null} onClick=${() => onPick(t.id)}>${t.label}</button>`)}
-      <div class="dw-acct"><${AccountPanel} onReset=${() => { onClose(); onReset(); }} /></div>
-    </nav>
-  <//>`;
+    <div><button type="button" id="qz-idk" class="st-link" onClick=${() => choose(-1)}>Je ne sais pas</button></div>
+  </div>`;
 }
 
 function PlanningPage({ items, setItems, sample }) {
@@ -1697,53 +2195,61 @@ function PlanningPage({ items, setItems, sample }) {
   </div>`;
 }
 
-function App({ profile, onReset }) {
-  const [page, setPageRaw] = useState("coach");
-  const [drawer, setDrawer] = useState(false);
+function App({ profile, onProfile, onReset }) {
+  const [page, setPageRaw] = useState("today");
+  const [acct, setAcct] = useState(false);
   const [price, setPrice] = useState(false);
   const [items, setItems] = useState(() => store.get("mj_items", []));
   const [coach, setCoach] = useState(() => getCoach().start ? getCoach() : patchCoach(() => ({ start: TODAY })));
-  const [, bump] = useState(0);
-  const mentor = MENTORS.marlowe;
+  const mentor = coachOf(profile);
   MENTOR = mentor.prompt;
   MENTOR_SHORT = mentor.short;
 
   useEffect(() => { store.set("mj_items", items); }, [items]);
   useEffect(() => { track("app_open"); }, []);
-  useEffect(() => { ensureTestNudge(setItems); }, []);
-  useEffect(() => { window.scrollTo(0, 0); }, [page]);
+  useEffect(() => { window.scrollTo(0, 0); setAcct(false); }, [page]);
 
-  const ALIAS = { pilotage: "coach", cours: "notes", test: "qcm" };
+  const ALIAS = { coach: "today", pilotage: "today", test: "quiz", qcm: "quiz" };
   const setPage = (p) => {
     const id = ALIAS[p] || p;
-    if (id === "qcm" && (QZ.s.phase === "intro" || QZ.s.phase === "result")) setQZ({ phase: "intro", again: hasResults() });
+    if (id === "quiz" && (QZ.s.phase === "intro" || QZ.s.phase === "result")) setQZ({ phase: "intro", again: hasResults() });
     setPageRaw(id);
   };
-  const refresh = () => bump((x) => x + 1);
+  const onPrice = () => { setCoach(patchCoach(() => ({ priceAsked: true }))); setPrice(true); };
 
-  const courses = coachCourses();
-  const pm = profile.matiere || (profile.matieres || [])[0] || "Droit";
-  const active = courses.length ? pickActive(courses, items, profile) : null;
-  const partiel = active ? nextPartiel(active, items) : null;
-  const cal = active ? (coach.calib || {})[active] : null;
-  const needCalib = active && (!cal || (!cal.score && cal.score !== 0 && !(cal.skipped && (cal.skipped >= TODAY || cal.retried))));
+  // Premier passage : quiz de niveau sur le cours prioritaire, puis le tableau de bord.
+  // Le cours est figé au premier rendu : l'écran de résultat reste affiché jusqu'au clic sur « Voir mon programme ».
+  const [introCourse, setIntroCourse] = useState(() => {
+    const c = getCoach();
+    if (c.intro) return null;
+    const cs = coachCourses();
+    const m = cs.length ? pickActive(cs, store.get("mj_items", []), profile) : null;
+    const ic = m && calibOf(c, m);
+    return m && !scored(ic) && !(ic && ic.skipped) ? m : null;
+  });
+  useEffect(() => { if (!coach.intro && !introCourse) setCoach(patchCoach(() => ({ intro: TODAY }))); }, [introCourse]);
+  if (introCourse) {
+    const end = () => { setCoach(patchCoach(() => ({ intro: TODAY }))); setIntroCourse(null); window.scrollTo(0, 0); };
+    return html`<div class="min-h-screen">
+      <header class="cb-top"><div class="tb-in"><span class="cb-logo" style=${{ cursor: "default" }}>Mentor <b>Juris</b></span></div></header>
+      <main class="dash" id="main"><${Calibration} key=${introCourse} course=${introCourse} profile=${profile} setCoach=${setCoach} onDone=${end} intro=${true} /></main>
+    </div>`;
+  }
 
   let body;
-  if (page === "coach") {
-    if (!active) body = html`<${CoursePaste} matiere=${pm} onSaved=${refresh} />`;
-    else if (!partiel) body = html`<${PartielGate} matiere=${active} setItems=${setItems} onSaved=${refresh} />`;
-    else if (needCalib) body = html`<${Calibration} key=${active} course=${active} setCoach=${setCoach} onDone=${refresh} />`;
-    else body = html`<${CoachMain} key=${active} active=${active} partiel=${partiel} profile=${profile} coach=${coach} setCoach=${setCoach} onPrice=${() => { setCoach(patchCoach(() => ({ priceAsked: true }))); setPrice(true); }} />`;
-  } else {
+  if (page === "today") body = html`<${TodayPage} profile=${profile} items=${items} setItems=${setItems} coach=${coach} setCoach=${setCoach} setPage=${setPage} onPrice=${onPrice} />`;
+  else if (page === "cours") body = html`<${CoursesPage} profile=${profile} onProfile=${onProfile} items=${items} setItems=${setItems} />`;
+  else if (page === "quiz") body = html`<${QuizPage} profile=${profile} coach=${coach} setCoach=${setCoach} setPage=${setPage} setItems=${setItems} />`;
+  else if (page === "outils") body = html`<${OutilsPage} setPage=${setPage} />`;
+  else if (page === "bilan") body = html`<${BilanPage} profile=${profile} coach=${coach} items=${items} setPage=${setPage} onAgain=${() => { setQZ({ phase: "intro", again: true }); setPageRaw("quiz"); }} />`;
+  else {
     const tool = TOOLS.find((t) => t.id === page);
     body = html`<div>
-      <div class="tool-head"><button type="button" id="tool-back" class="st-link" style=${{ textDecoration: "none" }} onClick=${() => setPage("coach")}>← Consigne du jour</button></div>
-      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 pb-16 flex flex-col gap-6" aria-label=${tool ? tool.label : ""}>
+      <div class="tool-head"><button type="button" id="tool-back" class="st-link" style=${{ textDecoration: "none" }} onClick=${() => setPage("outils")}>← Outils</button></div>
+      <main id="main" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 pb-16 flex flex-col gap-6" aria-label=${tool ? tool.label : ""}>
         ${page === "fiches" && html`<${FichesArrêt} sample=${null} />`}
         ${page === "cas" && html`<${CasPratiques} sample=${null} />`}
-        ${page === "qcm" && html`<${React.Fragment}><${DailyQuestion} /><${TestDepart} setItems=${setItems} setPage=${setPage} /><//>`}
-        ${page === "notes" && html`<${React.Fragment}><${MesCours} setItems=${setItems} setPage=${setPage} /><${NotesCours} sample=${null} /><//>`}
-        ${page === "bilan" && html`<${BilanView} fresh=${false} nTasks=${0} setPage=${setPage} onAgain=${() => { setQZ({ phase: "intro", again: true }); setPageRaw("qcm"); }} />`}
+        ${page === "notes" && html`<${NotesCours} sample=${null} />`}
         ${page === "examen" && html`<${CelluleEntrainement} sample=${null} />`}
         ${page === "question" && html`<${AskMentor} items=${items} setItems=${setItems} mentor=${mentor} startOpen=${true} />`}
         ${page === "planning" && html`<${PlanningPage} items=${items} setItems=${setItems} sample=${null} />`}
@@ -1751,10 +2257,10 @@ function App({ profile, onReset }) {
     </div>`;
   }
 
-  return html`<div class="min-h-screen flex flex-col">
-    <${CoachBar} coach=${coach} menuOpen=${drawer} onMenu=${() => setDrawer(true)} onHome=${() => setPage("coach")} />
+  return html`<div class="min-h-screen flex flex-col app-body">
+    <${TopBar} page=${page} setPage=${setPage} profile=${profile} coach=${coach} acct=${acct} setAcct=${setAcct} onProfile=${onProfile} onReset=${onReset} />
     ${body}
-    ${drawer && html`<${Drawer} page=${page} onPick=${(p) => { setDrawer(false); setPage(p); }} onClose=${() => setDrawer(false)} onReset=${onReset} />`}
+    <${BottomNav} page=${page} setPage=${setPage} />
     ${price && html`<${PriceScreen} onClose=${() => setPrice(false)} />`}
   </div>`;
 }
@@ -1857,8 +2363,8 @@ const SUGGESTIONS = {
   "Prépa CRFPA": ["Note de synthèse", "Grand oral", "Procédure civile", "Procédure pénale", "Droit des obligations", "Libertés fondamentales", "Droit des sociétés"],
   "Autre": []
 };
-const OBJECTIFS = ["Valider mes matières (10)", "Viser un 12", "Viser 14 ou plus"];
-const RYTHMES = ["1 h par jour", "2 h par jour", "3 h par jour ou plus"];
+const OBJECTIFS = ["Valider (10)", "Viser 12", "Viser 14", "Viser 16 et plus"];
+const RYTHMES = ["30 min", "1 h", "2 h", "3 h ou plus"];
 const OINPUT = "w-full bg-panel2 border border-line rounded-xl px-3 py-2.5 text-sm outline-none focus:border-line2";
 const clean = (s, n = 60) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 
@@ -2037,7 +2543,7 @@ function OChip({ on, onClick, children }) {
 
 function applyProfileContext(p) {
   const bits = [p.prenom && `prénom ${p.prenom}`, p.fac && `fac : ${p.fac}`, p.niveau && `niveau ${p.niveau}`, p.matieres.length && `matières : ${p.matieres.join(", ")}`].filter(Boolean).join(", ");
-  const ctx = ` Contexte de l'étudiant : ${bits}.${p.objectif ? ` Objectif : ${p.objectif}.` : ""}${p.rythme ? ` Rythme de révision : ${p.rythme}.` : ""}${p.prenom ? " Appelle-le par son prénom." : ""} Adapte l'exigence à son niveau.` + coursContext() + testContext();
+  const ctx = ` Contexte de l'étudiant : ${bits}.${p.ressenti ? ` Niveau ressenti : ${p.ressenti}.` : ""}${p.objectif ? ` Objectif : ${p.objectif}.` : ""}${p.rythme ? ` Temps de révision par jour : ${p.rythme}.` : ""}${p.prenom ? " Appelle-le par son prénom." : ""} Adapte l'exigence à son niveau.` + coursContext() + testContext();
   for (const m of Object.values(MENTORS)) {
     if (!m.prompt) continue;
     if (m.base === undefined) m.base = m.prompt;
@@ -2046,74 +2552,182 @@ function applyProfileContext(p) {
 }
 
 const ANNEES = ["L1", "L2", "L3", "M1", "M2", "CRFPA"];
-// Accueil en 5 écrans : fac, année, matière principale, date du partiel, cours. Ensuite : quiz, série à 1, première consigne.
-function Onboarding({ onDone }) {
+const RESSENTIS = ["Je découvre le cours", "J'ai les bases", "Je maîtrise presque tout"];
+const OB_STEPS = 8;
+// Questionnaire d'accueil : prénom, études, niveau et objectif, rythme, matières, partiels, coach, cours. Ensuite : quiz de niveau.
+function Onboarding({ onDone, prev }) {
+  const p0 = prev || {};
+  const oldItems = store.get("mj_items", []);
   const [step, setStep] = useState(0);
   const [err, setErr] = useState("");
-  const [fac, setFac] = useState("");
-  const [niveau, setNiveau] = useState("");
-  const [matiere, setMatiere] = useState("");
+  const [prenom, setPrenom] = useState(p0.prenom || "");
+  const [fac, setFac] = useState(p0.fac || "");
+  const [niveau, setNiveau] = useState(ANNEES.includes(p0.niveau) ? p0.niveau : "");
+  const [ressenti, setRessenti] = useState(RESSENTIS.includes(p0.ressenti) ? p0.ressenti : "");
+  const [objectif, setObjectif] = useState(OBJECTIFS.includes(p0.objectif) ? p0.objectif : "");
+  const [rythme, setRythme] = useState(RYTHMES.includes(p0.rythme) ? p0.rythme : "");
+  const [mats, setMats] = useState(Array.isArray(p0.matieres) ? p0.matieres.filter(Boolean).slice(0, COURSE_MAX) : []);
   const [custom, setCustom] = useState("");
-  const [date, setDate] = useState("");
-  const go = (n) => { setErr(""); setStep(n); window.scrollTo(0, 0); };
+  const [dates, setDates] = useState(() => Object.fromEntries((p0.matieres || []).map((m) => [m, (nextPartiel(m, oldItems) || {}).date || ""])));
+  const [coachId, setCoachId] = useState(MENTORS[p0.coach] ? p0.coach : "marlowe");
+  const [ci, setCi] = useState(0);
+  const top = useRef(null);
+  const go = (n) => { setErr(""); setStep(n); setCi(0); window.scrollTo(0, 0); };
   const sugg = SUGGESTIONS[niveau === "CRFPA" ? "Prépa CRFPA" : niveau] || [];
+  const pct = Math.round(100 * (step + (step === 7 && mats.length ? ci / mats.length : 0)) / OB_STEPS);
+  useEffect(() => { const f = top.current && top.current.querySelector("input:not([type=date])"); if (f && step === 0) f.focus({ preventScroll: true }); }, [step]);
+
+  const toggleMat = (m) => {
+    setErr("");
+    if (mats.includes(m)) return setMats(mats.filter((x) => x !== m));
+    if (mats.length >= COURSE_MAX) return setErr(`${COURSE_MAX} matières au plus pendant la bêta.`);
+    setMats([...mats, m]);
+  };
+  const addCustom = () => {
+    const m = clean(custom, 50);
+    if (!m) return;
+    if (!mats.some((x) => x.toLowerCase() === m.toLowerCase())) toggleMat(m);
+    setCustom("");
+  };
 
   const next = () => {
-    if (step === 0 && !clean(fac, 80)) return setErr("Écris le nom de ta fac.");
+    if (step === 0 && !clean(prenom, 30)) return setErr("Écris ton prénom.");
     if (step === 1 && !niveau) return setErr("Choisis ton année.");
-    if (step === 2 && !clean(matiere, 50)) return setErr("Choisis ta matière principale.");
-    if (step === 3) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setErr("Entre la date du partiel.");
-      if (date < TODAY) return setErr("Cette date est passée.");
+    if (step === 2 && (!ressenti || !objectif)) return setErr(!ressenti ? "Choisis ton niveau." : "Choisis ton objectif.");
+    if (step === 3 && !rythme) return setErr("Choisis ton temps de révision.");
+    if (step === 4) {
+      if (custom.trim()) { addCustom(); return; }
+      if (!mats.length) return setErr("Choisis au moins une matière.");
+    }
+    if (step === 5) {
+      for (const m of mats) {
+        const d = dates[m];
+        if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return setErr(`Date du partiel de ${m} invalide.`);
+        if (d && d < TODAY) return setErr(`La date du partiel de ${m} est passée.`);
+      }
     }
     go(step + 1);
   };
   const finish = () => {
-    const m = clean(matiere, 50);
-    const profile = { fac: clean(fac, 80), niveau, matiere: m, matieres: [m], createdAt: TODAY, v: 2 };
-    store.set("mj_items", [{ id: uid(), date, title: "Partiel — " + m, type: "partiel", matiere: m, done: false }]);
-    store.set("mj_mentor", "marlowe");
-    store.set("mj_coach", { start: TODAY });
+    const matieres = mats;
+    const profile = {
+      prenom: clean(prenom, 30), fac: clean(fac, 80), niveau, ressenti, objectif, rythme,
+      matieres, matiere: matieres[0], coach: coachId, createdAt: p0.createdAt || TODAY, v: 3
+    };
+    const items = oldItems.filter((i) => !(i.type === "partiel" && matieres.includes(i.matiere) && i.date >= TODAY));
+    for (const m of matieres) if (dates[m]) items.push({ id: uid(), date: dates[m], title: "Partiel — " + m, type: "partiel", matiere: m, done: false });
+    store.set("mj_items", items);
+    store.set("mj_mentor", coachId);
+    const c = getCoach();
+    store.set("mj_coach", { ...c, start: c.start || TODAY });
     store.set("mj_profile", profile);
     onDone(profile);
   };
+  const nextCourse = () => { if (ci + 1 < mats.length) { setCi(ci + 1); window.scrollTo(0, 0); } else finish(); };
 
-  const head = html`<header class="cb-top"><div class="cb-top-in">
-    <span class="cb-logo" style=${{ cursor: "default" }}>Mentor <b>Juris</b></span>
-    <span class="text-sm text-muted" aria-live="polite">${step + 1} / 5</span>
-  </div></header>`;
-  if (step === 4) return html`<div class="min-h-screen">${head}
-    <${CoursePaste} matiere=${clean(matiere, 50)} onSaved=${finish} onBack=${() => go(3)} /></div>`;
+  const head = html`<header class="cb-top">
+    <div class="tb-in">
+      <span class="cb-logo" style=${{ cursor: "default" }}>Mentor <b>Juris</b></span>
+      <${AccountMenu} />
+    </div>
+    <div class="ob-bar" role="progressbar" aria-label="Progression du questionnaire" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style=${{ width: Math.max(pct, 3) + "%" }}></i></div>
+  </header>`;
+  const prog = html`<p class="ob-prog"><span>Étape ${step + 1} sur ${OB_STEPS}</span><span>${pct} %</span></p>`;
+
+  if (step === 7) {
+    const m = mats[ci];
+    return html`<div class="min-h-screen">${head}
+      <div class="ob-wrap">
+        ${prog}
+        <${CoursePaste} key=${m} embedded=${true} matiere=${m} initial=${(getCours()[m] || {}).notes || ""}
+          title=${`Ton cours de ${m}.`}
+          sub=${`${mats.length > 1 ? `Matière ${ci + 1} sur ${mats.length}. ` : ""}Colle ton cours ou dépose un fichier (PDF, Word, texte). Le quiz de niveau et tes tâches seront tirés de ce texte.`}
+          cta=${ci + 1 < mats.length ? "Enregistrer et continuer" : "Terminer"}
+          onSaved=${nextCourse} skip=${nextCourse} onBack=${() => (ci > 0 ? setCi(ci - 1) : go(6))} />
+      </div>
+    </div>`;
+  }
 
   const onKey = (e) => { if (e.key === "Enter") { e.preventDefault(); next(); } };
+  const chips = (list, val, set, label) => html`<div class="st-chips" role="group" aria-label=${label}>
+    ${list.map((a) => html`<button key=${a} type="button" class="st-chip" aria-pressed=${val === a} onClick=${() => { setErr(""); set(a); }}>${a}</button>`)}
+  </div>`;
   return html`<div class="min-h-screen">${head}
-    <${StepShell}>
+    <div class="ob-wrap" ref=${top}>
+      ${prog}
       ${step === 0 && html`<${React.Fragment}>
-        <h1 class="st-h1"><label htmlFor="ob-fac">Ta fac.</label></h1>
-        <input id="ob-fac" class="st-input" autoComplete="organization" value=${fac} onInput=${(e) => { setErr(""); setFac(e.target.value); }} onKeyDown=${onKey} placeholder="Nom de ta faculté" />
+        <div>
+          <p class="ob-eye">Bienvenue sur Mentor Juris</p>
+          <h1 class="st-h1"><label htmlFor="ob-prenom">Comment dois-je t'appeler ?</label></h1>
+          <p class="st-sub">Deux minutes de questions. Ensuite, ton coach prépare ton programme jusqu'au partiel.</p>
+        </div>
+        <input id="ob-prenom" class="st-input" autoComplete="given-name" maxlength="30" value=${prenom} onInput=${(e) => { setErr(""); setPrenom(e.target.value); }} onKeyDown=${onKey} placeholder="Ton prénom" />
       <//>`}
       ${step === 1 && html`<${React.Fragment}>
-        <h1 class="st-h1" id="ob-an">Ton année.</h1>
-        <div class="st-chips" role="group" aria-labelledby="ob-an">
-          ${ANNEES.map((a) => html`<button key=${a} type="button" class="st-chip" aria-pressed=${niveau === a} onClick=${() => { setErr(""); setNiveau(a); setMatiere(""); }}>${a}</button>`)}
-        </div>
+        <h1 class="st-h1">Merci, ${clean(prenom, 30)}. Où en es-tu de tes études ?</h1>
+        <div class="ob-grp"><p class="ob-lbl" id="ob-an">Ton année</p>
+          <div class="st-chips" role="group" aria-labelledby="ob-an">
+            ${ANNEES.map((a) => html`<button key=${a} type="button" class="st-chip" aria-pressed=${niveau === a} onClick=${() => { setErr(""); setNiveau(a); }}>${a}</button>`)}
+          </div></div>
+        <div class="ob-grp"><label class="ob-lbl" htmlFor="ob-fac">Ta faculté (facultatif)</label>
+          <input id="ob-fac" class="st-input" autoComplete="organization" value=${fac} onInput=${(e) => setFac(e.target.value)} onKeyDown=${onKey} placeholder="Ex. Université Paris 1" /></div>
       <//>`}
       ${step === 2 && html`<${React.Fragment}>
-        <h1 class="st-h1" id="ob-mat">Ta matière principale.</h1>
-        <div class="st-chips" role="group" aria-labelledby="ob-mat">
-          ${sugg.map((m) => html`<button key=${m} type="button" class="st-chip" aria-pressed=${matiere === m} onClick=${() => { setErr(""); setMatiere(m); setCustom(""); }}>${m}</button>`)}
-        </div>
-        <label class="sr-only" htmlFor="ob-autre">Autre matière</label>
-        <input id="ob-autre" class="st-input" value=${custom} onInput=${(e) => { setErr(""); setCustom(e.target.value); setMatiere(e.target.value); }} onKeyDown=${onKey} placeholder="Autre matière" />
+        <h1 class="st-h1">Ton niveau, et ce que tu vises.</h1>
+        <div class="ob-grp"><p class="ob-lbl">Ton niveau aujourd'hui</p>${chips(RESSENTIS, ressenti, setRessenti, "Ton niveau aujourd'hui")}</div>
+        <div class="ob-grp"><p class="ob-lbl">Ton objectif au partiel</p>${chips(OBJECTIFS, objectif, setObjectif, "Ton objectif au partiel")}</div>
       <//>`}
       ${step === 3 && html`<${React.Fragment}>
-        <h1 class="st-h1"><label htmlFor="ob-date">Ton partiel de ${clean(matiere, 50)}. La date.</label></h1>
-        <input id="ob-date" type="date" min=${TODAY} class="st-input" value=${date} onInput=${(e) => { setErr(""); setDate(e.target.value); }} />
+        <div>
+          <h1 class="st-h1">Combien de temps peux-tu réviser par jour ?</h1>
+          <p class="st-sub">Le coach calibre la charge de chaque journée sur ce temps.</p>
+        </div>
+        ${chips(RYTHMES, rythme, setRythme, "Temps de révision par jour")}
+      <//>`}
+      ${step === 4 && html`<${React.Fragment}>
+        <div>
+          <h1 class="st-h1">Tes matières à préparer.</h1>
+          <p class="st-sub">${COURSE_MAX} au plus pendant la bêta. ${mats.length ? `Choisies : ${mats.length}/${COURSE_MAX}.` : ""}</p>
+        </div>
+        ${sugg.length > 0 && html`<div class="st-chips" role="group" aria-label="Matières suggérées">
+          ${sugg.map((m) => html`<button key=${m} type="button" class="st-chip" aria-pressed=${mats.includes(m)} onClick=${() => toggleMat(m)}>${m}</button>`)}
+        </div>`}
+        ${mats.filter((m) => !sugg.includes(m)).length > 0 && html`<div class="st-chips" role="group" aria-label="Tes autres matières">
+          ${mats.filter((m) => !sugg.includes(m)).map((m) => html`<button key=${m} type="button" class="st-chip" aria-pressed=${true} onClick=${() => toggleMat(m)}>${m}</button>`)}
+        </div>`}
+        <div class="ob-grp"><label class="ob-lbl" htmlFor="ob-autre">Une autre matière</label>
+          <div class="row">
+            <input id="ob-autre" class="st-input" value=${custom} onInput=${(e) => { setErr(""); setCustom(e.target.value); }} onKeyDown=${(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } }} placeholder="Nom de la matière" />
+            <button type="button" class="cb-btn cb-line" style=${{ width: "auto", padding: "0 18px" }} onClick=${addCustom}>Ajouter</button>
+          </div></div>
+      <//>`}
+      ${step === 5 && html`<${React.Fragment}>
+        <div>
+          <h1 class="st-h1">Les dates de tes partiels.</h1>
+          <p class="st-sub">Laisse vide si tu ne la connais pas encore : tu pourras l'ajouter plus tard.</p>
+        </div>
+        ${mats.map((m, i) => html`<div key=${m} class="ob-grp">
+          <label class="ob-lbl" htmlFor=${"ob-d" + i}>${m}</label>
+          <input id=${"ob-d" + i} type="date" min=${TODAY} class="st-input" value=${dates[m] || ""} onInput=${(e) => { setErr(""); setDates({ ...dates, [m]: e.target.value }); }} />
+        </div>`)}
+      <//>`}
+      ${step === 6 && html`<${React.Fragment}>
+        <div>
+          <h1 class="st-h1">Choisis ton coach.</h1>
+          <p class="st-sub">Tous sont gratuits pendant la bêta. Tu pourras en changer depuis ton compte.</p>
+        </div>
+        <div class="coach-grid" role="radiogroup" aria-label="Coachs">
+          ${COACH_IDS.map((id) => { const m = MENTORS[id]; return html`<button key=${id} type="button" role="radio" aria-checked=${coachId === id} class="coach-card" onClick=${() => setCoachId(id)}>
+            <span class="coach-top"><${CoachAv} m=${m} size=${40} /><span><span class="coach-n">${m.name}</span><span class="coach-t">${m.tag}</span></span></span>
+            <span class="coach-d">${m.desc}</span>
+            <span class="coach-q">« ${m.quote} »</span>
+          </button>`; })}
+        </div>
       <//>`}
       ${err && html`<p class="st-err" role="alert">${err}</p>`}
       <button type="button" id="ob-next" class="cb-btn cb-gold" onClick=${next}>Continuer</button>
       ${step > 0 && html`<div><button type="button" class="st-link" onClick=${() => go(step - 1)}>Retour</button></div>`}
-    <//>
+    </div>
   </div>`;
 }
 
@@ -2656,6 +3270,7 @@ function DailyQuestion() {
 const AUTH_ERRORS = {
   bad_login: "E-mail ou mot de passe incorrect.",
   bad_code: "Code d'invitation invalide.",
+  bad_guest: "Code d'essai invalide.",
   email_exists: "Un compte existe déjà avec cet e-mail. Connecte-toi.",
   weak_password: "Choisis un mot de passe d'au moins 8 caractères.",
   invalid_email: "Cette adresse e-mail n'a pas l'air valide.",
@@ -2693,8 +3308,18 @@ const INVITE = (() => {
   } catch { return ""; }
 })();
 
+// Lien d'essai : /?essai=CODE ouvre directement un compte d'essai.
+const ESSAI = (() => {
+  try {
+    const q = new URLSearchParams(location.search), c = (q.get("essai") || "").trim();
+    if (c) { q.delete("essai"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
+    return c;
+  } catch { return ""; }
+})();
+
 function AuthScreen({ onIn, notice }) {
-  const [mode, setMode] = useState(INVITE ? "signup" : "login");
+  const [mode, setMode] = useState(ESSAI ? "essai" : INVITE ? "signup" : "login");
+  const [guestCode, setGuestCode] = useState(ESSAI);
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [code, setCode] = useState(INVITE);
@@ -2704,8 +3329,17 @@ function AuthScreen({ onIn, notice }) {
   const [busy, setBusy] = useState(false);
   const go = (m) => { setMode(m); setErr(""); setInfo(""); };
 
+  async function startGuest(c) {
+    setErr(""); setInfo("");
+    if (!c.trim()) return setErr("Entre le code d'essai qu'on t'a donné.");
+    setBusy(true);
+    try { await auth.guest(c.trim()); onIn(); }
+    catch (x) { setErr(authErr(x)); setBusy(false); }
+  }
+  useEffect(() => { if (ESSAI) startGuest(ESSAI); }, []);
   async function submit(e) {
     e.preventDefault();
+    if (mode === "essai") return startGuest(guestCode);
     setErr(""); setInfo("");
     const mail = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return setErr(AUTH_ERRORS.invalid_email);
@@ -2724,8 +3358,20 @@ function AuthScreen({ onIn, notice }) {
   }
 
   const invited = mode === "signup" && !showCode;
-  const titles = { login: "Connexion", signup: invited ? "Ton accès est prêt" : "Créer ton compte", forgot: "Mot de passe oublié" };
-  const subs = { login: "Retrouve ton calendrier, tes cours et tes tests sur tous tes appareils.", signup: invited ? "Choisis ton e-mail et un mot de passe : ton mentor t'attend juste après." : "L'accès se fait sur invitation pendant la bêta.", forgot: "Entre ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe." };
+  const titles = { login: "Connexion", signup: invited ? "Ton accès est prêt" : "Créer ton compte", forgot: "Mot de passe oublié", essai: "Essayer sans compte" };
+  const subs = { login: "Retrouve ton calendrier, tes cours et tes tests sur tous tes appareils.", signup: invited ? "Choisis ton e-mail et un mot de passe : ton mentor t'attend juste après." : "L'accès se fait sur invitation pendant la bêta.", forgot: "Entre ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe.", essai: "Entre le code d'essai qu'on t'a donné. Ni e-mail ni mot de passe : un compte d'essai est créé pour cette session." };
+  if (mode === "essai") return html`<${AuthShell} title=${titles.essai} sub=${subs.essai}>
+    <form onSubmit=${submit} class="flex flex-col gap-4" noValidate>
+      <div class="flex flex-col gap-1.5">
+        <label class="eyebrow" htmlFor="au-guest">Code d'essai</label>
+        <input id="au-guest" type="text" autoComplete="off" autoCapitalize="characters" spellCheck="false" value=${guestCode} onInput=${(e) => setGuestCode(e.target.value)} class=${OINPUT} />
+      </div>
+      ${err && html`<p id="au-err" class="text-sm" style=${{ color: "var(--late-text)" }}>${err}</p>`}
+      <button id="au-guest-go" type="submit" disabled=${busy} class=${BTN} style=${{ background: "var(--brass)" }}>${busy && html`<${Spinner} />`} ${busy ? "Création de ton essai" : "Commencer l'essai"}</button>
+      <p class="text-xs text-muted">L'essai reste sur ce navigateur. Si tu te déconnectes ou fermes la navigation privée, tu ne pourras plus le retrouver. Les limites de la bêta s'appliquent. <a href="/landing.html#confidentialite" target="_blank" rel="noopener" class="underline" style=${{ color: "var(--brass)" }}>Confidentialité</a></p>
+      <div class="text-xs"><button type="button" id="au-to-login" onClick=${() => go("login")} class="text-muted hover:text-txt min-h-[32px]">← J'ai déjà un compte</button></div>
+    </form>
+  <//>`;
   return html`<${AuthShell} title=${titles[mode]} sub=${subs[mode]}>
     <form onSubmit=${submit} class="flex flex-col gap-4" noValidate>
       <div class="flex flex-col gap-1.5">
@@ -2751,6 +3397,9 @@ function AuthScreen({ onIn, notice }) {
                  <button type="button" id="au-to-forgot" onClick=${() => go("forgot")} class="text-muted hover:text-txt">Mot de passe oublié ?</button>`
           : html`<button type="button" id="au-to-login" onClick=${() => go("login")} class="text-muted hover:text-txt">← J'ai déjà un compte</button>`}
       </div>
+      ${mode === "login" && html`<div class="flex flex-col gap-2 pt-4 border-t border-line">
+        <button type="button" id="au-to-essai" onClick=${() => go("essai")} class="mono text-sm px-4 py-2.5 rounded-[10px] border border-line2 hover:border-muted">Essayer sans compte, avec un code</button>
+      </div>`}
       ${mode === "signup" && html`<p class="text-xs text-dim">Ton compte et tes données sont hébergés dans l'Union européenne (Supabase, Paris). Les textes que tu soumets sont traités par une IA (Anthropic). Tu peux supprimer ton compte à tout moment. <a href="/landing.html#confidentialite" target="_blank" rel="noopener" class="underline" style=${{ color: "var(--brass)" }}>Confidentialité</a></p>`}
     </form>
   <//>`;
@@ -2812,20 +3461,21 @@ function AccountPanel({ onReset }) {
   return html`<div class="flex flex-col gap-3 text-sm">
     <div class="flex flex-col gap-0.5">
       <span class="eyebrow">Compte</span>
-      <span class="truncate">${email}</span>
+      <span class="truncate">${isGuest() ? "Compte d'essai" : email}</span>
+      ${isGuest() && html`<span class="text-xs text-muted">Il n'existe que dans ce navigateur. Te déconnecter le ferme pour de bon.</span>`}
       <span id="acct-sync" class="text-xs text-muted flex items-center gap-1.5"><span class="sq" style=${{ background: dot }}></span>${SYNC_LABEL[st]}</span>
     </div>
-    <button type="button" onClick=${onReset} class="text-left text-muted hover:text-txt min-h-[32px]">Refaire la configuration</button>
+    ${onReset && html`<button type="button" onClick=${onReset} class="text-left text-muted hover:text-txt min-h-[32px]">Refaire le questionnaire</button>`}
     <button type="button" id="acct-logout" disabled=${busy} onClick=${() => { setBusy(true); auth.signOut(); }} class="text-left text-muted hover:text-txt min-h-[32px]">Se déconnecter</button>
     <button type="button" id="acct-delete" disabled=${busy} onClick=${del} class="text-left hover:brightness-110 min-h-[32px]" style=${{ color: "var(--late-text)" }}>Supprimer mon compte</button>
     ${err && html`<p class="text-xs" style=${{ color: "var(--late-text)" }}>${err}</p>`}
   </div>`;
 }
-function AccountMenu({ onReset }) {
+function AccountMenu() {
   const [open, setOpen] = useState(false);
-  return html`<div class="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-2">
-    ${open && html`<div id="acct-panel" class="w-72 rounded-xl border border-line p-4" style=${{ background: "var(--panel)" }}><${AccountPanel} onReset=${() => { setOpen(false); onReset(); }} /></div>`}
-    <button id="acct-btn" type="button" onClick=${() => setOpen((o) => !o)} aria-expanded=${open} class="mono text-[11px] px-2.5 py-1.5 rounded-lg border border-line text-muted hover:text-txt flex items-center gap-1.5" style=${{ background: "var(--ink)" }}>Compte</button>
+  return html`<div class="relative" style=${{ marginLeft: "auto" }}>
+    <button id="acct-btn" type="button" onClick=${() => setOpen((o) => !o)} aria-expanded=${open} class="st-link" style=${{ padding: "10px 4px", textDecoration: "none" }}>Compte</button>
+    ${open && html`<div id="acct-panel" class="pop" style=${{ right: 0, top: "48px" }}><${AccountPanel} /></div>`}
   </div>`;
 }
 
@@ -2853,16 +3503,14 @@ function Root() {
   </div>`;
   if (phase !== "app") return null;
 
-  if (!profile || !Array.isArray(profile.matieres)) return html`<${React.Fragment}><${Onboarding} onDone=${setProfile} /><${AccountMenu} onReset=${() => {}} /><//>`;
+  if (!profile || !Array.isArray(profile.matieres) || (profile.v || 0) < 3) return html`<${Onboarding} prev=${profile} onDone=${setProfile} />`;
   applyProfileContext(profile);
+  const onProfile = (p) => { store.set("mj_profile", p); applyProfileContext(p); setProfile(p); };
   const reset = () => {
-    if (!confirm("Refaire la configuration ? Ton calendrier actuel sera remplacé. Tes notes de cours sont conservées.")) return;
-    store.set("mj_profile", null);
-    store.set("mj_items", []);
-    store.set("mj_coach", null);
-    setProfile(null);
+    if (!confirm("Refaire le questionnaire ? Tes réponses actuelles servent de point de départ. Tes cours, ta série et tes résultats sont conservés.")) return;
+    setProfile({ ...profile, v: 2 });
   };
-  return html`<${App} profile=${profile} onReset=${reset} />`;
+  return html`<${App} profile=${profile} onProfile=${onProfile} onReset=${reset} />`;
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${Root} />`);
