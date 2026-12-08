@@ -202,6 +202,15 @@
   .px-in { max-width: 560px; margin: 0 auto; padding: max(64px, 12vh) 20px 48px; display: flex; flex-direction: column; gap: 20px; }
   .px-btns { display: grid; gap: 10px; }
   .px-btns .cb-line[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
+  .pw-plans { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; }
+  .pw-plan { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line-2); border-radius: 12px; cursor: pointer; transition: border-color .15s; }
+  .pw-plan:hover { border-color: var(--muted); }
+  .pw-plan:has(input:checked) { border-color: var(--brass); }
+  .pw-plan:has(input:focus-visible) { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .pw-plan input { accent-color: var(--brass); width: 18px; height: 18px; margin: 0; flex: none; }
+  .pw-plan b { font-weight: 600; }
+  .pw-price { margin-left: auto; text-align: right; white-space: nowrap; }
+  .pw-price small { display: block; color: var(--muted); font-size: 13px; }
   @media (prefers-reduced-motion: reduce) { .cb-fold, .dw { animation: none; } .cb-btn { transition: none; } }
   /* ===== Tableau de bord ===== */
   .tb-in { position: relative; max-width: 1120px; margin: 0 auto; height: 60px; display: flex; align-items: center; gap: 14px; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
@@ -485,6 +494,8 @@ const store = {
 /* ===== Comptes (Supabase, appels REST directs) ===== */
 const SB_URL = "https://quszlzddqwhmnrjihded.supabase.co";
 const SB_KEY = "sb_publishable_WdcG0rZi3lTWrmjq3dyS2A_bf7R0y2c";
+// Paiement (Whop, bac à sable). Tant que ce drapeau est à false, rien de payant n'apparaît.
+const PAYWALL_ENABLED = false;
 const SESSION_KEY = "mj_session";
 const SYNC_KEYS = ["mj_profile", "mj_items", "mj_cours", "mj_quiz", "mj_qbank", "mj_daily", "mj_mentor", "mj_coach"];
 
@@ -1490,8 +1501,8 @@ function patchCoach(fn) { const c = getCoach(); const n = { ...c, ...fn(c) }; st
 // Événements d'usage (table events, RLS : chacun n'écrit que les siens). Jamais bloquant.
 function track(name, value) {
   const s = auth.session();
-  if (!s || !s.user) return;
-  auth.token().then((t) => fetch(SB_URL + "/rest/v1/events", {
+  if (!s || !s.user) return Promise.resolve();
+  return auth.token().then((t) => fetch(SB_URL + "/rest/v1/events", {
     method: "POST", keepalive: true,
     headers: { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify({ user_id: s.user.id, name, value: value == null ? null : String(value).slice(0, 64) })
@@ -1801,7 +1812,7 @@ function PriorityTask({ active, partiel, profile, coach, setCoach, onPrice }) {
     }));
     setCoach(n);
     track("task_done", task.src);
-    if (n.corrections >= 2 && !n.priceAsked) onPrice();
+    if (n.corrections >= 2 && (PAYWALL_ENABLED || !n.priceAsked)) onPrice();
   };
   const understood = () => {
     setCoach(patchCoach((c) => ({ tasks: { ...(c.tasks || {}), [TODAY]: { ...c.tasks[TODAY], state: "understood" } } })));
@@ -2176,6 +2187,59 @@ function PriceScreen({ onClose }) {
   </div>`;
 }
 
+// Abonnement actif ? Lu dans la table subscriptions (RLS : chacun ne lit que le sien).
+async function subActive() {
+  try {
+    const t = await auth.token();
+    const r = await fetch(SB_URL + "/rest/v1/subscriptions?select=status", { headers: { apikey: SB_KEY, Authorization: "Bearer " + t } });
+    if (!r.ok) return false;
+    const d = await r.json();
+    return !!(d[0] && d[0].status === "active");
+  } catch { return false; }
+}
+
+// Écran de paiement (après la 2e correction) et page tarifs. Visible seulement si PAYWALL_ENABLED.
+const PLANS = [
+  { id: "annuel", label: "Annuel", price: "39 €/an", sub: "soit 3,25 €/mois" },
+  { id: "mensuel", label: "Mensuel", price: "9,90 €/mois", sub: "" }
+];
+function Paywall({ mode, onClose }) {
+  const [plan, setPlan] = useState("annuel");
+  const [going, setGoing] = useState(false);
+  const first = useRef(null);
+  useEffect(() => { if (first.current) first.current.focus(); const k = (e) => { if (e.key === "Escape") onClose(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  const guest = isGuest();
+  const email = ((auth.session() || {}).user || {}).email || "";
+  const go = () => {
+    if (going || guest) return;
+    setGoing(true);
+    // On attend l'envoi de l'événement (0,8 s au plus) avant de quitter la page.
+    Promise.race([track("checkout_started", plan), new Promise((r) => setTimeout(r, 800))])
+      .then(() => { location.href = "/api/checkout?plan=" + plan; });
+  };
+  return html`<div class="px" role="dialog" aria-modal="true" aria-labelledby="pw-h">
+    <div class="px-in">
+      <div>
+        <h1 id="pw-h" class="st-h1">${mode === "tarifs" ? "Tarifs" : "Continue avec ton coach jusqu'au partiel."}</h1>
+        <p class="st-sub">Une consigne par jour et sa correction.</p>
+      </div>
+      <fieldset class="pw-plans">
+        <legend class="sr-only">Formule</legend>
+        ${PLANS.map((p, i) => html`<label key=${p.id} class="pw-plan">
+          <input type="radio" name="pw-plan" value=${p.id} checked=${plan === p.id} ref=${i === 0 ? first : null} onChange=${() => setPlan(p.id)} />
+          <b>${p.label}</b>
+          <span class="pw-price">${p.price}${p.sub && html`<small>${p.sub}</small>`}</span>
+        </label>`)}
+      </fieldset>
+      ${guest
+        ? html`<p class="st-sub">Pour t'abonner, crée d'abord un compte avec ton e-mail : le compte d'essai n'existe que dans ce navigateur.</p>`
+        : html`<p class="st-sub">Paie avec l'e-mail de ton compte${email ? html` : <span style=${{ color: "var(--text)" }}>${email}</span>` : ""}. C'est lui qui active ton abonnement.</p>`}
+      <button type="button" id="pw-go" class="cb-btn cb-gold" disabled=${guest || going} onClick=${go}>${going ? "Ouverture du paiement…" : "Continuer vers le paiement"}</button>
+      <div><button type="button" class="st-link" onClick=${onClose}>${mode === "tarifs" ? "Fermer" : "Plus tard"}</button></div>
+    </div>
+  </div>`;
+}
+
 function StepShell({ children }) {
   return html`<main class="cb-wrap"><div class="flex flex-col gap-5 pt-8 sm:pt-12">${children}</div></main>`;
 }
@@ -2471,7 +2535,19 @@ function App({ profile, onProfile, onReset }) {
     if (id === "quiz" && (QZ.s.phase === "intro" || QZ.s.phase === "result")) setQZ({ phase: "intro", again: hasResults() });
     setPageRaw(id);
   };
-  const onPrice = () => { setCoach(patchCoach(() => ({ priceAsked: true }))); setPrice(true); };
+  const [pay, setPay] = useState(null); // null, "paywall" ou "tarifs"
+  const [paid, setPaid] = useState(false);
+  useEffect(() => {
+    if (!PAYWALL_ENABLED) return;
+    subActive().then(setPaid);
+    const t = () => setPay("tarifs");
+    addEventListener("mj-tarifs", t);
+    return () => removeEventListener("mj-tarifs", t);
+  }, []);
+  const onPrice = () => {
+    if (PAYWALL_ENABLED) { if (!paid) setPay("paywall"); return; }
+    setCoach(patchCoach(() => ({ priceAsked: true }))); setPrice(true);
+  };
 
   // Premier passage : quiz de niveau sur le cours prioritaire, puis le tableau de bord.
   // Le cours est figé au premier rendu : l'écran de résultat reste affiché jusqu'au clic sur « Voir mon programme ».
@@ -2518,6 +2594,7 @@ function App({ profile, onProfile, onReset }) {
     <${BottomNav} page=${page} setPage=${setPage} />
     ${body}
     ${price && html`<${PriceScreen} onClose=${() => setPrice(false)} />`}
+    ${PAYWALL_ENABLED && pay && html`<${Paywall} mode=${pay} onClose=${() => setPay(null)} />`}
     ${pickCoach && html`<div class="cp-over" role="dialog" aria-modal="true" aria-label="Changer de coach">
       <${CoachPicker} initial=${mentor.id} title="Changer de coach" onBack=${() => setPickCoach(false)}
         onChoose=${(id) => { store.set("mj_mentor", id); onProfile({ ...profile, coach: id }); setPickCoach(false); }} />
@@ -3867,6 +3944,7 @@ function AccountPanel({ onReset }) {
       <span id="acct-sync" class="text-xs text-muted flex items-center gap-1.5"><span class="sq" style=${{ background: dot }}></span>${SYNC_LABEL[st]}</span>
     </div>
     ${onReset && html`<button type="button" onClick=${onReset} class="text-left text-muted hover:text-txt min-h-[32px]">Refaire le questionnaire</button>`}
+    ${PAYWALL_ENABLED && html`<button type="button" id="acct-tarifs" onClick=${() => dispatchEvent(new Event("mj-tarifs"))} class="text-left text-muted hover:text-txt min-h-[32px]">Tarifs</button>`}
     <button type="button" id="acct-logout" disabled=${busy} onClick=${() => { setBusy(true); auth.signOut(); }} class="text-left text-muted hover:text-txt min-h-[32px]">Se déconnecter</button>
     <button type="button" id="acct-delete" disabled=${busy} onClick=${del} class="text-left hover:brightness-110 min-h-[32px]" style=${{ color: "var(--late-text)" }}>Supprimer mon compte</button>
     ${err && html`<p class="text-xs" style=${{ color: "var(--late-text)" }}>${err}</p>`}
