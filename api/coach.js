@@ -1,4 +1,4 @@
-// Le coach : consigne du jour et quiz de calibrage.
+// Le coach : priorité et tâches du jour, quiz de niveau.
 // Une génération par compte, par jour et par cours (consigne), une seule par cours (quiz), modèle rapide.
 // Quand rien ne peut être généré (plafond, erreur, réponse non conforme), renvoie { fallback: true } :
 // l'app affiche alors la consigne en cache ou une consigne de repli, jamais un écran d'erreur.
@@ -8,11 +8,20 @@ const MODEL = "claude-haiku-5-5";
 const str = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
 const isIso = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
 
-const SYSTEM = `Tu es le Professeur Marlowe, coach d'un étudiant français en droit, jusqu'à son partiel.
-Ton : strict, sec, jamais encourageant. Tu tutoies. Chaque phrase fait 12 mots au plus, à l'impératif.
+// Les quatre coachs : même rigueur sur le fond, ton différent. Aucun n'encourage ni ne complimente.
+const COACHES = {
+  marlowe: "Tu es le Professeur Marlowe, formé à Harvard. Ton strict et sec. Tu tutoies. Phrases de 12 mots au plus, à l'impératif.",
+  vasseur: "Tu es Claire Vasseur, méthodique. Ton posé et neutre. Tu vouvoies. Tu donnes la raison de chaque priorité en une phrase courte.",
+  hartmann: "Tu es le Juge Hartmann, ancien magistrat. Ton intransigeant, exigence de précision absolue. Tu vouvoies. Phrases courtes.",
+  delcourt: "Tu es Maître Delcourt, stratège. Tu raisonnes en temps restant avant l'épreuve. Tu tutoies. Phrases courtes, à l'impératif."
+};
+const persona = (id) => COACHES[id] || COACHES.marlowe;
+const system = (id) => `${persona(id)}
+Tu coaches un étudiant français en droit jusqu'à son partiel.
 Interdits : « super », « bravo », « n'hésite pas », les compliments, les points d'exclamation, les emoji.
 Tu ne cites jamais un article, un considérant, un numéro de paragraphe ou un arrêt qui ne figure pas mot pour mot dans le cours fourni. Dans le doute, nomme la partie du cours, pas la référence.
 Réponds uniquement avec du JSON valide, sans texte autour. Dans les chaînes, cite avec « » et jamais avec le guillemet droit.`;
+const OUTILS = ["qcm", "fiche", "cas", "relecture", "exam"];
 
 function parseJson(text) {
   const s = String(text || "").trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "");
@@ -46,16 +55,20 @@ function taskPrompt(b, notes) {
   const left = isIso(b.partiel) ? Math.round((Date.parse(b.partiel) - Date.parse(today)) / 864e5) : null;
   const c = b.calib && typeof b.calib === "object" ? b.calib : null;
   const wrong = c && Array.isArray(c.wrong) ? c.wrong.slice(0, 5).map((w) => str(w, 80)).filter(Boolean) : [];
-  return `Matière : ${str(b.course, 60)}. Niveau : ${str(b.niveau, 20) || "non précisé"}.
+  return `Matière : ${str(b.course, 60)}. Année : ${str(b.niveau, 20) || "non précisée"}. Niveau ressenti : ${str(b.ressenti, 40) || "non précisé"}.
+Objectif : ${str(b.objectif, 40) || "non précisé"}. Temps disponible par jour : ${str(b.rythme, 30) || "non précisé"}.
 Partiel : ${left === null ? "date inconnue" : left <= 0 ? "aujourd'hui" : `dans ${left} jours`}.
 Jours manqués récemment : ${Math.max(0, Math.min(60, Number(b.missed) || 0))}.
 Quiz de calibrage : ${c && Number.isFinite(c.score) ? `${c.score}/${c.total || 5}` : "non passé"}.${wrong.length ? ` Points ratés : ${wrong.join(" ; ")}.` : ""}
 Consigne d'hier (ne la répète pas) : ${str(b.previous, 200) || "aucune"}.
 
-Donne UNE consigne de travail pour aujourd'hui, sur une partie précise de ce cours, qu'il fera sans aide.
+Donne la PRIORITÉ du jour : une consigne de travail sur une partie précise de ce cours, qu'il fera sans aide.
 Priorise les points ratés au quiz, puis ce qui tombe le plus souvent au partiel. Si des jours sont manqués, alourdis un peu la consigne.
-Réponds en JSON : {"consigne":"2 ou 3 phrases, action précise et vérifiable","courte":"la même tâche en une phrase de 8 mots au plus","duree":40,"correction":["ce qu'il devait retrouver, ligne 1","ligne 2","ligne 3"]}
+Ajoute 2 ou 3 tâches secondaires plus courtes, dans l'ordre où les faire, qui complètent la priorité sans la répéter.
+Le total (priorité + tâches) tient dans le temps disponible par jour.
+Réponds en JSON : {"consigne":"2 ou 3 phrases, action précise et vérifiable","courte":"la même tâche en une phrase de 8 mots au plus","duree":40,"correction":["ce qu'il devait retrouver, ligne 1","ligne 2","ligne 3"],"taches":[{"titre":"action courte, 10 mots au plus","duree":15,"outil":"qcm"}]}
 "duree" : minutes, entre 15 et 90. "correction" : 3 lignes au plus, chacune tirée du cours, 15 mots au plus.
+"outil" vaut "qcm" (questions), "fiche" (fiche de révision ou d'arrêt), "cas" (cas pratique), "relecture" (relire une partie du cours) ou "exam" (épreuve chronométrée). Durée d'une tâche : 10 à 60 minutes.
 
 COURS :
 ${notes}`;
@@ -79,7 +92,15 @@ function checkTask(raw, notes) {
   if (!consigne || consigne.length < 12 || !courte) return null;
   const correction = (Array.isArray(raw.correction) ? raw.correction : []).slice(0, 3).map((l) => clean(l, notes, 160)).filter(Boolean);
   const d = Math.round(Number(raw.duree));
-  return { consigne, courte, duree: Number.isFinite(d) ? Math.min(90, Math.max(15, d)) : 30, correction };
+  const taches = [];
+  for (const x of Array.isArray(raw.taches) ? raw.taches : []) {
+    const titre = x && clean(x.titre, notes, 80);
+    if (!titre) continue;
+    const td = Math.round(Number(x.duree));
+    taches.push({ titre, duree: Number.isFinite(td) ? Math.min(60, Math.max(10, td)) : 20, outil: OUTILS.includes(x.outil) ? x.outil : "relecture" });
+    if (taches.length === 3) break;
+  }
+  return { consigne, courte, duree: Number.isFinite(d) ? Math.min(90, Math.max(15, d)) : 30, correction, taches };
 }
 
 function checkQuiz(raw, notes) {
@@ -119,8 +140,8 @@ module.exports = async function handler(req, res) {
   if (row && row.n >= (action === "quiz" ? 2 : 1)) return res.status(200).json({ fallback: true, cached: true });
 
   const out = await callClaude({
-    model: MODEL, system: SYSTEM, fast: true,
-    maxTokens: action === "task" ? 700 : 1600,
+    model: MODEL, system: system(str(b.coach, 20)), fast: true,
+    maxTokens: action === "task" ? 1000 : 1600,
     prompt: action === "task" ? taskPrompt(b, notes) : quizPrompt(b, notes)
   });
   if (out.error === "budget") return res.status(200).json({ fallback: true, reason: "budget" });
