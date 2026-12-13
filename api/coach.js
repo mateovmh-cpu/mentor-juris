@@ -1,6 +1,7 @@
 // Le coach : priorité et tâches du jour, quiz de niveau, découpage du cours, correction d'une réponse.
 // Une génération par compte, par jour et par cours (consigne), une seule par cours (quiz), modèle rapide.
 // Découpage : un appel par bloc de cours, mis en cache par bloc (jamais payé deux fois), 150 blocs par jour au plus.
+// Jurisprudence : même principe, un appel par bloc pour relever les arrêts cités et leur fiche.
 // Quand rien ne peut être généré (plafond, erreur, réponse non conforme), renvoie { fallback: true } :
 // l'app affiche alors la consigne en cache ou une consigne de repli, jamais un écran d'erreur.
 const { checkUser, parisDay, usageGet, usageSet, courseAllowed, callClaude } = require("../lib/beta");
@@ -291,6 +292,72 @@ async function handleLot(user, b, course, res) {
   return res.status(200).json(payload || { fallback: true, reason: "invalid" });
 }
 
+// ===== Jurisprudence : repérage des arrêts cités dans un bloc, avec leur fiche tirée du bloc =====
+const POIDS = ["principe", "important", "cite"];
+function arretsPrompt(course, i, texte) {
+  return `Matière : ${course}. Voici le bloc ${i + 1} d'un cours de droit. Relève les ARRÊTS (décisions de justice) que ce bloc cite.
+Pour chacun :
+- "cite" : la référence de l'arrêt copiée mot pour mot du bloc, telle qu'elle y figure (ex. « Cass. civ. 2e, 13 janvier 1982, Desmares »), 160 caractères au plus ;
+- "nom" : son nom usuel s'il figure dans le bloc (« Desmares », « Blieck »), sinon "" ;
+- "juridiction" : abrégée (« Cass. civ. 1re », « Ass. plén. », « Ch. mixte », « CE », « Cons. const. », « CJUE ») ;
+- "date" : AAAA-MM-JJ si le jour figure dans le bloc, sinon AAAA ;
+- "faits", "question", "solution", "portee" : une phrase chacun, 30 mots au plus, tirée uniquement du bloc. Laisse "" ce que le bloc ne dit pas. "solution" est obligatoire : ce que l'arrêt a jugé ;
+- "poids" : "principe" si le bloc le présente comme un arrêt de principe, fondateur, un revirement ou un grand arrêt ; "important" s'il est développé (faits, solution ou portée expliqués) ; "cite" s'il est seulement mentionné.
+Ne relève jamais un arrêt absent du bloc, une loi, un article ou un auteur. Aucun arrêt : {"arrets":[]}.
+Réponds en JSON : {"arrets":[{"cite":"...","nom":"","juridiction":"...","date":"1982-01-13","faits":"","question":"","solution":"...","portee":"","poids":"principe"}]}
+
+BLOC :
+${texte}`;
+}
+// Comparaison souple : casse, espaces, apostrophes et tirets ignorés.
+const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’'`´‑–—-]/g, "'").replace(/\s+/g, " ").trim();
+function checkArrets(raw, texte) {
+  const arr = raw && Array.isArray(raw.arrets) ? raw.arrets : Array.isArray(raw) ? raw : null;
+  if (!arr) return null;
+  const T = fold(texte), out = [];
+  for (const x of arr) {
+    if (!x || typeof x !== "object") continue;
+    // L'arrêt doit être cité tel quel dans le bloc : rien d'inventé.
+    const cite = str(x.cite, 160);
+    if (cite.length < 6 || !T.includes(fold(cite))) continue;
+    const date = str(x.date, 10);
+    const y = (date.match(/^(\d{4})(?:-(\d{2})-(\d{2}))?$/) || []);
+    if (!y[1] || +y[1] < 1800 || +y[1] > 2100 || !T.includes(y[1])) continue;
+    let nom = str(x.nom, 60).replace(/[«»"]/g, "");
+    if (nom && (!T.includes(fold(nom)) || /^\d/.test(nom))) nom = "";
+    const solution = clean(x.solution, texte, 260);
+    if (!solution || solution.length < 10) continue;
+    const f = (k) => clean(x[k], texte, 260) || "";
+    out.push({
+      cite, nom, juridiction: str(x.juridiction, 40), date: y[2] ? date : y[1],
+      faits: f("faits"), question: f("question"), solution, portee: f("portee"),
+      poids: POIDS.includes(x.poids) ? x.poids : "cite"
+    });
+    if (out.length === 15) break;
+  }
+  return out;
+}
+async function handleArrets(user, b, course, res) {
+  const sig = str(b.sig, 20), i = Number(b.i), texte = String(b.texte || "").slice(0, 10000);
+  if (!/^[0-9a-z]{4,20}$/.test(sig) || !Number.isInteger(i) || i < 0 || i >= 80 || texte.trim().length < 40) return res.status(400).json({ error: "bad_request" });
+  const ref = `${course}#${sig}#${i}`;
+  const cached = await usageGet(user.id, "-", "arrets", ref);
+  if (cached && cached.payload) return res.status(200).json({ ...cached.payload, cached: true });
+  const day = parisDay();
+  const cnt = await usageGet(user.id, day, "arretsn", "");
+  if (cnt && cnt.n >= SECTIONS_PER_DAY) return res.status(200).json({ fallback: true, reason: "limit" });
+  const out = await callClaude({ model: MODEL, system: NEUTRAL, fast: true, maxTokens: 2500, prompt: arretsPrompt(course, i, texte) });
+  if (out.error === "budget") return res.status(200).json({ fallback: true, reason: "budget" });
+  if (out.error) return res.status(200).json({ fallback: true, reason: "error" });
+  const list = checkArrets(parseJson(out.text), texte);
+  if (!list) console.error("coach: arrêts non conformes", String(out.text || "").slice(0, 200));
+  // Réponse non conforme : mise en cache comme « aucun arrêt » (jamais payé deux fois).
+  const payload = { arrets: list || [] };
+  if (cnt !== undefined) await usageSet(user.id, day, "arretsn", "", (cnt ? cnt.n : 0) + 1);
+  await usageSet(user.id, "-", "arrets", ref, 1, payload);
+  return res.status(200).json(payload);
+}
+
 // ===== Correction de la réponse à la consigne : 3 lignes, une seule par consigne et par jour =====
 function checkPrompt(course, consigne, reponse, notes) {
   return `Matière : ${course}.
@@ -336,9 +403,10 @@ module.exports = async function handler(req, res) {
   const b = req.body || {};
   const action = b.action;
   const course = str(b.course, 60);
-  if (["section", "quizlot", "check"].includes(action)) {
+  if (["section", "quizlot", "check", "arrets"].includes(action)) {
     if (!course) return res.status(400).json({ error: "bad_request" });
     if (!(await courseAllowed(user.id, course))) return res.status(200).json({ limited: "courses" });
+    if (action === "arrets") return handleArrets(user, b, course, res);
     return action === "section" ? handleSection(user, b, course, res) : action === "quizlot" ? handleLot(user, b, course, res) : handleCheck(user, b, course, res);
   }
   const notes = String(b.notes || "").slice(0, 12000);
