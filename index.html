@@ -280,7 +280,8 @@
   .dash-sub { color: var(--muted); margin: 8px 0 0; font-size: 15px; max-width: 62ch; }
   .dash-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
   .dash-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-  @media (min-width: 980px) { .dash-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
+  @media (min-width: 980px) { .dash-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } .cal-mob { display: none; } }
+  @media (max-width: 979px) { .cal-desk { display: none; } }
   .dash-card { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 20px; min-width: 0; }
   .dash-card .cb-cal-sec { margin-top: 0; }
   .dash-sec { padding-top: 8px; }
@@ -1752,15 +1753,15 @@ function CoachAv({ m, size }) {
   return html`<span class="cb-av" style=${size ? { width: size + "px", height: size + "px", fontSize: Math.round(size * 0.46) + "px" } : null} aria-hidden="true">${m.initial}</span>`;
 }
 
-function CoachCalendar({ coach, exams }) {
+function CoachCalendar({ coach, exams, hid = "cb-cal-h" }) {
   const set = new Set(exams || []);
   const start = fromIso(isoIn(-7));
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
   const days = Array.from({ length: 35 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return toIso(d); });
   const done = coach.days || {}, begin = coach.start || TODAY;
   const LBL = { ok: "validé", miss: "manqué", todo: "à venir", off: "avant le début du suivi" };
-  return html`<section class="cb-cal-sec" aria-labelledby="cb-cal-h">
-    <h2 id="cb-cal-h" class="cb-h2">Cinq semaines</h2>
+  return html`<section class="cb-cal-sec" aria-labelledby=${hid}>
+    <h2 id=${hid} class="cb-h2">Cinq semaines</h2>
     <div class="cb-days" aria-hidden="true">${["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map((n) => html`<span key=${n}>${n}</span>`)}</div>
     <ol class="cb-cal" aria-label="Calendrier des cinq semaines">
       ${days.map((iso) => {
@@ -2121,20 +2122,22 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
   const active = courses.length ? pickActive(courses, items, profile) : null;
   const partiel = active ? nextPartiel(active, items) : null;
   const h = new Date().getHours();
+  const exams = partielsOf(items).map((p) => p.date);
   return html`<main class="dash" id="main">
     <div>
       <p class="dash-date">${upFirst(longDate(TODAY))}</p>
       <h1 class="dash-h1">${h >= 18 ? "Bonsoir" : "Bonjour"}${profile.prenom ? " " + profile.prenom : ""}.</h1>
       <p class="dash-sub">${coachLine(m, active, partiel, missedRecent(coach))}</p>
     </div>
+    <div class="dash-card cal-mob"><${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h-m" /></div>
     <div class="dash-grid">
       <div class="dash-col">
         <${PriorityCard} active=${active} partiel=${partiel} profile=${profile} coach=${coach} setCoach=${setCoach} onPrice=${onPrice} setPage=${setPage} />
-        <div class="dash-card"><${CoachCalendar} coach=${coach} exams=${partielsOf(items).map((p) => p.date)} /></div>
         <${TaskList} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} active=${active} />
         <${AskMentor} items=${items} setItems=${setItems} mentor=${m} />
       </div>
       <div class="dash-col">
+        <div class="dash-card cal-desk"><${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h-d" /></div>
         <${ProgressCard} coach=${coach} profile=${profile} items=${items} />
         <${MatieresCard} profile=${profile} items=${items} coach=${coach} setPage=${setPage} />
       </div>
