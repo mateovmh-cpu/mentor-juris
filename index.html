@@ -144,6 +144,7 @@
   .cb-line:hover { border-color: var(--muted); }
   .cb-btn:active:not(:disabled) { transform: scale(.97); }
   .cb-off, .cb-off:disabled { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); opacity: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .cb-detail { margin: 10px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--muted); max-width: 62ch; }
   .cb-done-text { color: var(--muted); font-size: 15px; margin: 8px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .cb-corr { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
   .cb-corr ul { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
@@ -210,6 +211,17 @@
   .jp-fiche dt { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .jp-fiche dd { margin: 2px 0 0; line-height: 1.5; }
   .jp-none { color: var(--muted); font-style: italic; }
+  .jp-tag.lv0, .jp-tag.lv1 { color: var(--red); border-color: rgba(255,59,78,.45); } .jp-tag.lv2 { color: var(--brass); border-color: rgba(232,200,122,.45); } .jp-tag.lv3, .jp-tag.lv4 { color: var(--ok); border-color: rgba(79,191,139,.45); }
+  .sc-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--muted); font-size: 14.5px; } .sc-steps b { color: var(--text); font-weight: 600; }
+  .sc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
+  .st-area.sm { min-height: 92px; }
+  .sc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .sc-g { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 14px 16px; display: grid; gap: 8px; }
+  .sc-g b { font-weight: 600; overflow-wrap: anywhere; }
+  .sc-l { margin: 0; font-size: 14.5px; line-height: 1.5; } .sc-l span { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+  .sc-lv { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  .sc-lv div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; background: var(--panel); }
+  .sc-lv dt { font-size: 12px; color: var(--muted); } .sc-lv dd { margin: 4px 0 0; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
   .jp-fb { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 4px; }
   .jp-fb-t { margin: 4px 0 0; } .jp-fb .cb-btn { margin-top: 14px; }
   /* Tiroir */
@@ -538,7 +550,7 @@ const SB_KEY = "sb_publishable_WdcG0rZi3lTWrmjq3dyS2A_bf7R0y2c";
 // Paiement (Whop, bac à sable). Tant que ce drapeau est à false, rien de payant n'apparaît.
 const PAYWALL_ENABLED = false;
 const SESSION_KEY = "mj_session";
-const SYNC_KEYS = ["mj_profile", "mj_items", "mj_cours", "mj_quiz", "mj_qbank", "mj_daily", "mj_mentor", "mj_coach", "mj_plan", "mj_jp"];
+const SYNC_KEYS = ["mj_profile", "mj_items", "mj_cours", "mj_quiz", "mj_qbank", "mj_daily", "mj_mentor", "mj_coach", "mj_plan", "mj_jp", "mj_seance"];
 
 const auth = {
   _refreshing: null,
@@ -1956,7 +1968,7 @@ function PriorityTask({ active, partiel, profile, coach, setCoach, onPrice }) {
     <div class="pr-head"><${CoachAv} m=${m} /><p id="cb-label" class="cb-label">PRIORITÉ DU JOUR${state === "done" ? " · FAITE" : ""}</p></div>
     <p class="pr-course">${active} · ${when}</p>
     ${state === "done" ? html`<div class="cb-fold">
-      <p class="cb-done-text">${task.consigne}</p>
+      <p class="cb-done-text">${task.courte || task.consigne}</p>
       ${task.check && html`<div class="cb-check">
         <p class="cb-label">RETOUR DE ${m.short.toUpperCase()}</p>
         <ul>${task.check.map((l, i) => html`<li key=${i}>${l}</li>`)}</ul>
@@ -1973,7 +1985,8 @@ function PriorityTask({ active, partiel, profile, coach, setCoach, onPrice }) {
       ${undo && html`<p class="cb-meta" id="cb-undo-note">Cliqué par erreur ? « Annuler » reste disponible 10 secondes.</p>`}
     </div>` : state === "loading"
       ? html`<p class="cb-order cb-wait">${m.short} prépare ta priorité.</p>`
-      : html`<p class="cb-order" id="cb-order">${state === "understood" ? task.courte : task.consigne}</p>
+      : html`<p class="cb-order" id="cb-order">${task.courte && task.courte !== task.consigne ? task.courte : task.consigne}</p>
+        ${task.courte && task.courte !== task.consigne && state !== "understood" && html`<p class="cb-detail">${task.consigne}</p>`}
         <p class="cb-meta">Durée estimée : ${task.duree} min</p>
         ${task.limited === "courses" && html`<p class="cb-note">Limite de la bêta atteinte : ${COURSE_MAX} cours maximum.</p>`}
         ${write && html`<div class="cb-answer">
@@ -2281,9 +2294,10 @@ function JpFiche({ a, p, compact }) {
     ${secs.length > 0 && html`<div><dt>Dans ton cours</dt><dd>${secs.join(" · ")}</dd></div>`}
   </dl>`;
 }
-function JpItem({ a, st, p }) {
+function JpItem({ a, st, p, lv }) {
   return html`<li><details class="jp-a">
-    <summary><span class="jp-t"><b>${a.titre}</b>${a.nom && html`<small>${a.ref}</small>`}</span><span class=${"jp-tag " + st}>${JP_LABEL[st]}</span></summary>
+    <summary><span class="jp-t"><b>${a.titre}</b><small>${[a.nom && a.ref, lv && `Niveau ${lv.n}/4 · ${NIV[lv.n]}`].filter(Boolean).join(" · ")}</small></span><span class=${"jp-tag " + st}>${JP_LABEL[st]}</span></summary>
+    ${lv && lv.f && lv.n < 4 && html`<p class="sc-l" style=${{ padding: "0 16px" }}><span>Fragilités</span>${lv.f}</p>`}
     <${JpFiche} a=${a} p=${p} />
   </details></li>`;
 }
@@ -2305,7 +2319,7 @@ function JpSession({ m, list, onDone }) {
     const st = jpStats(m, list);
     return html`<div class="qz-wrap">${head}
       <h1 class="st-h1" role="status">${score} ${score > 1 ? "justes" : "juste"} sur ${qs.length}</h1>
-      <p class="st-sub">Maîtrise : ${st.pct} %${st.pct !== before.current ? ` (${st.pct > before.current ? "+" : ""}${st.pct - before.current} points)` : ""}. Les arrêts ratés reviennent demain, les réussis dans 2 jours, puis de plus en plus loin.</p>
+      <p class="st-sub">Maîtrise : ${st.pct} %${st.pct !== before.current ? ` (${st.pct > before.current ? "+" : ""}${st.pct - before.current} points)` : ""}. Les arrêts ratés reviennent demain. Les réussis aussi, à froid, puis dans 3 jours, puis de plus en plus loin.</p>
       <button type="button" id="jp-end" class="cb-btn cb-gold" onClick=${onDone}>Terminer</button></div>`;
   }
   const q = qs[k], a = list.find((x) => x.key === q.key);
@@ -2335,15 +2349,270 @@ function JpSession({ m, list, onDone }) {
         </div>`}
   </div>`;
 }
+/* ---- Séance d'arrêts : diagnostic sans indice, correction de 0 à 4, feuille blanche, retest à 10 minutes, bilan ---- */
+// Niveaux stockés dans mj_seance (synchronisé) : { [matière]: { lv: { [clé]: { n: 0..4, d: jour, f: fragilités } } } }.
+// Chaque correction compte aussi pour la maîtrise : niveau 3 ou 4 = réussi, 0 à 2 = à revoir.
+const SEANCE_KEY = "mj_seance";
+const getSeance = () => store.get(SEANCE_KEY, {});
+const NIV = ["inconnu", "faux", "fragile", "solide", "maîtrisé à froid"];
+const levelsOf = (m) => ((getSeance()[m] || {}).lv) || {};
+// Prochain rappel (nx) : un point faible ou réappris revient le lendemain matin, à froid ; un arrêt solide dans 3 jours.
+function saveLevel(m, a, g, gap) {
+  const all = getSeance(), cur = all[m] || {};
+  store.set(SEANCE_KEY, { ...all, [m]: { ...cur, lv: { ...(cur.lv || {}), [a.key]: { n: g.niveau, d: TODAY, nx: isoAfter(TODAY, gap || (g.niveau >= 3 ? 3 : 1)), f: [g.erreurs, g.manque].filter(Boolean).join(" ").slice(0, 300) } } } });
+  jpRecord(m, a, g.niveau >= 3);
+}
+const ficheText = (a) => [`${a.juridiction}, ${jpDate(a.date)}`, a.faits && `Faits : ${a.faits}`, a.question && `Question : ${a.question}`, `Solution : ${a.solution}`, a.portee && `Portée : ${a.portee}`].filter(Boolean).join(". ");
+const SEANCE_LENS = [10, 20];
+// Priorité : arrêts ratés ou à revoir, puis essentiels jamais testés, puis niveaux fragiles, puis le reste.
+function pickDiag(m, list, n) {
+  const hist = getJP()[m] || {}, lv = levelsOf(m);
+  const pr = (a) => {
+    const s = jpState(hist[a.key]), l = lv[a.key];
+    if (l ? l.nx <= TODAY : s.st === "fail" || (s.st !== "new" && s.due <= TODAY)) return 0;
+    if (s.st === "new" && a.essentiel) return 1;
+    if (l && l.n <= 2) return 2;
+    return s.st === "new" ? 3 : s.st === "learn" ? 4 : 5;
+  };
+  return [...list].sort((x, y) => pr(x) - pr(y) || y.score - x.score).slice(0, n);
+}
+const blank = (v) => !v || !Object.values(v).some((x) => String(x || "").trim().length >= 2);
+const recallText = (a, v) => (a.nom ? [`Année : ${v.y || ""}`, `Juridiction : ${v.j || ""}`] : []).concat([`Faits : ${v.f || ""}`, `Règle : ${v.r || ""}`]).join("\n");
+const ZERO = { niveau: 0, erreurs: "", manque: "Rien retrouvé de mémoire : tout est à apprendre." };
+// Corrige des rappels par lots de 10 ; une réponse vide vaut 0 sans appel.
+async function gradeAll(m, coachId, entries) {
+  const out = entries.map((e) => (blank(e.v) ? ZERO : null));
+  const todo = entries.map((e, i) => i).filter((i) => !out[i]);
+  for (let s = 0; s < todo.length; s += 10) {
+    const part = todo.slice(s, s + 10);
+    const d = await coachApi({ action: "rappel", course: m, coach: coachId, items: part.map((i) => ({ titre: entries[i].a.titre, fiche: ficheText(entries[i].a), reponse: entries[i].text || recallText(entries[i].a, entries[i].v) })) });
+    if (!d || !Array.isArray(d.res)) { const e = new Error("rappel"); e.code = (d && (d.limited ? "limit" : d.reason)) || "error"; throw e; }
+    part.forEach((i, k) => { out[i] = d.res[k] || null; });
+  }
+  return out;
+}
+const RAPPEL_ERR = {
+  limit: "Limite de corrections atteinte pour aujourd'hui. Tes réponses sont gardées : reprends demain.",
+  budget: "Le service est très demandé ce mois-ci. Tes réponses sont gardées : réessaie plus tard.",
+  error: "La correction n'a pas abouti. Tes réponses sont gardées : réessaie.",
+  invalid: "La correction n'a pas abouti. Tes réponses sont gardées : réessaie."
+};
+function LevelTag({ n }) {
+  return html`<span class=${"jp-tag lv" + n}>Niveau ${n}/4 · ${NIV[n]}</span>`;
+}
+function RecallForm({ a, v, set, pre }) {
+  const f = (k, label, area) => html`<div>
+    <label class="fld" htmlFor=${pre + k}>${label}</label>
+    ${area ? html`<textarea id=${pre + k} class="st-area sm" value=${v[k] || ""} onInput=${(e) => set({ ...v, [k]: e.target.value })}></textarea>`
+      : html`<input id=${pre + k} class="st-input" value=${v[k] || ""} onInput=${(e) => set({ ...v, [k]: e.target.value })} />`}
+  </div>`;
+  return html`<div>
+    ${a.nom && html`<div class="sc-row">${f("y", "Année")}${f("j", "Juridiction")}</div>`}
+    ${f("f", "Faits", true)}${f("r", "Règle posée par l'arrêt", true)}
+  </div>`;
+}
+function GradeCard({ a, g, p }) {
+  return html`<li class="sc-g">
+    <div class="sec-head" style=${{ alignItems: "flex-start" }}><b>${a.titre}</b><${LevelTag} n=${g.niveau} /></div>
+    ${g.erreurs && html`<p class="sc-l"><span>Erreurs</span>${g.erreurs}</p>`}
+    ${g.manque && html`<p class="sc-l"><span>Manque</span>${g.manque}</p>`}
+    <details class="qz-det"><summary>Fiche de ton cours</summary><${JpFiche} a=${a} p=${p} compact=${true} /></details>
+  </li>`;
+}
+const LEARN_MAX = 3, READ_MIN = 10, RETEST_MS = window.MJ_RETEST_MS || 10 * 60000;
+const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+function SeanceFlow({ m, list, profile, onDone }) {
+  const coach = coachOf(profile);
+  const p = planOf(m);
+  const [S, setS] = useState({ phase: "len", n: 10, picks: [], i: 0, ans: {}, res: {}, weak: [], li: 0, step: "read", readAt: 0, sheet: {}, lres: {}, due: {}, ri: 0, rans: {}, rres: {} });
+  const up = (o) => setS((s) => ({ ...s, ...(typeof o === "function" ? o(s) : o) }));
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const now = useNow(1000);
+  const top = useRef(null);
+  useEffect(() => { window.scrollTo(0, 0); if (top.current) top.current.focus(); }, [S.phase, S.i, S.li, S.step, S.ri]);
+  const head = html`<p class="cb-label">SÉANCE · ${m.toUpperCase()}</p>`;
+  const H = (t, extra) => html`<h1 class="st-h1" tabIndex="-1" ref=${top} style=${{ outline: "none", ...(extra || {}) }}>${t}</h1>`;
+  const byKey = (k) => list.find((a) => a.key === k);
+
+  // gap : 1 jour après un réapprentissage (retest du lendemain matin) ; sinon selon le niveau.
+  async function grade(entries, onOk, gap) {
+    setBusy(true); setErr("");
+    try { const r = await gradeAll(m, coach.id, entries); entries.forEach((e, i) => { if (r[i]) saveLevel(m, e.a, r[i], gap); }); onOk(r); }
+    catch (e) { setErr(RAPPEL_ERR[e.code] || RAPPEL_ERR.error); }
+    setBusy(false);
+  }
+
+  // 1. Choix de la longueur
+  if (S.phase === "len") {
+    const max = Math.min(20, list.length);
+    return html`<div class="qz-wrap">${head}
+      ${H("Séance de rappel")}
+      <div class="say"><${CoachAv} m=${coach} size=${36} /><div><p class="say-n">${coach.name}</p><p>${say(coach, "Je te donne le nom de l'arrêt, rien d'autre. Tu écris de mémoire, sans le cours. Je corrige de 0 à 4, puis on travaille tes points faibles.", "Je vous donne le nom de l'arrêt, rien d'autre. Vous écrivez de mémoire, sans le cours. Je corrige de 0 à 4, puis nous travaillons vos points faibles.")}</p></div></div>
+      <ol class="sc-steps">
+        <li><b>Diagnostic</b> : année, juridiction, faits et règle, sans indice.</li>
+        <li><b>Correction</b> : un niveau de 0 à 4, les erreurs exactes et ce qui manque.</li>
+        <li><b>Apprentissage actif</b> : sur tes ${LEARN_MAX} plus gros points faibles, lecture de la fiche, puis feuille blanche.</li>
+        <li><b>Retest</b> : 10 minutes après, puis demain à froid, puis 3 jours plus tard.</li>
+        <li><b>Bilan</b> : tes niveaux, tes 3 plus grosses fragilités, quoi faire ensuite.</li>
+      </ol>
+      ${max > 10 && html`<fieldset class="ql-opts">
+        <legend class="cb-label" style=${{ marginBottom: "10px" }}>NOMBRE D'ARRÊTS</legend>
+        ${[10, max].filter((k, i, a) => a.indexOf(k) === i).map((k) => html`<label key=${k} class="ql-opt">
+          <input type="radio" name="sc-n" checked=${S.n === k} onChange=${() => up({ n: k })} />
+          <span><b>${k} arrêts</b><small>Diagnostic : environ ${Math.round(k * 2.5)} min</small></span></label>`)}
+      </fieldset>`}
+      <button type="button" id="sc-start" class="cb-btn cb-gold" onClick=${() => { up({ phase: "diag", picks: pickDiag(m, list, Math.min(S.n, max)).map((a) => a.key), i: 0 }); track("seance_start", m); }}>Commencer le diagnostic</button>
+      <div><button type="button" class="st-link" onClick=${onDone}>Retour</button></div>
+    </div>`;
+  }
+
+  // 2. Diagnostic : un arrêt à la fois, sans indice
+  const corriger = (ans) => grade(S.picks.map((k) => ({ a: byKey(k), v: ans[k] || {} })), (r) => {
+    const res = {}; S.picks.forEach((k, i) => { res[k] = r[i] || ZERO; });
+    const weak = S.picks.filter((k) => res[k].niveau <= 2).sort((x, y) => res[x].niveau - res[y].niveau || byKey(y).score - byKey(x).score);
+    up({ phase: "corr", res, weak });
+  });
+  if (S.phase === "diag") {
+    const k = S.picks[S.i], a = byKey(k), v = S.ans[k] || {};
+    const last = S.i + 1 >= S.picks.length;
+    const go = (ans) => { if (last) { up({ ans }); corriger(ans); } else up({ ans, i: S.i + 1 }); };
+    return html`<div class="qz-wrap">
+      <div class="sec-head">${head}<span class="sec-meta" style=${{ margin: 0 }}>${S.i + 1} / ${S.picks.length}</span></div>
+      <div class="bar" aria-hidden="true"><i style=${{ width: Math.round((100 * S.i) / S.picks.length) + "%" }}></i></div>
+      ${H(a.nom ? `Arrêt ${a.nom}` : `Arrêt ${a.ref}`, { fontSize: "1.35rem" })}
+      <p class="st-sub" style=${{ marginTop: "-8px" }}>${a.nom ? "Écris ce que tu sais, sans le cours." : "Écris les faits et la règle, sans le cours."}</p>
+      <${RecallForm} a=${a} v=${v} pre=${"d" + S.i} set=${(nv) => up((s) => ({ ans: { ...s.ans, [k]: nv } }))} />
+      ${err && html`<p class="st-err" role="alert">${err}</p>`}
+      <button type="button" id="sc-next" class="cb-btn cb-gold" disabled=${busy} onClick=${() => go(S.ans)}>${busy ? "Correction en cours" : last ? "Terminer et corriger" : "Arrêt suivant"}</button>
+      <div class="flex flex-wrap gap-4">
+        <button type="button" class="st-link" disabled=${busy} onClick=${() => go({ ...S.ans, [k]: {} })}>Je ne sais pas</button>
+        ${S.i > 0 && !last && html`<button type="button" class="st-link" disabled=${busy} onClick=${() => { const picks = S.picks.slice(0, S.i); up({ picks }); grade(picks.map((x) => ({ a: byKey(x), v: S.ans[x] || {} })), (r) => { const res = {}; picks.forEach((x, i) => { res[x] = r[i] || ZERO; }); const weak = picks.filter((x) => res[x].niveau <= 2).sort((x, y) => res[x].niveau - res[y].niveau || byKey(y).score - byKey(x).score); up({ phase: "corr", res, weak }); }); }}>Arrêter et corriger</button>`}
+      </div>
+    </div>`;
+  }
+
+  // 3. Correction : tableau de suivi
+  if (S.phase === "corr") {
+    const nw = Math.min(LEARN_MAX, S.weak.length);
+    return html`<div class="qz-wrap">${head}
+      ${H("Correction")}
+      <p class="st-sub" style=${{ marginTop: "-8px" }}>${plural(S.picks.length, "arrêt")} · ${S.weak.length ? `${S.weak.length} ${S.weak.length > 1 ? "points faibles" : "point faible"} (niveau 2 ou moins)` : "aucun point faible"}.</p>
+      <ul class="sc-list">${S.picks.map((k) => html`<${GradeCard} key=${k} a=${byKey(k)} g=${S.res[k]} p=${p} />`)}</ul>
+      ${nw > 0
+        ? html`<button type="button" id="sc-learn" class="cb-btn cb-gold" onClick=${() => up({ phase: "learn", li: 0, step: "read", readAt: Date.now() })}>Apprentissage actif : ${nw} ${nw > 1 ? "points faibles" : "point faible"}</button>`
+        : html`<button type="button" id="sc-bilan" class="cb-btn cb-gold" onClick=${() => up({ phase: "bilan" })}>Voir le bilan</button>`}
+      ${nw > 0 && html`<div><button type="button" class="st-link" onClick=${() => up({ phase: "bilan" })}>Passer au bilan</button></div>`}
+    </div>`;
+  }
+
+  // 4. Apprentissage actif : lire la fiche, fermer, réécrire de mémoire, corriger
+  const learn = S.weak.slice(0, LEARN_MAX);
+  if (S.phase === "learn") {
+    const k = learn[S.li], a = byKey(k), g0 = S.res[k];
+    const nextLearn = () => {
+      if (S.li + 1 < learn.length) up({ li: S.li + 1, step: "read", readAt: Date.now() });
+      else up({ phase: "retest", ri: 0 });
+    };
+    const sub = html`<div class="sec-head">${head}<span class="sec-meta" style=${{ margin: 0 }}>Point faible ${S.li + 1} / ${learn.length}</span></div>`;
+    if (S.step === "read") {
+      const left = Math.min(READ_MIN * 60000, S.readAt + READ_MIN * 60000 - now);
+      return html`<div class="qz-wrap">${sub}
+        ${H(`Lis la fiche : ${a.titre}`, { fontSize: "1.35rem" })}
+        <p class="st-sub" style=${{ marginTop: "-8px" }}>10 à 15 minutes. Lis activement : la règle, puis pourquoi les faits y mènent. Ensuite, tu fermes tout.</p>
+        ${g0 && (g0.erreurs || g0.manque) && html`<p class="sc-l"><span>Ce que tu avais raté</span>${[g0.erreurs, g0.manque].filter(Boolean).join(" ")}</p>`}
+        <div class="dash-card"><${JpFiche} a=${a} p=${p} compact=${true} /></div>
+        <p class="sec-meta" role="timer" aria-live="off">${left > 0 ? `Temps de lecture conseillé : encore ${mmss(left)}` : "Temps de lecture écoulé."}</p>
+        <button type="button" id="sc-close" class="cb-btn cb-gold" onClick=${() => up({ step: "write" })}>J'ai lu, je ferme la fiche</button>
+      </div>`;
+    }
+    if (S.step === "write") {
+      const txt = S.sheet[k] || "";
+      return html`<div class="qz-wrap">${sub}
+        ${H(`Feuille blanche : ${a.titre}`, { fontSize: "1.35rem" })}
+        <p class="st-sub" style=${{ marginTop: "-8px" }}>Réécris la fiche de mémoire : ${a.nom ? "juridiction, date, " : ""}faits, question, solution, portée. La fiche reste cachée.</p>
+        <label class="fld" htmlFor="sc-sheet">Ta fiche, de mémoire</label>
+        <textarea id="sc-sheet" class="st-area" value=${txt} onInput=${(e) => up((s) => ({ sheet: { ...s.sheet, [k]: e.target.value } }))}></textarea>
+        ${err && html`<p class="st-err" role="alert">${err}</p>`}
+        <button type="button" id="sc-grade" class="cb-btn cb-gold" disabled=${busy || txt.trim().length < 10} onClick=${() => grade([{ a, v: { r: txt }, text: txt }], (r) => up((s) => ({ step: "done", lres: { ...s.lres, [k]: r[0] || ZERO }, due: { ...s.due, [k]: Date.now() + RETEST_MS } })), 1)}>${busy ? "Correction en cours" : "Corriger ma fiche"}</button>
+      </div>`;
+    }
+    const g = S.lres[k];
+    return html`<div class="qz-wrap">${sub}
+      ${H(`Correction : ${a.titre}`, { fontSize: "1.35rem" })}
+      <ul class="sc-list"><${GradeCard} a=${a} g=${g} p=${p} /></ul>
+      <p class="sec-meta">Retest de cet arrêt dans 10 minutes, sans la fiche.</p>
+      <button type="button" id="sc-nextl" class="cb-btn cb-gold" onClick=${nextLearn}>${S.li + 1 < learn.length ? "Point faible suivant" : "Passer au retest"}</button>
+    </div>`;
+  }
+
+  // 5. Retest à 10 minutes : le nom seulement, comme au diagnostic
+  if (S.phase === "retest") {
+    const ks = learn.filter((k) => S.due[k]);
+    const k = ks[S.ri];
+    if (!k) { if (S.phase !== "bilan") setTimeout(() => up({ phase: "bilan" })); return null; }
+    const a = byKey(k), left = S.due[k] - now, v = S.rans[k] || {};
+    const sub = html`<div class="sec-head">${head}<span class="sec-meta" style=${{ margin: 0 }}>Retest ${S.ri + 1} / ${ks.length}</span></div>`;
+    const after = () => (S.ri + 1 < ks.length ? up({ ri: S.ri + 1 }) : up({ phase: "bilan" }));
+    if (left > 0) return html`<div class="qz-wrap">${sub}
+      ${H("Retest dans quelques minutes")}
+      <p class="qz-score" role="timer" aria-live="off">${mmss(left)}</p>
+      <p class="st-sub">Le retest de ${a.titre} commence 10 minutes après ta feuille blanche : c'est ce délai qui fixe la mémoire. Ne relis pas la fiche.</p>
+      <div><button type="button" class="st-link" onClick=${() => up({ phase: "bilan" })}>Je ferai le retest demain matin</button></div>
+    </div>`;
+    if (S.rres[k]) return html`<div class="qz-wrap">${sub}
+      ${H(`Retest : ${a.titre}`, { fontSize: "1.35rem" })}
+      <ul class="sc-list"><${GradeCard} a=${a} g=${S.rres[k]} p=${p} /></ul>
+      <button type="button" id="sc-nextr" class="cb-btn cb-gold" onClick=${after}>${S.ri + 1 < ks.length ? "Retest suivant" : "Voir le bilan"}</button>
+    </div>`;
+    return html`<div class="qz-wrap">${sub}
+      ${H(a.nom ? `Retest : arrêt ${a.nom}` : `Retest : arrêt ${a.ref}`, { fontSize: "1.35rem" })}
+      <p class="st-sub" style=${{ marginTop: "-8px" }}>Sans la fiche.</p>
+      <${RecallForm} a=${a} v=${v} pre=${"r" + S.ri} set=${(nv) => up((s) => ({ rans: { ...s.rans, [k]: nv } }))} />
+      ${err && html`<p class="st-err" role="alert">${err}</p>`}
+      <button type="button" id="sc-rgrade" class="cb-btn cb-gold" disabled=${busy} onClick=${() => grade([{ a, v }], (r) => up((s) => ({ rres: { ...s.rres, [k]: r[0] || ZERO } })), 1)}>${busy ? "Correction en cours" : "Corriger"}</button>
+    </div>`;
+  }
+
+  // 6. Bilan et orientation
+  const fin = {};
+  S.picks.forEach((k) => { fin[k] = S.rres[k] || S.lres[k] || S.res[k]; });
+  const keys = S.picks.filter((k) => fin[k]);
+  const count = [0, 1, 2, 3, 4].map((n) => keys.filter((k) => fin[k].niveau === n).length);
+  const frag = [...keys].filter((k) => fin[k].niveau <= 3).sort((x, y) => fin[x].niveau - fin[y].niveau || byKey(y).score - byKey(x).score).slice(0, 3);
+  const lvs = levelsOf(m);
+  const tomorrow = keys.filter((k) => lvs[k] && lvs[k].nx <= isoAfter(TODAY, 1));
+  const later = keys.filter((k) => !tomorrow.includes(k));
+  const names = (ks) => ks.map((k) => byKey(k).titre).join(", ");
+  return html`<div class="qz-wrap">${head}
+    ${H("Bilan de la séance")}
+    <p class="st-sub" style=${{ marginTop: "-8px" }}>${plural(keys.length, "arrêt")} travaillés.</p>
+    <dl class="sc-lv">${[4, 3, 2, 1, 0].map((n) => html`<div key=${n}><dt>${NIV[n]}</dt><dd>${count[n]}</dd></div>`)}</dl>
+    ${frag.length > 0 && html`<section aria-labelledby="sc-frag"><p class="cb-label" id="sc-frag">TES ${frag.length > 1 ? `${frag.length} PLUS GROSSES FRAGILITÉS` : "PLUS GROSSE FRAGILITÉ"}</p>
+      <ul class="qr-list">${frag.map((k) => html`<li key=${k}><b>${byKey(k).titre} · niveau ${fin[k].niveau}/4</b>${(fin[k].erreurs || fin[k].manque) && html`<ul><li>${[fin[k].erreurs, fin[k].manque].filter(Boolean).join(" ")}</li></ul>`}</li>`)}</ul></section>`}
+    <section aria-labelledby="sc-next-h"><p class="cb-label" id="sc-next-h">ENSUITE</p>
+      <ul class="qr-list ok">
+        ${tomorrow.length > 0 && html`<li><b>Demain matin, à froid</b><ul><li>Retest de ${names(tomorrow)}, sans relire avant.</li></ul></li>`}
+        ${later.length > 0 && html`<li><b>Dans 3 jours</b><ul><li>Nouveau rappel de ${names(later)}.</li></ul></li>`}
+        ${frag[0] && html`<li><b>Le meilleur gain de points maintenant</b><ul><li>Reprends ${byKey(frag[0]).titre} : ${byKey(frag[0]).essentiel ? "arrêt essentiel de ton cours" : "arrêt de ton cours"}, encore ${NIV[fin[frag[0]].niveau]}.</li></ul></li>`}
+      </ul></section>
+    <button type="button" id="sc-end" class="cb-btn cb-gold" onClick=${onDone}>Terminer</button>
+  </div>`;
+}
+
 function ArretsPage({ profile, setPage }) {
   usePlan();
   const mats = profile.matieres || [];
   const [m, setM] = useState(() => (mats.includes(profile.matiere) ? profile.matiere : mats[0]) || "");
   const [run, setRun] = useState(false);
-  useEffect(() => { window.scrollTo(0, 0); }, [run]);
+  const [seance, setSeance] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, [run, seance]);
   useEffect(() => { if (!m) return; const p = planOf(m); if (!planReady(p)) { if (!PLAN.run[m] && courseText(m).trim().length >= 200) runPlan(m); } else runArrets(m); }, [m]);
   const p = m ? planOf(m) : null, list = m ? arretsOf(m) : [];
   if (run) return html`<main class="dash" id="main"><${JpSession} m=${m} list=${list} onDone=${() => setRun(false)} /></main>`;
+  if (seance) return html`<main class="dash" id="main"><${SeanceFlow} m=${m} list=${list} profile=${profile} onDone=${() => setSeance(false)} /></main>`;
+  const lv = levelsOf(m);
   const hist = getJP()[m] || {};
   const st = jpStats(m, list), todo = jpSession(m, list).length, nextDue = jpNextDue(m, list);
   const ess = list.filter((a) => a.essentiel), rest = list.filter((a) => !a.essentiel);
@@ -2362,19 +2631,21 @@ function ArretsPage({ profile, setPage }) {
           <p class="cb-note">Un arrêt est maîtrisé quand tu l'as réussi 2 fois, à au moins 2 jours d'écart.</p>`
         : html`<p class="sec-meta">${jpReady(p) ? "Aucun arrêt repéré dans ton cours." : "Les arrêts apparaissent ici au fil du repérage."}</p>`}
       ${!jpReady(p) && html`<div style=${{ marginTop: "14px" }}><${JpProgress} m=${m} /></div>`}
-      ${enough && html`<div class="cb-btns one">${todo
-        ? html`<button type="button" id="jp-go" class="cb-btn cb-gold" onClick=${() => { setRun(true); track("jp_start", m); }}>Réviser ${plural(todo, "arrêt")}</button>`
-        : html`<p class="sec-meta" role="status">Rien à revoir aujourd'hui.${nextDue ? ` Prochaine révision : ${longDate(nextDue)}.` : ""}</p>`}</div>`}
+      ${enough && html`<div class="cb-btns">
+        <button type="button" id="sc-go" class="cb-btn cb-gold" onClick=${() => setSeance(true)}>Séance de rappel</button>
+        ${todo ? html`<button type="button" id="jp-go" class="cb-btn cb-line" onClick=${() => { setRun(true); track("jp_start", m); }}>QCM : ${plural(todo, "arrêt")}</button>` : null}
+      </div>
+      <p class="cb-note">${todo ? "Séance : tu écris de mémoire, le coach corrige de 0 à 4. QCM : 10 arrêts, rapide." : `QCM : rien à revoir aujourd'hui.${nextDue ? ` Prochaine révision : ${longDate(nextDue)}.` : ""}`}</p>`}
       ${list.length > 0 && !enough && html`<p class="cb-note">Le quiz d'arrêts s'ouvre à partir de 4 arrêts repérés.</p>`}
     </section>
     ${ess.length > 0 && html`<section class="dash-sec" aria-labelledby="jp-ess">
       <h2 id="jp-ess" class="cb-h2">${rest.length ? "Arrêts essentiels" : "Arrêts de ton cours"}</h2>
       <p class="dash-sub">${rest.length ? "Arrêts de principe, développés dans ton cours ou cités dans plusieurs parties." : "Classés par importance dans ton cours."}</p>
-      <ul class="jp-list">${ess.map((a) => html`<${JpItem} key=${a.key} a=${a} st=${jpState(hist[a.key]).st} p=${p} />`)}</ul>
+      <ul class="jp-list">${ess.map((a) => html`<${JpItem} key=${a.key} a=${a} st=${jpState(hist[a.key]).st} p=${p} lv=${lv[a.key]} />`)}</ul>
     </section>`}
     ${rest.length > 0 && html`<section class="dash-sec" aria-labelledby="jp-rest">
       <h2 id="jp-rest" class="cb-h2">${ess.length ? "Autres arrêts cités" : "Arrêts de ton cours"}</h2>
-      <ul class="jp-list">${rest.map((a) => html`<${JpItem} key=${a.key} a=${a} st=${jpState(hist[a.key]).st} p=${p} />`)}</ul>
+      <ul class="jp-list">${rest.map((a) => html`<${JpItem} key=${a.key} a=${a} st=${jpState(hist[a.key]).st} p=${p} lv=${lv[a.key]} />`)}</ul>
     </section>`}`;
   return html`<main class="dash" id="main">
     <div>
@@ -3469,7 +3740,7 @@ function arretsOf(m) {
 }
 
 // Historique d'un arrêt : état, prochaine date de révision.
-const JP_GAPS = [2, 4, 8, 16, 30];
+const JP_GAPS = [1, 3, 7, 16, 30];
 function jpState(h) {
   if (!h || !h.length) return { st: "new", due: TODAY };
   let lf = -1;
