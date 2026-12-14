@@ -85,7 +85,7 @@
   .ask-open:hover { border-color:var(--muted); }
   .ask-t { font-size:15px; font-weight:500; } .ask-s { font-size:13px; color:var(--muted); }
   .ask-card { border:1px solid var(--line); background:var(--panel); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; }
-  .ask-head { display:flex; align-items:baseline; gap:12px; } .ask-h { font-size:1.15rem; margin:0; white-space:nowrap; line-height:1.2; } .ask-head .ask-s { margin-left:auto; }
+  .ask-head { display:flex; align-items:baseline; gap:12px; } .ask-h { font-size:1.15rem; margin:0; line-height:1.2; min-width:0; } .ask-head .ask-s { margin-left:auto; }
   .ask-x { background:none; border:0; color:var(--muted); font-size:22px; line-height:1; cursor:pointer; padding:0 4px; min-height:32px; }
   .ask-input { width:100%; resize:vertical; background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:15px; color:var(--text); outline:none; }
   .ask-input:focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
@@ -823,6 +823,9 @@ const ERRORS = {
   refused: "Claude n'a pas pu traiter ce texte. Reformulez-le.",
   invalid_json: "La réponse était mal formée. Relancez.",
   prompt_too_large: "Texte trop long. Collez une séance à la fois.",
+  budget: "Le service est très demandé ce mois-ci. Réessaie plus tard.",
+  beta_limit: "Limite du jour atteinte pendant la bêta. Reviens demain.",
+  failed: "La réponse n'a pas pu être générée. Réessaie dans un instant.",
 };
 const NO_SAMPLE = "La génération fonctionne quand la page est ouverte dans Claude. Le résultat affiché est un exemple.";
 
