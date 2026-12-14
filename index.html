@@ -211,6 +211,15 @@
   .jp-fiche dt { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .jp-fiche dd { margin: 2px 0 0; line-height: 1.5; }
   .jp-none { color: var(--muted); font-style: italic; }
+  .sdj { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .sdj-b { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .sdj-n { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .sdj-b.is-cur .sdj-n { border-color: var(--brass); color: var(--brass); }
+  .sdj-b.is-done .sdj-n { background: var(--ok); border-color: var(--ok); color: #0b0f15; }
+  .sdj-b.is-done .sdj-t > p:first-child, .sdj-b.is-skip .sdj-t > p:first-child { color: var(--muted); }
+  .sdj-t { min-width: 0; } .sdj-t > p:first-child { margin: 2px 0 0; font-size: 15px; overflow-wrap: anywhere; }
+  .sdj-next { margin-top: 14px; padding: 14px 16px; border: 1px solid rgba(210,173,99,.35); border-radius: 12px; }
+  .sdj-next p:last-child { margin: 4px 0 0; font-size: 15.5px; line-height: 1.5; }
   .av-text { max-height: 55vh; overflow-y: auto; white-space: pre-wrap; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 16px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
   .av-fiche { display: grid; gap: 22px; }
   .av-st { font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; line-height: 1.35; }
@@ -2152,6 +2161,8 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
   const partiel = active ? nextPartiel(active, items) : null;
   const h = new Date().getHours();
   const exams = partielsOf(items).map((p) => p.date);
+  SDJ.from = false;
+  const sdj = !!(active && planReady(planOf(active)));
   return html`<main class="dash" id="main">
     <div>
       <p class="dash-date">${upFirst(longDate(TODAY))}</p>
@@ -2161,9 +2172,11 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
     <div class="dash-card cal-mob"><${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h-m" /></div>
     <div class="dash-grid">
       <div class="dash-col">
-        <${PriorityCard} active=${active} partiel=${partiel} profile=${profile} coach=${coach} setCoach=${setCoach} onPrice=${onPrice} setPage=${setPage} />
-        ${active && html`<${AvanceCard} m=${active} setPage=${setPage} />`}
-        <${TaskList} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} active=${active} />
+        ${sdj
+          ? html`<${SeanceCard} key=${active} active=${active} partiel=${partiel} profile=${profile} coach=${coach} setCoach=${setCoach} setPage=${setPage} />`
+          : html`<${PriorityCard} active=${active} partiel=${partiel} profile=${profile} coach=${coach} setCoach=${setCoach} onPrice=${onPrice} setPage=${setPage} />
+            ${active && html`<${AvanceCard} m=${active} setPage=${setPage} />`}
+            <${TaskList} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} active=${active} />`}
         <${AskMentor} items=${items} setItems=${setItems} mentor=${m} />
       </div>
       <div class="dash-col">
@@ -2653,7 +2666,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
   usePlan();
   const coach = coachOf(profile);
   const p = planOf(m);
-  const [start] = useState(() => avNext(m));
+  const [start] = useState(() => { const f = AV.force; AV.force = null; return f && planOf(m) && f.i < planOf(m).blocks.length ? f : avNext(m); });
   const [S, setS] = useState(() => ({ phase: start && start.mode === "froid" ? "feuille" : "lire", qs: null, ans: {}, qres: null, sheet: "", fres: null, readAt: Date.now() }));
   const up = (o) => setS((s) => ({ ...s, ...(typeof o === "function" ? o(s) : o) }));
   const [busy, setBusy] = useState(false);
@@ -2677,6 +2690,9 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     <button type="button" class="cb-btn cb-gold" onClick=${onDone}>Retour</button></div>`;
   const i = start.i, n = p.blocks.length, sec = p.sec[i] || { t: `Partie ${i + 1}`, p: [] }, texte = blockText(m, i);
   const froid = start.mode === "froid";
+  // Partie à refaire : on relit, puis feuille blanche sur les seuls points manqués (s'il y en a au moins 2).
+  const prevMiss = (avOf(m)[i] || {}).miss || [];
+  const redoMode = start.mode === "redo" && (avOf(m)[i] || {}).st === "redo" && prevMiss.length >= 2;
   const head = html`<div class="sec-head"><p class="cb-label">PARTIE ${i + 1} SUR ${n} · ${m.toUpperCase()}</p></div>`;
   const H = (t) => html`<h1 class="st-h1" tabIndex="-1" ref=${top} style=${{ outline: "none", fontSize: "1.4rem" }}>${t}</h1>`;
   const fail = (d) => { setErr(RAPPEL_ERR[(d && (d.limited ? "limit" : d.reason)) || "error"] || RAPPEL_ERR.error); };
@@ -2706,7 +2722,8 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     }
     up({ phase: "qres", qres: res });
   };
-  const points = (sec.p && sec.p.length >= 2 ? sec.p : (S.qs || (avOf(m)[i] || {}).q || []).map((x) => x.attendu)).slice(0, 5);
+  const allPoints = (sec.p && sec.p.length >= 2 ? sec.p : (S.qs || (avOf(m)[i] || {}).q || []).map((x) => x.attendu)).slice(0, 5);
+  const points = S.fres ? S.fres.pts : redoMode ? prevMiss.slice(0, 5) : allPoints;
   const gradeSheet = async () => {
     setBusy(true); setErr("");
     let d = null;
@@ -2722,7 +2739,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     });
     setCoachDays();
     track("partie_feuille", `${pct}`);
-    up({ phase: "fres", fres: { ...d, pct, ok } });
+    up({ phase: "fres", fres: { ...d, pct, ok, pts: points } });
   };
   // Une feuille blanche corrigée compte comme travail du jour dans le calendrier.
   const setCoachDays = () => { const c = patchCoach((x) => ({ days: { ...(x.days || {}), [TODAY]: 1 } })); if (setCoach) setCoach(c); };
@@ -2744,7 +2761,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
           <details class="qz-det"><summary>Texte intégral de ton cours</summary><div class="av-text" tabIndex="0" aria-label=${`Texte de la partie ${i + 1}`}>${reflow(texte)}</div></details>`}
       <p class="sec-meta" role="timer" aria-live="off">${left > 0 ? `Temps de lecture conseillé : encore ${mmss(left)}` : "Temps de lecture écoulé."}</p>
       ${err && html`<p class="st-err" role="alert">${err}</p>`}
-      <button type="button" id="av-close" class="cb-btn cb-gold" disabled=${busy} onClick=${loadQs}>${busy ? "Préparation des questions" : "J'ai lu, je ferme le cours"}</button>
+      <button type="button" id="av-close" class="cb-btn cb-gold" disabled=${busy} onClick=${redoMode ? () => up({ phase: "feuille" }) : loadQs}>${busy ? "Préparation des questions" : "J'ai lu, je ferme le cours"}</button>
       <div><button type="button" class="st-link" onClick=${onDone}>Plus tard</button></div>
     </div>`;
   }
@@ -2770,6 +2787,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
   </div>`;
   if (S.phase === "feuille") return html`<div class="qz-wrap">${head}
     ${H(froid ? `Rappel à froid : ${sec.t}` : `Feuille blanche : ${sec.t}`)}
+    ${redoMode && html`<div class="sc-l"><span>Ce que tu dois retrouver cette fois</span>${points.length} points manqués la dernière fois. Écris tout ce que tu sais de la partie : seuls ces points sont notés.</div>`}
     <p class="st-sub" style=${{ marginTop: "-8px" }}>${froid ? "Sans relire. Écris tout ce que tu retiens de cette partie : règles, conditions, exceptions, arrêts." : "Le cours est fermé. Écris tout ce que tu retiens de cette partie : règles, conditions, exceptions, arrêts."} Elle est validée à ${AV_PASS} % des points clés.</p>
     <label class="fld" htmlFor="av-sheet">Ta feuille blanche</label>
     <textarea id="av-sheet" class="st-area" style=${{ minHeight: "300px" }} value=${S.sheet} onInput=${(e) => up({ sheet: e.target.value })}></textarea>
@@ -2786,10 +2804,12 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     ${r.erreurs && html`<p class="sc-l"><span>Erreurs</span>${r.erreurs}</p>`}
     <p class="st-sub">${r.ok ? `Rappel à froid de cette partie le ${longDate((avOf(m)[i] || {}).nx || TODAY)}, sans relire.` : "Demain, tu la relis en commençant par les points manqués, puis nouvelle feuille blanche."}</p>
     <p class="sec-meta">${avDone(m)} ${avDone(m) > 1 ? "parties validées" : "partie validée"} sur ${n}.</p>
-    ${nxt && nxt.i !== i
+    ${SDJ.from
+      ? html`<button type="button" id="av-back" class="cb-btn cb-gold" onClick=${() => onDone(false)}>Retour à la séance du jour</button>`
+      : nxt && nxt.i !== i
       ? html`<button type="button" id="av-next" class="cb-btn cb-gold" onClick=${() => { onDone(true); }}>${nxt.mode === "froid" ? `Rappel à froid : partie ${nxt.i + 1}` : `Partie ${nxt.i + 1} : ${(p.sec[nxt.i] || {}).t || ""}`}</button>`
       : null}
-    <div><button type="button" id="av-end" class="st-link" onClick=${() => onDone(false)}>Terminer</button></div>
+    ${!SDJ.from && html`<div><button type="button" id="av-end" class="st-link" onClick=${() => onDone(false)}>Terminer</button></div>`}
   </div>`;
 }
 function AvancePage({ profile, setPage, setCoach }) {
@@ -2819,17 +2839,157 @@ function AvanceCard({ m, setPage, compact }) {
   </section>`;
 }
 
+/* ---- Séance du jour : des règles fixes choisissent au plus 3 blocs ; l'IA n'écrit rien ici ---- */
+// Ordre de priorité (le premier qui s'applique passe devant) :
+//   J ≤ 3  : rappels à froid des parties les plus lourdes + épreuve blanche. Aucune partie nouvelle.
+//   J ≤ 10 : parties à refaire, rappels, arrêts dus. Aucune partie nouvelle.
+//   sinon  : partie à refaire > rappel à 16 ou 30 jours > autres rappels (3 par jour au plus) > partie suivante > arrêts dus.
+//   rien de dû : consolidation (arrêts ou QCM), ou repos.
+const SDJ_MAX = 3, SDJ_RAPPELS = 3;
+const SDJ_MIN = { neuf: 25, redo: 15, froid: 10, arrets: 15, qcm: 5, examen: 60 };
+// Poids d'une partie : ses points clés et les arrêts qu'elle cite.
+const partWeight = (p, i) => ((p.sec[i] || {}).p || []).length + ((p.jp && p.jp[i]) || []).length;
+function arretsDue(m, day) {
+  const list = arretsOf(m), hist = getJP()[m] || {};
+  if (list.length < 4) return 0;
+  const seen = list.filter((a) => hist[a.key] && hist[a.key].length && hist[a.key][hist[a.key].length - 1][0] < day && jpState(hist[a.key]).due <= day).length;
+  const fresh = list.filter((a) => a.essentiel && !(hist[a.key] && hist[a.key].length)).length;
+  return Math.min(JP_SESSION, seen + Math.min(fresh, 5));
+}
+// day = TODAY pour la séance du jour, demain pour l'annonce de fin de séance (on suppose alors la séance faite).
+function composeSeance(m, partiel, day, assumeDone) {
+  const p = planOf(m);
+  if (!planReady(p)) return null;
+  const a = avOf(m), n = p.blocks.length, J = partiel ? diffDays(day, partiel.date) : null;
+  const doneToday = (i) => assumeDone && assumeDone.includes(i);
+  const title = (i) => (p.sec[i] || {}).t || `Partie ${i + 1}`;
+  const redo = [], froid = [];
+  for (let i = 0; i < n; i++) {
+    const x = a[i];
+    if (!x || !x.nx || doneToday(i)) continue;
+    if (x.nx <= day && x.at !== day) (x.st === "ok" ? froid : redo).push(i);
+  }
+  redo.sort((x, y) => a[x].nx.localeCompare(a[y].nx) || x - y);
+  // Rappels : d'abord ceux à 16 et 30 jours (k ≥ 2), puis les parties lourdes, puis les plus anciens.
+  froid.sort((x, y) => ((a[y].k || 0) >= 2) - ((a[x].k || 0) >= 2) || partWeight(p, y) - partWeight(p, x) || a[x].nx.localeCompare(a[y].nx));
+  const neuf = p.blocks.findIndex((_, i) => !a[i] && !doneToday(i));
+  const nArr = arretsDue(m, day);
+  const B = [];
+  const add = (b) => { if (B.length < SDJ_MAX) B.push(b); };
+  const bRedo = (i) => ({ kind: "redo", i, titre: `Reprends la partie ${i + 1} : les points manqués`, sub: title(i), why: `Ta feuille blanche du ${dayNum(a[i].at)} : ${a[i].pct} % des points clés. On ne reprend que ce qui manquait.` });
+  const bFroid = (i) => ({ kind: "froid", i, titre: `Rappel à froid de la partie ${i + 1}, sans relire`, sub: title(i), why: `Validée le ${dayNum(a[i].at)}. ${["3", "7", "16", "30"][Math.min(a[i].k || 0, 3)]} jours plus tard, on vérifie que c'est resté.` });
+  const bNeuf = (i) => ({ kind: "neuf", i, titre: `Partie ${i + 1} : lis, réponds, puis feuille blanche`, sub: title(i), why: i === 0 ? "Première partie de ton cours." : `${avDone(m)} ${avDone(m) > 1 ? "parties validées" : "partie validée"} sur ${n}. On avance.` });
+  const bArr = () => ({ kind: "arrets", titre: `Écris de mémoire ${nArr > 1 ? `${nArr} arrêts` : "un arrêt"}`, sub: "Jurisprudence", why: "Les arrêts ratés ou dont la révision tombe aujourd'hui." });
+  let regime = "normal";
+  if (J != null && J <= 3) {
+    regime = "j3";
+    const heavy = [...new Set([...froid, ...redo])].sort((x, y) => partWeight(p, y) - partWeight(p, x));
+    heavy.slice(0, 2).forEach((i) => add(redo.includes(i) ? bRedo(i) : bFroid(i)));
+    add({ kind: "examen", titre: "Épreuve blanche chronométrée", sub: "Cellule d'examen", why: `Partiel ${jLabel(J)} : on s'entraîne dans les conditions de l'épreuve.` });
+  } else if (J != null && J <= 10) {
+    regime = "j10";
+    redo.forEach((i) => add(bRedo(i)));
+    froid.slice(0, SDJ_RAPPELS).forEach((i) => add(bFroid(i)));
+    if (nArr) add(bArr());
+  } else {
+    redo.slice(0, 1).forEach((i) => add(bRedo(i)));
+    froid.slice(0, SDJ_RAPPELS).forEach((i) => add(bFroid(i)));
+    if (neuf >= 0) add(bNeuf(neuf));
+    redo.slice(1).forEach((i) => add(bRedo(i)));
+    if (nArr) add(bArr());
+  }
+  if (!B.length) {
+    regime = regime === "normal" ? "conso" : regime;
+    if (nArr) add(bArr());
+    else if (dueQuestions().length) add({ kind: "qcm", titre: "Cinq minutes de QCM sur ce qui est dû", sub: "Quiz", why: "Rien d'autre n'est dû aujourd'hui." });
+  }
+  B.forEach((b) => { b.duree = SDJ_MIN[b.kind]; b.id = b.kind + (b.i != null ? b.i : ""); });
+  return { m, regime, J, blocks: B };
+}
+const dayNum = (iso) => { const d = fromIso(iso); return `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`; };
+// La séance d'aujourd'hui est figée au premier affichage, pour qu'elle ne bouge pas pendant qu'on la fait.
+function seanceOf(m, partiel) {
+  const c = getCoach(), cur = c.sdj && c.sdj.day === TODAY && c.sdj.m === m ? c.sdj : null;
+  if (cur) return cur;
+  const s = composeSeance(m, partiel, TODAY);
+  if (!s) return null;
+  patchCoach(() => ({ sdj: { ...s, day: TODAY, skip: [], fait: [] } }));
+  return getCoach().sdj;
+}
+// Un bloc est fait quand le travail est enregistré : feuille blanche du jour, arrêt revu aujourd'hui, ou « C'est fait ».
+function blockDone(s, b) {
+  if ((s.fait || []).includes(b.id)) return true;
+  if (b.i != null) { const x = avOf(s.m)[b.i]; return !!(x && x.at === TODAY); }
+  if (b.kind === "arrets") { const h = getJP()[s.m] || {}; return Object.values(h).some((l) => l.some((e) => e[0] === TODAY)); }
+  return false;
+}
+const SDJ_REGIME = { j3: "Dernière ligne droite : rappels et épreuve, rien de nouveau.", j10: "Moins de 10 jours : on consolide, plus de partie nouvelle.", conso: "Rien de dû aujourd'hui : consolidation.", normal: "" };
+const SDJ = { from: false };
+
+function SeanceCard({ active, partiel, profile, coach, setCoach, setPage }) {
+  usePlan();
+  const mt = coachOf(profile);
+  const s = seanceOf(active, partiel) || { m: active, blocks: [], skip: [] };
+  const blocks = s.blocks, skip = s.skip || [];
+  const st = blocks.map((b) => blockDone(s, b) ? "done" : skip.includes(b.id) ? "skip" : "todo");
+  const cur = blocks.findIndex((_, k) => st[k] === "todo");
+  const left = blocks.filter((_, k) => st[k] === "todo").reduce((t, b) => t + b.duree, 0);
+  const total = blocks.reduce((t, b) => t + b.duree, 0);
+  const allDone = blocks.length > 0 && cur < 0;
+  useEffect(() => {
+    if (allDone && blocks.some((_, k) => st[k] === "done") && !(getCoach().days || {})[TODAY]) setCoach(patchCoach((c) => ({ days: { ...(c.days || {}), [TODAY]: 1 } })));
+  }, [allDone]);
+  if (!s.regime) return null;
+  const go = (b) => {
+    SDJ.from = true;
+    track("sdj_block", b.kind);
+    if (b.i != null) { AV.m = s.m; AV.force = { i: b.i, mode: b.kind === "neuf" ? "new" : b.kind }; return setPage("avance"); }
+    if (b.kind === "arrets") { JPX.open = "seance"; return setPage("arrets"); }
+    if (b.kind === "qcm") return setPage("quiz");
+    if (b.kind === "examen") return setPage("examen");
+  };
+  const mark = (b, key) => setCoach(patchCoach((c) => ({ sdj: { ...c.sdj, [key]: [...((c.sdj || {})[key] || []), b.id] } })));
+  const when = partiel ? `Partiel ${jLabel(diffDays(TODAY, partiel.date))}` : "Date du partiel à indiquer";
+  const next = allDone ? composeSeance(s.m, partiel, isoAfter(TODAY, 1), blocks.filter((b) => b.i != null).map((b) => b.i)) : null;
+  const b0 = cur >= 0 ? blocks[cur] : null;
+  return html`<section class="cb-card" aria-labelledby="sdj-l">
+    <div class="pr-head"><${CoachAv} m=${mt} /><p id="sdj-l" class="cb-label">SÉANCE DU JOUR${allDone ? " · TERMINÉE" : ""}</p></div>
+    <p class="pr-course">${s.m} · ${when}${!partiel ? html` · <button type="button" class="st-link" style=${{ padding: 0, minHeight: 0 }} onClick=${() => setPage("cours")}>l'indiquer</button>` : ""}</p>
+    ${!blocks.length ? html`<p class="cb-order">Rien de dû aujourd'hui. Repos.</p>
+        <p class="cb-detail">Tes parties sont validées et aucun rappel ne tombe aujourd'hui.</p>`
+      : allDone ? html`<p class="cb-order">C'est fait pour aujourd'hui.</p>
+        ${next && next.blocks.length > 0
+          ? html`<div class="sdj-next"><p class="cb-label">DEMAIN</p><p>${next.blocks.map((b, k) => { const t = b.titre.replace(/ :.*$/, ""); return k ? t.charAt(0).toLowerCase() + t.slice(1) : t; }).join(", puis ")}. ${next.blocks.reduce((t, b) => t + b.duree, 0)} min.</p></div>`
+          : html`<p class="cb-detail">Demain : rien de dû pour l'instant.</p>`}`
+      : html`<p class="cb-order" id="cb-order">${b0.titre}.</p>
+        <p class="cb-detail">${b0.why}</p>`}
+    ${SDJ_REGIME[s.regime] && !allDone && html`<p class="cb-note">${SDJ_REGIME[s.regime]}</p>`}
+    ${blocks.length > 0 && html`<ol class="sdj">${blocks.map((b, k) => html`<li key=${b.id} class=${"sdj-b is-" + st[k] + (k === cur ? " is-cur" : "")}>
+      <span class="sdj-n" aria-hidden="true">${st[k] === "done" ? html`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>` : k + 1}</span>
+      <div class="sdj-t"><p>${b.titre}</p><p class="tl-m">${b.sub} · ${b.duree} min${st[k] === "done" ? " · fait" : st[k] === "skip" ? " · bloqué, reporté" : ""}</p></div>
+    </li>`)}</ol>`}
+    ${b0 && html`<p class="cb-meta">${cur === 0 ? `Durée estimée : ${total} min` : `Reste ${left} min`}</p>
+      <div class="cb-btns">
+        <button type="button" id="sdj-go" class="cb-btn cb-gold" onClick=${() => go(b0)}>${cur === 0 && !st.includes("done") ? "Commencer" : "Continuer"}</button>
+        ${b0.kind === "qcm" || b0.kind === "examen"
+          ? html`<button type="button" id="sdj-fait" class="cb-btn cb-line" onClick=${() => mark(b0, "fait")}>C'est fait</button>`
+          : html`<button type="button" id="sdj-skip" class="cb-btn cb-line" onClick=${() => { mark(b0, "skip"); track("sdj_skip", b0.kind); }}>Bloqué</button>`}
+      </div>`}
+  </section>`;
+}
+
+const JPX = { open: null };
 function ArretsPage({ profile, setPage }) {
   usePlan();
   const mats = profile.matieres || [];
   const [m, setM] = useState(() => (mats.includes(profile.matiere) ? profile.matiere : mats[0]) || "");
   const [run, setRun] = useState(false);
-  const [seance, setSeance] = useState(false);
+  const [seance, setSeance] = useState(() => { const o = JPX.open === "seance"; JPX.open = null; return o; });
   useEffect(() => { window.scrollTo(0, 0); }, [run, seance]);
   useEffect(() => { if (!m) return; const p = planOf(m); if (!planReady(p)) { if (!PLAN.run[m] && courseText(m).trim().length >= 200) runPlan(m); } else runArrets(m); }, [m]);
   const p = m ? planOf(m) : null, list = m ? arretsOf(m) : [];
   if (run) return html`<main class="dash" id="main"><${JpSession} m=${m} list=${list} onDone=${() => setRun(false)} /></main>`;
-  if (seance) return html`<main class="dash" id="main"><${SeanceFlow} m=${m} list=${list} profile=${profile} onDone=${() => setSeance(false)} /></main>`;
+  if (seance) return html`<main class="dash" id="main"><${SeanceFlow} m=${m} list=${list} profile=${profile} onDone=${() => { if (SDJ.from) setPage("today"); else setSeance(false); }} /></main>`;
   const lv = levelsOf(m);
   const hist = getJP()[m] || {};
   const st = jpStats(m, list), todo = jpSession(m, list).length, nextDue = jpNextDue(m, list);

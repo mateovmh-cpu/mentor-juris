@@ -238,34 +238,34 @@ h1,h2,h3{font-weight:500;letter-spacing:-.02em}
 .task p{font:500 26px/1.18 var(--serif);letter-spacing:-.02em}
 .btns span{border-radius:12px}
 .btns .n2{border-color:var(--line-2)}
-/* Haut de page : une phrase, un bouton, les fonctions autour */
-.hero{padding:112px 0 96px}
-.hero .wrap.hero-top{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;min-height:440px;justify-content:center;gap:0}
+/* Haut de page : or métallique, halo et reflets */
+.hero{padding:120px 0 96px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;left:50%;top:40px;width:min(1100px,140vw);height:620px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(210,173,99,.16),rgba(210,173,99,.05) 55%,transparent);pointer-events:none;z-index:-1}
+.hero .wrap.hero-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
+.horizon{display:block;width:min(420px,70%);height:1px;margin-bottom:28px;background:linear-gradient(90deg,transparent,rgba(241,217,160,.9),transparent);position:relative;overflow:hidden}
+.horizon::after{content:"";position:absolute;top:-1px;height:3px;width:80px;left:-80px;background:radial-gradient(closest-side,#fff7e0,transparent);animation:glint 5s var(--ease) infinite}
+@keyframes glint{0%{left:-80px}60%,100%{left:100%}}
+.eyebrow{margin:0 0 22px;font:600 12.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
 .hero h1{font-size:clamp(44px,7.4vw,92px);max-width:13ch;line-height:1.02;letter-spacing:-.035em}
-.hero h1 em{font-style:normal;color:var(--gold)}
-.hero .sub{margin:24px auto 0;max-width:44ch;font-size:19px}
-.hero .act{align-items:center;margin-top:36px}
-.hero .act a.cta{min-height:54px;padding:0 32px;font-size:17px;box-shadow:0 0 60px -14px rgba(210,173,99,.55)}
-.pills{list-style:none;margin:0;padding:0}
-.pl{position:absolute;display:inline-flex;align-items:center;gap:8px;padding:9px 14px 9px 10px;border:1px solid rgba(210,173,99,.32);border-radius:12px;background:var(--panel);color:var(--ink);font:500 14px/1 var(--sans);white-space:nowrap;box-shadow:0 0 50px -18px rgba(210,173,99,.35);animation:drift 7s ease-in-out infinite}
-.pl svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.pl1{top:2%;left:6%;--rot:-6deg}.pl2{top:6%;right:5%;--rot:5deg;animation-delay:-2s}
-.pl3{top:42%;left:-1%;--rot:4deg;animation-delay:-4s}.pl4{top:44%;right:-1%;--rot:-4deg;animation-delay:-1s}
-.pl5{bottom:2%;left:9%;--rot:5deg;animation-delay:-3s}.pl6{bottom:4%;right:8%;--rot:-5deg;animation-delay:-5s}
-.pl{transform:rotate(var(--rot))}
-@keyframes drift{50%{transform:rotate(var(--rot)) translateY(-8px)}}
-.hero .wrap.hero-demo{display:flex;flex-direction:column;align-items:center;margin-top:72px}
-.hero-demo .phone{justify-self:auto}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#b38a45 0%,#e9cd8e 30%,#fff3d1 45%,#e2bf78 58%,#b38a45 80%,#d9b86f 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s ease-in-out infinite;filter:drop-shadow(0 0 28px rgba(210,173,99,.25))}
+@keyframes sheen{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.hero .sub{margin:26px auto 0;max-width:44ch;font-size:19px}
+.hero .act{align-items:center;margin-top:38px}
+.hero .act a.cta{position:relative;overflow:hidden;min-height:54px;padding:0 34px;font-size:17px;background:linear-gradient(180deg,#e6c77f,#d2ad63 55%,#bf9850);box-shadow:inset 0 1px 0 rgba(255,246,220,.6),0 0 0 1px rgba(210,173,99,.5),0 10px 40px -12px rgba(210,173,99,.55)}
+.hero .act a.cta::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,250,235,.65),transparent);animation:sweep 6s var(--ease) infinite}
+@keyframes sweep{0%,70%{left:-80px}100%{left:calc(100% + 40px)}}
+.feats{list-style:none;margin:44px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 0;max-width:720px;font:500 14.5px/1 var(--sans);color:var(--mute)}
+.feats li{display:inline-flex;align-items:center}
+.feats li+li::before{content:"";width:5px;height:5px;margin:0 16px;transform:rotate(45deg);background:linear-gradient(135deg,#fff3d1,#d2ad63);box-shadow:0 0 8px rgba(210,173,99,.6)}
+.hero .wrap.hero-demo{display:flex;flex-direction:column;align-items:center;margin-top:80px}
+.hero-demo .phone{justify-self:auto;position:relative;overflow:hidden}
+.hero-demo .phone::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,240,200,.85),transparent)}
 .hero .ex{text-align:center}
-@media (max-width:1060px){
-  .hero .wrap.hero-top{min-height:0;gap:0}
-  .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:40px;max-width:560px}
-  .pl{position:static;animation:none;transform:none}
-}
 @media (max-width:480px){
-  .hero{padding:48px 0 64px}
-  .hero h1{font-size:44px}
-  .pl{font-size:13.5px;padding:8px 12px 8px 9px}
+  .hero{padding:56px 0 64px}
+  .hero h1{font-size:46px}
+  .feats{font-size:13.5px;gap:12px 0}
+  .feats li+li::before{margin:0 11px}
   .hero .wrap.hero-demo{margin-top:56px}
 }
 /* Cartes en aplat */
@@ -298,19 +298,21 @@ footer{background:transparent}
 <main id="top">
 <section class="hero">
   <div class="wrap hero-top">
+    <span class="horizon" aria-hidden="true"></span>
+    <p class="eyebrow">Coach de révision · Droit</p>
     <h1>Ton coach jusqu'au <em>partiel</em>.</h1>
     <p class="sub">Chaque jour, une consigne. Une seule. Mentor Juris te suit dans ta fac de droit et ne te lâche pas jusqu'à l'examen.</p>
     <div class="act">
       <a class="cta" href="#acces">Lancer mon premier jour</a>
       <span class="note">Sans carte bancaire. Gratuit pendant la bêta.</span>
     </div>
-    <ul class="pills" aria-label="Ce que fait Mentor Juris">
-      <li class="pl pl1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</li>
-      <li class="pl pl2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Feuille blanche</li>
-      <li class="pl pl3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/></svg>Jurisprudence</li>
-      <li class="pl pl4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM9 7V5h6v2"/><path d="M4 12h16"/></svg>Cas pratiques</li>
-      <li class="pl pl5"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>QCM</li>
-      <li class="pl pl6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4M12 8v4l3 2"/></svg>Rappel à froid</li>
+    <ul class="feats" aria-label="Ce que fait Mentor Juris">
+      <li>Calendrier</li>
+      <li>Feuille blanche</li>
+      <li>Jurisprudence</li>
+      <li>Cas pratiques</li>
+      <li>QCM</li>
+      <li>Rappel à froid</li>
     </ul>
   </div>
   <div class="wrap hero-demo">
