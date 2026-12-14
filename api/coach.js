@@ -457,6 +457,50 @@ async function handlePartq(user, b, course, res) {
   await usageSet(user.id, "-", "partq", ref, (cached ? cached.n : 0) + 1, payload);
   return res.status(200).json(payload || { fallback: true, reason: "invalid" });
 }
+// Fiche de lecture d'une partie : le texte du cours réorganisé en titres et puces courtes, rien d'ajouté.
+const FICHE_K = ["definition", "regle", "condition", "exception", "arret", "idee"];
+function partfPrompt(course, titre, texte) {
+  return `Matière : ${course}. Partie du cours : « ${titre} ».
+Transforme ce TEXTE en fiche de lecture claire, pour un étudiant qui va l'apprendre : 2 à 6 sous-parties, chacune avec un titre court et 2 à 6 puces.
+Chaque puce : une seule idée, 30 mots au plus, reformulée simplement mais fidèlement. "k" : "definition", "regle", "condition", "exception", "arret" (un arrêt avec sa solution, en gardant sa référence telle qu'écrite dans le texte) ou "idee".
+Garde tout ce qui compte pour l'examen : définitions, règles, conditions, exceptions, arrêts, articles. Supprime les répétitions et les phrases d'annonce. N'ajoute rien qui ne soit pas dans le texte.
+Réponds en JSON : {"sections":[{"titre":"...","items":[{"k":"regle","t":"..."}]}]}
+
+TEXTE :
+${texte}`;
+}
+async function handlePartf(user, b, course, res) {
+  const sig = str(b.sig, 20), i = Number(b.i), texte = String(b.texte || "").slice(0, 10000), titre = str(b.titre, 80).replace(/[«»]/g, "");
+  if (!/^[0-9a-z]{4,20}$/.test(sig) || !Number.isInteger(i) || i < 0 || i >= 80 || texte.trim().length < 40) return res.status(400).json({ error: "bad_request" });
+  const ref = `${course}#${sig}#${i}`;
+  const cached = await usageGet(user.id, "-", "partf", ref);
+  if (cached && cached.payload) return res.status(200).json({ ...cached.payload, cached: true });
+  if (cached && cached.n >= 2) return res.status(200).json({ fallback: true, reason: "limit" });
+  const day = parisDay();
+  const cnt = await usageGet(user.id, day, "sections", "");
+  if (cnt && cnt.n >= SECTIONS_PER_DAY) return res.status(200).json({ fallback: true, reason: "limit" });
+  const out = await callClaude({ model: MODEL, system: NEUTRAL, fast: true, maxTokens: 2500, prompt: partfPrompt(course, titre, texte) });
+  if (out.error === "budget") return res.status(200).json({ fallback: true, reason: "budget" });
+  if (out.error) return res.status(200).json({ fallback: true, reason: "error" });
+  const raw = parseJson(out.text);
+  const sections = [];
+  for (const x of raw && Array.isArray(raw.sections) ? raw.sections : []) {
+    const t = x && clean(x.titre, texte, 90);
+    const items = [];
+    for (const y of x && Array.isArray(x.items) ? x.items : []) {
+      const tt = y && clean(y.t, texte, 260);
+      if (tt && tt.length >= 6) items.push({ k: FICHE_K.includes(y.k) ? y.k : "idee", t: tt });
+      if (items.length === 8) break;
+    }
+    if (t && items.length) sections.push({ titre: t, items });
+    if (sections.length === 8) break;
+  }
+  const payload = sections.length ? { sections } : null;
+  if (!payload) console.error("coach: fiche de lecture non conforme", String(out.text || "").slice(0, 200));
+  if (cnt !== undefined) await usageSet(user.id, day, "sections", "", (cnt ? cnt.n : 0) + 1);
+  await usageSet(user.id, "-", "partf", ref, (cached ? cached.n : 0) + 1, payload);
+  return res.status(200).json(payload || { fallback: true, reason: "invalid" });
+}
 function feuillePrompt(course, titre, points, texte, feuille) {
   return `Matière : ${course}. Partie du cours : « ${titre} ».
 L'étudiant a lu cette partie, l'a fermée, puis a écrit de mémoire tout ce qu'il en retient (méthode de la feuille blanche).
@@ -541,13 +585,14 @@ module.exports = async function handler(req, res) {
   const b = req.body || {};
   const action = b.action;
   const course = str(b.course, 60);
-  if (["section", "quizlot", "check", "arrets", "rappel", "partq", "feuille"].includes(action)) {
+  if (["section", "quizlot", "check", "arrets", "rappel", "partq", "feuille", "partf"].includes(action)) {
     if (!course) return res.status(400).json({ error: "bad_request" });
     if (!(await courseAllowed(user.id, course))) return res.status(200).json({ limited: "courses" });
     if (action === "arrets") return handleArrets(user, b, course, res);
     if (action === "rappel") return handleRappel(user, b, course, res);
     if (action === "partq") return handlePartq(user, b, course, res);
     if (action === "feuille") return handleFeuille(user, b, course, res);
+    if (action === "partf") return handlePartf(user, b, course, res);
     return action === "section" ? handleSection(user, b, course, res) : action === "quizlot" ? handleLot(user, b, course, res) : handleCheck(user, b, course, res);
   }
   const notes = String(b.notes || "").slice(0, 12000);
