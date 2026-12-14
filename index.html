@@ -212,6 +212,15 @@
   .jp-fiche dd { margin: 2px 0 0; line-height: 1.5; }
   .jp-none { color: var(--muted); font-style: italic; }
   .av-text { max-height: 55vh; overflow-y: auto; white-space: pre-wrap; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 16px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+  .av-fiche { display: grid; gap: 22px; }
+  .av-st { font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; line-height: 1.35; }
+  .av-fiche ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .av-fiche li { position: relative; padding-left: 16px; font-size: 15.5px; line-height: 1.55; }
+  .av-fiche li::before { content: ""; position: absolute; left: 0; top: .65em; width: 6px; height: 6px; border-radius: 1px; background: var(--line-2); }
+  .av-fiche li.av-regle::before, .av-fiche li.av-definition::before { background: var(--brass); } .av-fiche li.av-arret::before { background: var(--ok); } .av-fiche li.av-exception::before, .av-fiche li.av-condition::before { background: var(--muted); }
+  .av-k { display: inline-block; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin-right: 8px; }
+  .av-regle .av-k, .av-definition .av-k { color: var(--brass); } .av-arret .av-k { color: var(--ok); }
+  .qz-det .av-text { margin-top: 8px; }
   .av-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .av-pts li { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-size: 14.5px; line-height: 1.5; }
   .av-pts li span { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; margin-bottom: 2px; }
@@ -2636,6 +2645,9 @@ function avNext(m) {
   return i >= 0 ? { i, mode: a[i] ? "redo" : "new" } : null;
 }
 const FB_MARK = { oui: "Retrouvé", partiel: "Partiel", non: "Manqué" };
+const FICHE_LABEL = { definition: "Définition", regle: "Règle", condition: "Condition", exception: "Exception", arret: "Arrêt", idee: "" };
+// Texte copié d'un PDF : recolle les lignes coupées au milieu d'une phrase, garde les vrais paragraphes et les puces.
+const reflow = (t) => String(t || "").replace(/\r/g, "").replace(/([^\n.:;!?»])\n(?=[a-zà-ÿœ0-9(«"'’,—–-])/g, "$1 ").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
 
 function CoursFlow({ m, profile, setCoach, onDone }) {
   usePlan();
@@ -2649,6 +2661,16 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
   const now = useNow(1000);
   const top = useRef(null);
   useEffect(() => { window.scrollTo(0, 0); if (top.current) top.current.focus(); }, [S.phase]);
+  // Fiche de lecture de la partie (créée une fois côté serveur, puis servie depuis le cache).
+  const [fiche, setFiche] = useState(null);
+  const loadFiche = () => {
+    if (!p || !start) return;
+    const k = start.i;
+    setFiche("loading");
+    coachApi({ action: "partf", course: m, sig: p.sig, i: k, titre: (p.sec[k] || {}).t || "", texte: blockText(m, k) })
+      .then((d) => setFiche(d && Array.isArray(d.sections) ? d : "err")).catch(() => setFiche("err"));
+  };
+  useEffect(() => { if (S.phase === "lire" && !fiche) loadFiche(); }, [S.phase]);
   if (!p || !start) return html`<div class="qz-wrap"><p class="cb-label">COURS · ${m.toUpperCase()}</p>
     <h1 class="st-h1">${p ? "Toutes les parties sont validées." : "Ton cours n'est pas encore découpé."}</h1>
     <p class="st-sub">${p ? "Les rappels à froid reviendront ici à leur date." : "Ajoute ton cours dans Mes cours : il sera découpé en parties."}</p>
@@ -2712,7 +2734,14 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
       ${H(sec.t)}
       <p class="st-sub" style=${{ marginTop: "-8px" }}>Lis cette partie 10 à 15 minutes, activement : repère les règles, leurs conditions, les arrêts. Ensuite, tu fermes tout.</p>
       ${prev && prev.miss && prev.miss.length > 0 && html`<p class="sc-l"><span>Ce que tu avais manqué la dernière fois</span>${prev.miss.join(" ; ")}</p>`}
-      <div class="av-text" tabIndex="0" aria-label=${`Texte de la partie ${i + 1}`}>${texte}</div>
+      ${fiche === "loading" || !fiche ? html`<p class="st-sub flex items-center gap-2" role="status"><${Spinner} /> Préparation de la fiche de lecture.</p>`
+        : fiche === "err" ? html`<p class="sec-meta">La fiche de lecture n'a pas pu être préparée. <button type="button" class="st-link" style=${{ padding: "0 2px" }} onClick=${loadFiche}>Réessayer</button> Voici le texte de ton cours :</p>
+          <div class="av-text" tabIndex="0" aria-label=${`Texte de la partie ${i + 1}`}>${reflow(texte)}</div>`
+        : html`<div class="av-fiche">${fiche.sections.map((x, k) => html`<section key=${k}>
+            <h2 class="av-st">${x.titre}</h2>
+            <ul>${x.items.map((y, j) => html`<li key=${j} class=${"av-" + y.k}>${FICHE_LABEL[y.k] && html`<span class="av-k">${FICHE_LABEL[y.k]}</span>`}${y.t}</li>`)}</ul>
+          </section>`)}</div>
+          <details class="qz-det"><summary>Texte intégral de ton cours</summary><div class="av-text" tabIndex="0" aria-label=${`Texte de la partie ${i + 1}`}>${reflow(texte)}</div></details>`}
       <p class="sec-meta" role="timer" aria-live="off">${left > 0 ? `Temps de lecture conseillé : encore ${mmss(left)}` : "Temps de lecture écoulé."}</p>
       ${err && html`<p class="st-err" role="alert">${err}</p>`}
       <button type="button" id="av-close" class="cb-btn cb-gold" disabled=${busy} onClick=${loadQs}>${busy ? "Préparation des questions" : "J'ai lu, je ferme le cours"}</button>
