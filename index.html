@@ -220,6 +220,11 @@
   .sdj-t { min-width: 0; } .sdj-t > p:first-child { margin: 2px 0 0; font-size: 15px; overflow-wrap: anywhere; }
   .sdj-next { margin-top: 14px; padding: 14px 16px; border: 1px solid rgba(210,173,99,.35); border-radius: 12px; }
   .sdj-next p:last-child { margin: 4px 0 0; font-size: 15.5px; line-height: 1.5; }
+  .pv { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 18px; }
+  .pv li + li { border-top: 1px solid var(--line); padding-top: 18px; }
+  .pv-row { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 6px; font-size: 14px; color: var(--muted); }
+  .pv-row b { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .pv-ba { margin: 10px 0 0; font-size: 14px; color: var(--brass); }
   .av-text { max-height: 55vh; overflow-y: auto; white-space: pre-wrap; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 16px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
   .av-fiche { display: grid; gap: 22px; }
   .av-st { font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; line-height: 1.35; }
@@ -1821,12 +1826,11 @@ function CoachCalendar({ coach, exams, hid = "cb-cal-h" }) {
 const NAV = [
   { id: "today", label: "Aujourd'hui", icon: "M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
   { id: "cours", label: "Mes cours", icon: "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6" },
-  { id: "quiz", label: "Quiz", icon: "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
   { id: "arrets", label: "Jurisprudence", icon: "M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z" },
   { id: "outils", label: "Outils", icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
   { id: "bilan", label: "Bilan", icon: "M5 20v-8M12 20V5M19 20v-5M3 20h18" },
 ];
-const navOf = (page) => page === "avance" ? "today" : NAV.some((n) => n.id === page) ? page : "outils";
+const navOf = (page) => page === "avance" || page === "echauffement" ? "today" : NAV.some((n) => n.id === page) ? page : "outils";
 const isGuest = () => /^essai-[0-9a-f]+@example\.com$/.test(((auth.session() || {}).user || {}).email || "");
 
 function TopBar({ page, setPage, profile, coach, acct, setAcct, onProfile, onReset, onCoach }) {
@@ -2080,11 +2084,10 @@ function TaskList({ profile, items, coach, setCoach, setPage, active }) {
 
 function Stats({ coach, profile, items, wide }) {
   const nextP = partielsOf(items)[0];
-  const lv = levelPct(coach, profile.matieres || []);
   const cells = [
     ["Série", plural(coachStreak(coach), "jour")],
     ["Cette semaine", `${weekDone(coach)}/7 jours`],
-    ["Niveau au quiz", lv === null ? "—" : `${lv} %`],
+    ["Parties validées", (() => { let d = 0, n = 0; for (const mt of profile.matieres || []) { const p = planOf(mt); if (planReady(p)) { n += p.blocks.length; d += avDone(mt); } } return n ? `${d} sur ${n}` : "—"; })()],
     ["Prochain partiel", nextP ? `J-${diffDays(TODAY, nextP.date)}` : "—"],
   ];
   return html`<dl class=${"stats" + (wide ? " wide" : "")}>
@@ -2093,41 +2096,35 @@ function Stats({ coach, profile, items, wide }) {
 }
 
 // Courbe : part de bonnes réponses par jour de quiz (30 derniers jours), à partir des vrais résultats.
-function ProgressCard({ coach, profile, items }) {
-  const from = isoIn(-29);
-  const byDay = {};
-  getQuiz().results.forEach((r) => {
-    if (r.flagged || !r.date || r.date < from) return;
-    const d = byDay[r.date] || (byDay[r.date] = { ok: 0, n: 0 });
-    d.n++; if (r.ok) d.ok++;
-  });
-  const days = Object.keys(byDay).sort();
-  const pts = days.map((d) => ({ d, v: Math.round(100 * byDay[d].ok / byDay[d].n) }));
+// Une seule vue de progression : par matière, les parties validées en feuille blanche et les arrêts maîtrisés.
+// Avant/après : le % de la dernière feuille blanche à côté du précédent sur la même partie.
+function ProgressCard({ coach, profile, items, title = "Ta progression", nums = true }) {
+  usePlan();
+  const mats = (profile.matieres || []).filter((mt) => courseText(mt).trim().length >= 200);
   const nextP = partielsOf(items)[0];
-  const lv = levelPct(coach, profile.matieres || []);
-  const W = 600, H = 150, pad = 8;
-  const x = (i) => pts.length < 2 ? W / 2 : pad + (i * (W - 2 * pad)) / (pts.length - 1);
-  const y = (v) => H - pad - (v / 100) * (H - 2 * pad);
-  const line = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(" ");
-  const last = pts[pts.length - 1];
   return html`<section class="dash-card" aria-labelledby="pg-h">
     <div class="pg-top">
-      <div><h2 id="pg-h" class="cb-h2">Ta progression</h2><p class="sec-meta">Bonnes réponses par jour de quiz</p></div>
-      <dl class="pg-nums" style=${{ margin: 0 }}>
+      <h2 id="pg-h" class="cb-h2">${title}</h2>
+      ${nums && html`<dl class="pg-nums" style=${{ margin: 0 }}>
         <div class="pg-n"><dt>Série</dt><dd>${plural(coachStreak(coach), "jour")}</dd></div>
-        <div class="pg-n"><dt>Niveau</dt><dd>${lv === null ? "—" : lv + " %"}</dd></div>
         <div class="pg-n"><dt>Partiel</dt><dd>${nextP ? "J-" + diffDays(TODAY, nextP.date) : "—"}</dd></div>
-      </dl>
+      </dl>`}
     </div>
-    ${pts.length < 2
-      ? html`<p class="pg-empty">${pts.length ? `Premier jour de quiz : ${last.v} % de bonnes réponses. La courbe apparaît dès le deuxième jour.` : "La courbe apparaît après deux jours de quiz."}</p>`
-      : html`<svg class="pg-svg" viewBox=${`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label=${`Bonnes réponses : ${pts.map((p) => p.v + " %").join(", ")}`}>
-          <defs><linearGradient id="pg-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2ad63" stop-opacity=".18" /><stop offset="1" stop-color="#d2ad63" stop-opacity="0" /></linearGradient></defs>
-          ${[25, 50, 75].map((g) => html`<line key=${g} x1="0" x2=${W} y1=${y(g)} y2=${y(g)} stroke="rgba(255,255,255,.07)" vector-effect="non-scaling-stroke" />`)}
-          <path d=${`${line} L${x(pts.length - 1).toFixed(1)} ${H} L${x(0).toFixed(1)} ${H} Z`} fill="url(#pg-fill)" />
-          <path d=${line} fill="none" stroke="#d2ad63" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-        </svg>
-        <div class="pg-ax"><span>${shortDate(pts[0].d)}</span><span>Dernier : ${last.v} %</span><span>${shortDate(last.d)}</span></div>`}
+    ${!mats.length ? html`<p class="pg-empty">Ta progression apparaît dès que ton cours est ajouté.</p>`
+      : html`<ul class="pv">${mats.map((mt) => {
+        const p = planOf(mt), n = planReady(p) ? p.blocks.length : 0, d = n ? avDone(mt) : 0;
+        const list = arretsOf(mt), st = list.length ? jpStats(mt, list) : null;
+        const a = n ? avOf(mt) : {};
+        const ba = Object.keys(a).map((i) => a[i]).filter((x) => x && x.prev != null && x.pct != null).sort((x, y) => (y.at || "").localeCompare(x.at || ""))[0];
+        return html`<li key=${mt}>
+          <p class="mt-n">${mt}</p>
+          <div class="pv-row"><span>Parties validées</span><b>${n ? `${d} sur ${n}` : "Découpage en cours"}</b></div>
+          ${n > 0 && html`<div class="bar" aria-hidden="true"><i style=${{ width: Math.round((100 * d) / n) + "%" }}></i></div>`}
+          ${st && html`<div class="pv-row"><span>Arrêts maîtrisés</span><b>${st.ok} sur ${st.base} · ${st.pct} %</b></div>
+            <div class="bar" aria-hidden="true"><i style=${{ width: st.pct + "%" }}></i></div>`}
+          ${ba && html`<p class="pv-ba">Dernière reprise : ${ba.prev} % → ${ba.pct} % des points clés retrouvés.</p>`}
+        </li>`;
+      })}</ul>`}
   </section>`;
 }
 
@@ -2137,10 +2134,10 @@ function MatieresCard({ profile, items, coach, setPage }) {
     <div class="sec-head"><h2 id="mt-h" class="cb-h2">Tes matières</h2><button type="button" class="sec-link" onClick=${() => setPage("cours")}>Gérer</button></div>
     <ul class="mt-list">
       ${mats.map((mt) => {
-        const p = nextPartiel(mt, items), c = calibOf(coach, mt);
+        const p = nextPartiel(mt, items);
         return html`<li key=${mt} class="mt-row">
           <div style=${{ minWidth: 0 }}><p class="mt-n">${mt}</p><p class="mt-m">${p ? `Partiel le ${shortDate(p.date)} · ${jLabel(diffDays(TODAY, p.date))}` : "Date du partiel à indiquer"}</p></div>
-          <span class=${"mt-s" + (scored(c) ? "" : " off")}>${scored(c) ? `Quiz ${c.score}/${c.total || 5}` : hasNotes(mt) ? "Quiz à faire" : "Cours à ajouter"}</span>
+          ${(() => { const pl = planOf(mt), ok = planReady(pl); return html`<span class=${"mt-s" + (ok ? "" : " off")}>${ok ? `${avDone(mt)}/${pl.blocks.length} parties` : hasNotes(mt) ? "Découpage en cours" : "Cours à ajouter"}</span>`; })()}
         </li>`;
       })}
     </ul>
@@ -2735,7 +2732,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     const miss = points.filter((_, k) => d.points[k] !== "oui");
     patchAv(m, i, (c) => {
       const k = ok ? (froid ? (c.k || 0) + 1 : 0) : 0;
-      return { st: ok ? "ok" : "redo", pct, at: TODAY, k, miss, nx: isoAfter(TODAY, ok ? AV_GAPS[Math.min(k, AV_GAPS.length - 1)] : 1) };
+      return { st: ok ? "ok" : "redo", pct, prev: c.pct != null && c.at !== TODAY ? c.pct : c.prev, at: TODAY, k, miss, nx: isoAfter(TODAY, ok ? AV_GAPS[Math.min(k, AV_GAPS.length - 1)] : 1) };
     });
     setCoachDays();
     track("partie_feuille", `${pct}`);
@@ -2846,7 +2843,7 @@ function AvanceCard({ m, setPage, compact }) {
 //   sinon  : partie à refaire > rappel à 16 ou 30 jours > autres rappels (3 par jour au plus) > partie suivante > arrêts dus.
 //   rien de dû : consolidation (arrêts ou QCM), ou repos.
 const SDJ_MAX = 3, SDJ_RAPPELS = 3;
-const SDJ_MIN = { neuf: 25, redo: 15, froid: 10, arrets: 15, qcm: 5, examen: 60 };
+const SDJ_MIN = { echauf: 3, neuf: 25, redo: 15, froid: 10, arrets: 15, examen: 60 };
 // Poids d'une partie : ses points clés et les arrêts qu'elle cite.
 const partWeight = (p, i) => ((p.sec[i] || {}).p || []).length + ((p.jp && p.jp[i]) || []).length;
 function arretsDue(m, day) {
@@ -2901,8 +2898,11 @@ function composeSeance(m, partiel, day, assumeDone) {
   if (!B.length) {
     regime = regime === "normal" ? "conso" : regime;
     if (nArr) add(bArr());
-    else if (dueQuestions().length) add({ kind: "qcm", titre: "Cinq minutes de QCM sur ce qui est dû", sub: "Quiz", why: "Rien d'autre n'est dû aujourd'hui." });
+    else if (day === TODAY && dueQuestions().length) { const nq = Math.min(DAILY_MAX, dueQuestions().length); add({ kind: "echauf", n: nq, titre: `${nq > 1 ? `${nq} questions` : "Une question"} de QCM à revoir`, sub: "QCM", why: "Rien d'autre n'est dû aujourd'hui." }); }
   }
+  // Échauffement : les questions de QCM à revoir passent en tête, 3 minutes, sans compter dans les 3 blocs.
+  const nq = day === TODAY ? Math.min(DAILY_MAX, dueQuestions().length) : 0;
+  if (nq && B.length) B.unshift({ kind: "echauf", n: nq, titre: `Échauffement : ${nq > 1 ? `${nq} questions` : "une question"} à revoir`, sub: "QCM", why: "Trois minutes sur tes erreurs passées, pour te mettre en route." });
   B.forEach((b) => { b.duree = SDJ_MIN[b.kind]; b.id = b.kind + (b.i != null ? b.i : ""); });
   return { m, regime, J, blocks: B };
 }
@@ -2921,6 +2921,7 @@ function blockDone(s, b) {
   if ((s.fait || []).includes(b.id)) return true;
   if (b.i != null) { const x = avOf(s.m)[b.i]; return !!(x && x.at === TODAY); }
   if (b.kind === "arrets") { const h = getJP()[s.m] || {}; return Object.values(h).some((l) => l.some((e) => e[0] === TODAY)); }
+  if (b.kind === "echauf") return getDaily().done >= (b.n || 1) || !dueQuestions().length;
   return false;
 }
 const SDJ_REGIME = { j3: "Dernière ligne droite : rappels et épreuve, rien de nouveau.", j10: "Moins de 10 jours : on consolide, plus de partie nouvelle.", conso: "Rien de dû aujourd'hui : consolidation.", normal: "" };
@@ -2945,7 +2946,7 @@ function SeanceCard({ active, partiel, profile, coach, setCoach, setPage }) {
     track("sdj_block", b.kind);
     if (b.i != null) { AV.m = s.m; AV.force = { i: b.i, mode: b.kind === "neuf" ? "new" : b.kind }; return setPage("avance"); }
     if (b.kind === "arrets") { JPX.open = "seance"; return setPage("arrets"); }
-    if (b.kind === "qcm") return setPage("quiz");
+    if (b.kind === "echauf") return setPage("echauffement");
     if (b.kind === "examen") return setPage("examen");
   };
   const mark = (b, key) => setCoach(patchCoach((c) => ({ sdj: { ...c.sdj, [key]: [...((c.sdj || {})[key] || []), b.id] } })));
@@ -2971,14 +2972,26 @@ function SeanceCard({ active, partiel, profile, coach, setCoach, setPage }) {
     ${b0 && html`<p class="cb-meta">${cur === 0 ? `Durée estimée : ${total} min` : `Reste ${left} min`}</p>
       <div class="cb-btns">
         <button type="button" id="sdj-go" class="cb-btn cb-gold" onClick=${() => go(b0)}>${cur === 0 && !st.includes("done") ? "Commencer" : "Continuer"}</button>
-        ${b0.kind === "qcm" || b0.kind === "examen"
+        ${b0.kind === "examen"
           ? html`<button type="button" id="sdj-fait" class="cb-btn cb-line" onClick=${() => mark(b0, "fait")}>C'est fait</button>`
-          : html`<button type="button" id="sdj-skip" class="cb-btn cb-line" onClick=${() => { mark(b0, "skip"); track("sdj_skip", b0.kind); }}>Bloqué</button>`}
+          : html`<button type="button" id="sdj-skip" class="cb-btn cb-line" onClick=${() => { mark(b0, "skip"); track("sdj_skip", b0.kind); }}>${b0.kind === "echauf" ? "Passer" : "Bloqué"}</button>`}
       </div>`}
   </section>`;
 }
 
 const JPX = { open: null };
+function EchauffementPage({ setPage }) {
+  const [, force] = useState(0);
+  useEffect(() => { window.scrollTo(0, 0); const t = setInterval(() => force((x) => x + 1), 800); return () => clearInterval(t); }, []);
+  const d = getDaily(), left = dueQuestions().length;
+  return html`<main class="dash" id="main"><div class="qz-wrap">
+    <p class="cb-label">ÉCHAUFFEMENT · 3 MINUTES</p>
+    <h1 class="st-h1">Tes erreurs passées, avant la séance</h1>
+    <p class="st-sub" style=${{ marginTop: "-8px" }}>Les questions ratées reviennent à 1, 3, 7 puis 16 jours. Trois par jour au plus.</p>
+    <${DailyQuestion} />
+    <button type="button" id="ec-back" class="cb-btn cb-gold" onClick=${() => setPage("today")}>${d.done >= DAILY_MAX || !left ? "Retour à la séance du jour" : "Passer, retour à la séance"}</button>
+  </div></main>`;
+}
 function ArretsPage({ profile, setPage }) {
   usePlan();
   const mats = profile.matieres || [];
@@ -3009,11 +3022,11 @@ function ArretsPage({ profile, setPage }) {
           <p class="cb-note">Un arrêt est maîtrisé quand tu l'as réussi 2 fois, à au moins 2 jours d'écart.</p>`
         : html`<p class="sec-meta">${jpReady(p) ? "Aucun arrêt repéré dans ton cours." : "Les arrêts apparaissent ici au fil du repérage."}</p>`}
       ${!jpReady(p) && html`<div style=${{ marginTop: "14px" }}><${JpProgress} m=${m} /></div>`}
-      ${enough && html`<div class="cb-btns">
-        <button type="button" id="sc-go" class="cb-btn cb-gold" onClick=${() => setSeance(true)}>Séance de rappel</button>
-        ${todo ? html`<button type="button" id="jp-go" class="cb-btn cb-line" onClick=${() => { setRun(true); track("jp_start", m); }}>QCM : ${plural(todo, "arrêt")}</button>` : null}
+      ${enough && html`<div class="cb-btns one">
+        <button type="button" id="sc-go" class="cb-btn cb-gold" onClick=${() => setSeance(true)}>Réviser les arrêts</button>
       </div>
-      <p class="cb-note">${todo ? "Séance : tu écris de mémoire, le coach corrige de 0 à 4. QCM : 10 arrêts, rapide." : `QCM : rien à revoir aujourd'hui.${nextDue ? ` Prochaine révision : ${longDate(nextDue)}.` : ""}`}</p>`}
+      <p class="cb-note">Tu écris de mémoire, le coach corrige de 0 à 4, puis tu réapprends les plus fragiles.${!todo && nextDue ? ` Prochaine révision due : ${longDate(nextDue)}.` : ""}</p>
+      ${todo > 0 && html`<div><button type="button" id="jp-go" class="st-link" onClick=${() => { setRun(true); track("jp_start", m); }}>Version rapide : QCM sur ${plural(todo, "arrêt")}</button></div>`}`}
       ${list.length > 0 && !enough && html`<p class="cb-note">Le quiz d'arrêts s'ouvre à partir de 4 arrêts repérés.</p>`}
     </section>
     ${ess.length > 0 && html`<section class="dash-sec" aria-labelledby="jp-ess">
@@ -3037,6 +3050,7 @@ function ArretsPage({ profile, setPage }) {
 
 /* ---- Outils ---- */
 const TOOLS = [
+  { id: "quiz", label: "Quiz de niveau", desc: "10 à 40 questions tirées de ton cours, pour mesurer où tu en es." },
   { id: "fiches", label: "Fiches d'arrêt", desc: "Colle un arrêt ou tes notes : la fiche structurée, prête à réviser." },
   { id: "cas", label: "Cas pratiques", desc: "Soumets un cas : résolution selon le syllogisme attendu en examen." },
   { id: "notes", label: "Notes de cours", desc: "Extrais l'essentiel à mémoriser de tes notes de CM." },
@@ -3067,19 +3081,7 @@ function BilanPage({ profile, coach, items, setPage, onAgain }) {
     <${Stats} coach=${coach} profile=${profile} items=${items} wide=${true} />
     <div class="dash-grid">
       <div class="dash-col">
-        <section class="dash-card" aria-labelledby="bl-h">
-          <h2 id="bl-h" class="cb-h2">Niveau par matière</h2>
-          <ul class="mt-list">
-            ${mats.map((mt) => {
-              const c = calibOf(coach, mt), pct = scored(c) ? Math.round(100 * c.score / (c.total || 5)) : null;
-              return html`<li key=${mt} class="mt-row" style=${{ display: "block" }}>
-                <div class="sec-head"><p class="mt-n">${mt}</p><span class=${"mt-s" + (pct === null ? " off" : "")}>${pct === null ? "Pas encore mesuré" : pct + " %"}</span></div>
-                ${pct !== null && html`<div class="bar" style=${{ marginTop: "8px" }} aria-hidden="true"><i style=${{ width: pct + "%" }}></i></div>`}
-                ${scored(c) && c.wrong && c.wrong.length > 0 && html`<p class="mt-m" style=${{ marginTop: "8px" }}>À revoir : ${c.wrong.join(", ")}</p>`}
-              </li>`;
-            })}
-          </ul>
-        </section>
+        <${ProgressCard} coach=${coach} profile=${profile} items=${items} title="Par matière" nums=${false} />
       </div>
       <div class="dash-col"><div class="dash-card"><${CoachCalendar} coach=${coach} exams=${partielsOf(items).map((p) => p.date)} /></div></div>
     </div>
@@ -3589,6 +3591,7 @@ function App({ profile, onProfile, onReset }) {
   else if (page === "cours") body = html`<${CoursesPage} profile=${profile} onProfile=${onProfile} items=${items} setItems=${setItems} setPage=${setPage} />`;
   else if (page === "quiz") body = html`<${QuizPage} profile=${profile} coach=${coach} setCoach=${setCoach} setPage=${setPage} setItems=${setItems} />`;
   else if (page === "arrets") body = html`<${ArretsPage} profile=${profile} setPage=${setPage} />`;
+  else if (page === "echauffement") body = html`<${EchauffementPage} setPage=${setPage} />`;
   else if (page === "avance") body = html`<${AvancePage} profile=${profile} setPage=${setPage} setCoach=${setCoach} />`;
   else if (page === "outils") body = html`<${OutilsPage} setPage=${setPage} />`;
   else if (page === "bilan") body = html`<${BilanPage} profile=${profile} coach=${coach} items=${items} setPage=${setPage} onAgain=${() => { setQZ({ phase: "intro", again: true }); setPageRaw("quiz"); }} />`;
