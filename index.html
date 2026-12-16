@@ -93,6 +93,11 @@
   .ask-q { color:var(--muted); font-size:14px; margin:0; } .ask-a { margin:0; font-size:15px; line-height:1.55; }
   .ask-changes ul { margin:6px 0 12px; padding-left:18px; font-size:14px; } .ask-changes li { margin-bottom:4px; }
   .ask-err { color:var(--red); font-size:14px; margin:0; }
+  .chg { display:flex; flex-direction:column; gap:14px; } .chg h2 label { cursor:text; }
+  .chg-l { margin:0; padding-left:18px; font-size:15px; line-height:1.5; display:grid; gap:6px; list-style:disc; overflow-wrap:anywhere; } .chg-l span { display:block; color:var(--muted); font-size:13.5px; }
+  .chg-f { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; } .chg-f .cb-btn { flex:none; width:auto; min-width:140px; }
+  .dy { display:flex; flex-direction:column; gap:10px; } .dy .sec-meta { margin:0; } .dy-t { margin:0; font-size:16.5px; line-height:1.4; overflow-wrap:anywhere; } .dy-s { margin-top:8px; }
+  .ask-link.tap { font-size:inherit; padding:10px 4px; margin:-10px 0; }
   .ask-link { background:none; border:0; color:var(--text); text-decoration:underline; cursor:pointer; font-size:13px; padding:0; }
   .exo-row { max-width:72rem; margin:0 auto; width:100%; }
   @media (prefers-reduced-motion: reduce) { .coachcard { box-shadow: none; } .btn-main, .btn-ghost, .sem-cell { transition:none; } }
@@ -1139,6 +1144,7 @@ QUESTION DE L'ÉTUDIANT : « ${q} »
 Règles :
 - Si l'étudiant demande de réorganiser, d'ajouter ou de décaler quelque chose, propose-le dans "changes" (6 au plus). Sinon "changes" est vide.
 - "add" crée une séance de révision (date entre aujourd'hui et dans 90 jours, titre de 60 caractères max). "move" change la date d'une tâche existante avec son id. Ne touche jamais à une échéance (partiel, contrôle, TD).
+- Tu ne cites un arrêt ou un numéro d'article que si tu en es certain. Sinon, dis-le clairement et renvoie au cours.
 - Tu n'inventes ni règle de droit, ni date d'examen, ni information absente de la liste ci-dessus. Si tu ne sais pas, dis-le et demande la précision.
 - Réponds uniquement en JSON : {"message":"string","changes":[{"op":"add","date":"YYYY-MM-DD","titre":"string","matiere":"string"},{"op":"move","id":"string","date":"YYYY-MM-DD"}]}`, undefined, "claude-haiku-5-5", "ask");
       const msg = clean(data && data.message, 500);
@@ -2208,8 +2214,9 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
           : html`<${PriorityCard} active=${active} partiel=${partiel} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} onPrice=${onPrice} setPage=${setPage} />
             ${active && html`<${AvanceCard} m=${active} setPage=${setPage} />`}
             <${TaskList} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} active=${active} />`}
+        <${DayCard} profile=${profile} items=${items} setItems=${setItems} coach=${coach} setCoach=${setCoach} />
+        <${ChangeCard} items=${items} setItems=${setItems} profile=${profile} mentor=${m} coach=${coach} setCoach=${setCoach} active=${active} partiel=${partiel} />
         <${AfterPartiel} items=${items} />
-        <${AskMentor} items=${items} setItems=${setItems} mentor=${m} />
       </div>
       <div class="dash-col">
         <div class="dash-card cal-desk"><${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h-d" /></div>
@@ -2780,7 +2787,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     const miss = points.filter((_, k) => d.points[k] !== "oui");
     patchAv(m, i, (c) => {
       const k = ok ? (froid ? (c.k || 0) + 1 : 0) : 0;
-      return { st: ok ? "ok" : "redo", pct, prev: c.pct != null && c.at !== TODAY ? c.pct : c.prev, at: TODAY, k, miss, nx: isoAfter(TODAY, ok ? AV_GAPS[Math.min(k, AV_GAPS.length - 1)] : 1) };
+      return { g: (c.g || 0) + 1, st: ok ? "ok" : "redo", pct, prev: c.pct != null && c.at !== TODAY ? c.pct : c.prev, at: TODAY, k, miss, nx: isoAfter(TODAY, ok ? AV_GAPS[Math.min(k, AV_GAPS.length - 1)] : 1) };
     });
     setCoachDays();
     track("partie_feuille", `${pct}`);
@@ -2920,7 +2927,7 @@ function composeSeance(m, partiel, day, assumeDone, minutes) {
   const redo = [], froid = [];
   for (let i = 0; i < n; i++) {
     const x = a[i];
-    if (!x || !x.nx || doneToday(i)) continue;
+    if (!x || !x.nx || doneToday(i) || isHeld(m, { i }, day)) continue;
     if (x.nx <= day && x.at !== day) (x.st === "ok" ? froid : redo).push(i);
   }
   redo.sort((x, y) => a[x].nx.localeCompare(a[y].nx) || x - y);
@@ -2928,11 +2935,11 @@ function composeSeance(m, partiel, day, assumeDone, minutes) {
   froid.sort((x, y) => ((a[y].k || 0) >= 2) - ((a[x].k || 0) >= 2) || partWeight(p, y, m) - partWeight(p, x, m) || a[x].nx.localeCompare(a[y].nx));
   // Partie suivante : d'abord une partie épinglée « ça tombe » pas encore commencée, sinon la suivante dans l'ordre.
   const pins = pinsOf(m);
-  const neufPin = pins.filter((i) => i < n && !a[i] && !doneToday(i)).sort((x, y) => x - y)[0];
-  const neuf = neufPin != null ? neufPin : p.blocks.findIndex((_, i) => !a[i] && !doneToday(i));
-  const nArr = arretsDue(m, day);
+  const neufPin = pins.filter((i) => i < n && !a[i] && !doneToday(i) && !isHeld(m, { i }, day)).sort((x, y) => x - y)[0];
+  const neuf = neufPin != null ? neufPin : p.blocks.findIndex((_, i) => !a[i] && !doneToday(i) && !isHeld(m, { i }, day));
+  const nArr = isHeld(m, { kind: "arrets" }, day) ? 0 : arretsDue(m, day);
   const B = [];
-  const add = (b) => { if (B.length < SDJ_MAX) B.push(b); };
+  const add = (b) => { if (B.length < SDJ_MAX && !isHeld(m, b, day)) B.push(b); };
   const bRedo = (i) => ({ kind: "redo", i, titre: `Reprends la partie ${i + 1} : les points manqués`, sub: title(i), why: `Ta feuille blanche du ${dayNum(a[i].at)} : ${a[i].pct} % des points clés. On ne reprend que ce qui manquait.` });
   const bFroid = (i) => ({ kind: "froid", i, titre: `Rappel à froid de la partie ${i + 1}, sans relire`, sub: title(i), why: `Validée le ${dayNum(a[i].at)}. ${["3", "7", "16", "30"][Math.min(a[i].k || 0, 3)]} jours plus tard, on vérifie que c'est resté.` });
   const bNeuf = (i) => ({ kind: "neuf", i, titre: `Partie ${i + 1} : lis, réponds, puis feuille blanche`, sub: title(i), why: pins.includes(i) ? "Ton prof a dit que ça tombe : on la passe devant." : i === 0 ? "Première partie de ton cours." : `${avDone(m)} ${avDone(m) > 1 ? "parties validées" : "partie validée"} sur ${n}. On avance.` });
@@ -2961,7 +2968,7 @@ function composeSeance(m, partiel, day, assumeDone, minutes) {
     else if (day === TODAY && dueQuestions().length) { const nq = Math.min(DAILY_MAX, dueQuestions().length); add({ kind: "echauf", n: nq, titre: `${nq > 1 ? `${nq} questions` : "Une question"} de QCM à revoir`, sub: "QCM", why: "Rien d'autre n'est dû aujourd'hui." }); }
   }
   // Échauffement : les questions de QCM à revoir passent en tête, 3 minutes, sans compter dans les 3 blocs.
-  const nq = day === TODAY ? Math.min(DAILY_MAX, dueQuestions().length) : 0;
+  const nq = day === TODAY && !isHeld(m, { kind: "echauf" }, day) ? Math.min(DAILY_MAX, dueQuestions().length) : 0;
   if (nq && B.length) B.unshift({ kind: "echauf", n: nq, titre: `Échauffement : ${nq > 1 ? `${nq} questions` : "une question"} à revoir`, sub: "QCM", why: "Trois minutes sur tes erreurs passées, pour te mettre en route." });
   B.forEach((b) => { b.duree = SDJ_MIN[b.kind]; b.id = b.kind + (b.i != null ? b.i : ""); });
   // Temps disponible : on garde toujours le premier vrai bloc, puis les suivants tant qu'ils tiennent.
@@ -3004,6 +3011,15 @@ function seanceOf(m, partiel, items) {
     if (cap && used + b.duree > cap) continue;
     s.blocks.push({ ...b, m: x, id: x + ":" + b.id, titre: `${b.titre} (${x})` });
   }
+  // Jour allégé ou retiré, puis étapes ajoutées à la demande de l'étudiant.
+  const lv = legerOf(TODAY);
+  if (lv) s.blocks = lighten(s.blocks, lv, () => false);
+  // Les étapes promises pour aujourd'hui (ou un jour manqué depuis) entrent dans la séance, sans doublon.
+  const same = (b, x) => (b.m || m) === x.m && (x.arrets ? b.kind === "arrets" : b.i === x.i);
+  const dueX = (c.plus || []).filter((x) => x.date <= TODAY && (x.arrets || x.i < ((planOf(x.m) || {}).blocks || []).length) && !s.blocks.some((b) => same(b, x)));
+  const ext = [...(c.extra && c.extra.day === TODAY ? c.extra.blocks : []), ...dueX.map((x) => x.arrets ? extraArrets(x.m, x.why) : extraBlock(x.m, x.i, x.why))];
+  s.blocks = [...s.blocks.filter((b) => !ext.some((x) => same(b, { m: x.m, i: x.i, arrets: x.kind === "arrets" }))), ...ext];
+  patchCoach(() => ({ extra: { day: TODAY, blocks: ext }, plus: (c.plus || []).filter((x) => x.date > TODAY) }));
   patchCoach(() => ({ sdj: { ...s, day: TODAY, reprise, skip: [], fait: [] } }));
   return getCoach().sdj;
 }
@@ -3059,6 +3075,7 @@ function ReprisePanel({ coach, setCoach }) {
 function blockDone(s, b) {
   const m = b.m || s.m;
   if ((s.fait || []).includes(b.id)) return true;
+  if (b.extra) return b.i != null ? (((avOf(m)[b.i] || {}).g) || 0) > b.g0 : jpToday(m) > b.g0;
   if (b.i != null) { const x = avOf(m)[b.i]; return !!(x && x.at === TODAY); }
   if (b.kind === "arrets") { const h = getJP()[m] || {}; return Object.values(h).some((l) => l.some((e) => e[0] === TODAY)); }
   if (b.kind === "echauf") return getDaily().done >= (b.n || 1) || !dueQuestions().length;
@@ -3071,7 +3088,7 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
   usePlan();
   const mt = coachOf(profile);
   // Après 2 jours manqués ou plus, on demande d'abord de reprendre (une fois par jour).
-  const needReprise = missedStreak(coach) >= 2 && coach.reprise !== TODAY && !(coach.days || {})[TODAY] && !(coach.sdj && coach.sdj.day === TODAY);
+  const needReprise = missedStreak(coach) >= 2 && coach.reprise !== TODAY && (!(coach.days || {})[TODAY] || (coach.min && coach.min.day === TODAY && coach.min.st === "done")) && !(coach.sdj && coach.sdj.day === TODAY);
   const s = (!needReprise && seanceOf(active, partiel, items)) || { m: active, blocks: [], skip: [] };
   const blocks = s.blocks, skip = s.skip || [];
   const st = blocks.map((b) => blockDone(s, b) ? "done" : skip.includes(b.id) ? "skip" : "todo");
@@ -3079,6 +3096,8 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
   const left = blocks.filter((_, k) => st[k] === "todo").reduce((t, b) => t + b.duree, 0);
   const total = blocks.reduce((t, b) => t + b.duree, 0);
   const allDone = blocks.length > 0 && cur < 0;
+  const [just, setJust] = useState(null);
+  useEffect(() => { if (!just) return; const t = setTimeout(() => setJust(null), UNDO_MS); return () => clearTimeout(t); }, [just]);
   useEffect(() => {
     if (allDone && blocks.some((_, k) => st[k] === "done") && !(getCoach().days || {})[TODAY]) setCoach(patchCoach((c) => ({ days: { ...(c.days || {}), [TODAY]: 1 } })));
   }, [allDone]);
@@ -3095,15 +3114,16 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
     if (b.kind === "echauf") return setPage("echauffement");
     if (b.kind === "examen") return setPage("examen");
   };
-  const mark = (b, key) => setCoach(patchCoach((c) => ({ sdj: { ...c.sdj, [key]: [...((c.sdj || {})[key] || []), b.id] } })));
+  const mark = (b, key) => { setCoach(patchCoach((c) => ({ sdj: { ...c.sdj, [key]: [...((c.sdj || {})[key] || []), b.id] } }))); setJust({ id: b.id, key }); };
+  const unmark = () => { setCoach({ ...undoDone("b:" + just.id, () => {}) }); setJust(null); };
   const when = partiel ? `Partiel ${jLabel(diffDays(TODAY, partiel.date))}` : "Date du partiel à indiquer";
   const next = allDone ? composeSeance(s.m, partiel, isoAfter(TODAY, 1), blocks.filter((b) => b.i != null).map((b) => b.i)) : null;
   const b0 = cur >= 0 ? blocks[cur] : null;
   return html`<section class="cb-card" aria-labelledby="sdj-l">
     <div class="pr-head"><${CoachAv} m=${mt} /><p id="sdj-l" class="cb-label">SÉANCE DU JOUR${allDone ? " · TERMINÉE" : ""}</p></div>
     <p class="pr-course">${s.m} · ${when}${!partiel ? html` · <button type="button" class="st-link" style=${{ padding: 0, minHeight: 0 }} onClick=${() => setPage("cours")}>l'indiquer</button>` : ""}</p>
-    ${!blocks.length ? html`<p class="cb-order">Rien de dû aujourd'hui. Repos.</p>
-        <p class="cb-detail">Tes parties sont validées et aucun rappel ne tombe aujourd'hui.</p>`
+    ${!blocks.length ? html`<p class="cb-order">${legerOf(TODAY) === 2 ? "Pas de séance aujourd'hui." : "Rien de dû aujourd'hui. Repos."}</p>
+        <p class="cb-detail">${legerOf(TODAY) === 2 ? "Fais le minimum du jour. La suite reprend demain." : "Aucune étape prévue aujourd'hui. Il reste le minimum du jour."}</p>`
       : allDone ? html`<p class="cb-order">C'est fait pour aujourd'hui.</p>
         ${next && next.blocks.length > 0
           ? html`<div class="sdj-next"><p class="cb-label">DEMAIN</p><p>${next.blocks.map((b, k) => { const t = b.titre.replace(/ :.*$/, ""); return k ? t.charAt(0).toLowerCase() + t.slice(1) : t; }).join(", puis ")}. ${next.blocks.reduce((t, b) => t + b.duree, 0)} min.</p></div>`
@@ -3111,12 +3131,14 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
       : html`<p class="cb-order" id="cb-order">${b0.titre}.</p>
         <p class="cb-detail">${b0.why}</p>`}
     ${SDJ_REGIME[s.regime] && !allDone && html`<p class="cb-note">${SDJ_REGIME[s.regime]}</p>`}
-    ${s.reprise && !allDone && html`<p class="cb-note">Séance de reprise : deux étapes au plus, on repart de l'essentiel.</p>`}
+    ${legerOf(TODAY) === 1 && !allDone && html`<p class="cb-note">Séance allégée : l'essentiel, rien de plus.</p>`}
+    ${s.reprise && !legerOf(TODAY) && !allDone && html`<p class="cb-note">Séance de reprise : deux étapes au plus, on repart de l'essentiel.</p>`}
     ${coach.shortened === TODAY && html`<p class="cb-note">Trois fois « pas eu le temps » : je passe ta séance à ${coach.minutes} min par jour. Tu peux la remonter en dessous.</p>`}
     ${blocks.length > 0 && html`<ol class="sdj">${blocks.map((b, k) => html`<li key=${b.id} class=${"sdj-b is-" + st[k] + (k === cur ? " is-cur" : "")}>
       <span class="sdj-n" aria-hidden="true">${st[k] === "done" ? html`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>` : k + 1}</span>
       <div class="sdj-t"><p>${b.titre}</p><p class="tl-m">${b.sub} · ${b.duree} min${st[k] === "done" ? " · fait" : st[k] === "skip" ? " · bloqué, reporté" : ""}</p></div>
     </li>`)}</ol>`}
+    ${just && html`<p class="sec-meta" role="status" id="sdj-undo">${just.key === "fait" ? "Fait." : "Passé."} <button type="button" class="ask-link tap" onClick=${unmark}>Annuler</button></p>`}
     ${!blocks.some((b, k) => st[k] === "done" && b.kind !== "echauf") && !allDone && html`<div class="sdj-time" role="group" aria-label="Ton temps aujourd'hui">
       <span>${coach.minutes ? "Ton temps par jour" : "Combien de temps as-tu par jour ?"}</span>
       ${SDJ_TIMES.map((t) => html`<button key=${t} type="button" class="st-chip" aria-pressed=${coach.minutes === t}
@@ -3129,6 +3151,277 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
           ? html`<button type="button" id="sdj-fait" class="cb-btn cb-line" onClick=${() => mark(b0, "fait")}>C'est fait</button>`
           : html`<button type="button" id="sdj-skip" class="cb-btn cb-line" onClick=${() => { mark(b0, "skip"); track("sdj_skip", b0.kind); }}>${b0.kind === "echauf" ? "Passer" : "Bloqué"}</button>`}
       </div>`}
+  </section>`;
+}
+
+/* ---- « Dis-moi ce qui change » : le coach propose, l'étudiant applique ou annule ---- */
+// mj_coach.leger { [date]: 1 séance courte | 2 pas de séance }, .hold { "matière|partie": date avant laquelle l'étape ne revient pas },
+// .extra { day, blocks } étapes ajoutées aujourd'hui, .plus [{ id, date, m, i | arrets, titre, why }] étapes promises à un autre jour, .min minimum du jour.
+const CHG_MAX = 20;
+const holdKey = (m, b) => m + "|" + (b.i != null ? b.i : b.kind);
+const isHeld = (m, b, day) => { const d = (getCoach().hold || {})[holdKey(m, b)]; return !!d && d > day; };
+const legerOf = (day) => (getCoach().leger || {})[day] || 0;
+// Séance allégée : une seule étape, 25 minutes au plus si possible. Jour sans séance : seul le minimum reste.
+function lighten(blocks, level, isDone) {
+  const kept = blocks.filter(isDone);
+  if (level >= 2) return kept;
+  const todo = blocks.filter((b) => !isDone(b) && b.kind !== "echauf");
+  return kept.some((b) => b.kind !== "echauf") ? kept : [...kept, ...[...todo].sort((a, b) => (a.duree > 25) - (b.duree > 25)).slice(0, 1)];
+}
+// Étape ajoutée par l'étudiant ou remise à faire : terminée seulement par une nouvelle correction (compteur g).
+function extraBlock(m, i, why) {
+  const p = planOf(m), x = avOf(m)[i], kind = !x || !x.st ? "neuf" : x.st === "ok" ? "froid" : "redo";
+  return { kind, i, m, id: `x${uid()}`, extra: true, g0: (x && x.g) || 0, duree: SDJ_MIN[kind], sub: (p.sec[i] || {}).t || "",
+    titre: `${kind === "neuf" ? `Partie ${i + 1} : lis, réponds, puis feuille blanche` : kind === "froid" ? `Rappel à froid de la partie ${i + 1}, sans relire` : `Reprends la partie ${i + 1} : les points manqués`} (${m})`, why };
+}
+const jpToday = (m) => Object.values(getJP()[m] || {}).reduce((n, l) => n + l.filter((e) => e[0] === TODAY).length, 0);
+const extraArrets = (m, why) => ({ kind: "arrets", m, id: `x${uid()}`, extra: true, g0: jpToday(m), duree: SDJ_MIN.arrets, sub: "Jurisprudence", titre: `Écris tes arrêts de mémoire (${m})`, why });
+const sdjToday = () => { const s = getCoach().sdj; return s && s.day === TODAY ? s : null; };
+const CHG_KEYS = ["sdj", "leger", "hold", "extra", "plus", "min", "days", "tasks", "corrections", "reprise"];
+
+// La journée compte-t-elle encore après une annulation ? On regarde le travail réellement enregistré.
+function dayEarned(c) {
+  if (c.min && c.min.day === TODAY && c.min.st === "done") return true;
+  if (((c.tasks || {})[TODAY] || {}).state === "done") return true;
+  if (Object.values(c.calib || {}).some((x) => x && x.at === TODAY)) return true;
+  if (coachCourses().some((m) => Object.values(avOf(m)).some((x) => x && x.at === TODAY))) return true;
+  const s = c.sdj && c.sdj.day === TODAY ? c.sdj : null;
+  if (s && s.blocks.length) { const st = s.blocks.map((b) => blockDone(s, b)); return st.some(Boolean) && s.blocks.every((b, k) => st[k] || (s.skip || []).includes(b.id)); }
+  return false;
+}
+// Historique du jour : ce qui est fait ou passé, et peut être remis à faire.
+function doneToday(items) {
+  const c = getCoach(), s = sdjToday(), out = [], t = (c.tasks || {})[TODAY];
+  if (c.min && c.min.day === TODAY && c.min.st === "done") out.push({ id: "min", titre: "Minimum du jour : " + c.min.titre, etat: "fait" });
+  if (t && t.state === "done") out.push({ id: "prio", titre: t.courte || t.consigne, etat: "fait" });
+  if (s) s.blocks.forEach((b) => {
+    const d = blockDone(s, b), k = (s.skip || []).includes(b.id);
+    if (!d && !k) return;
+    const click = k && !d || (s.fait || []).includes(b.id);
+    if (!click && b.kind === "echauf") return;
+    out.push({ id: "b:" + b.id, titre: b.titre, etat: d ? (click ? "fait" : "corrigé") : "bloqué", graded: !click });
+  });
+  (items || []).filter((i) => i.done && i.doneAt === TODAY).forEach((i) => out.push({ id: "t:" + i.id, titre: i.title, etat: "fait" }));
+  return out;
+}
+// Remet à faire. Un travail corrigé garde sa note : on ajoute une nouvelle étape au lieu d'effacer le résultat.
+function undoDone(id, setItems) {
+  if (id.startsWith("t:")) { setItems((xs) => xs.map((i) => i.id === id.slice(2) ? { ...i, done: false, doneAt: null } : i)); return getCoach(); }
+  patchCoach((c) => {
+    if (id === "min") return { min: { ...c.min, st: "todo" } };
+    if (id === "prio") return { tasks: { ...c.tasks, [TODAY]: { ...c.tasks[TODAY], state: "open" } }, corrections: Math.max(0, (c.corrections || 0) - 1) };
+    const bid = id.slice(2), s = c.sdj, b = s && s.blocks.find((x) => x.id === bid);
+    if (!b) return {};
+    const off = (l) => (l || []).filter((x) => x !== bid);
+    if ((s.fait || []).includes(bid) || !blockDone(s, b)) return { sdj: { ...s, fait: off(s.fait), skip: off(s.skip) } };
+    const m = b.m || s.m, why = "Tu as demandé à la refaire.";
+    return { sdj: { ...s, blocks: [...s.blocks, b.i != null ? extraBlock(m, b.i, why) : extraArrets(m, why)] } };
+  });
+  return patchCoach((c) => { if (dayEarned(c)) return {}; const days = { ...(c.days || {}) }; delete days[TODAY]; return { days }; });
+}
+
+// Ce que le coach voit : 14 jours, échéances, séance, parties, derniers résultats. Les repères restent dans l'app.
+function changeContext(items, profile, avant) {
+  const c = getCoach(), s = sdjToday(), end = isoIn(13), refs = {}, mats = profile.matieres || [];
+  const reg = (l, arr, fn) => arr.map((x, k) => { const ref = l + (k + 1); const { target, ...row } = fn(x); refs[ref] = { ...row, ...target }; return { ref, ...row }; });
+  const its = items.filter((i) => !i.done && i.date >= TODAY && (i.date <= end || isDeadline(i))).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 40);
+  const planning = reg("T", [...its, ...(c.plus || []).filter((x) => x.date > TODAY)], (i) => i.titre
+    ? ({ date: i.date, type: "étape", matiere: i.m, titre: i.titre, target: { plus: i.id } })
+    : ({ date: i.date, type: i.type, matiere: i.matiere || "", titre: i.title, target: { item: i.id } }));
+  const todo = s ? s.blocks.filter((b) => !blockDone(s, b) && !(s.skip || []).includes(b.id)) : [];
+  const seance = reg("B", todo, (b) => ({ matiere: b.m || s.m, titre: b.titre, etat: b.duree + " min", target: { block: b.id } }));
+  const ready = coachCourses().filter((m) => planReady(planOf(m)));
+  const ps = ready.flatMap((m) => planOf(m).sec.map((x, i) => ({ m, i, t: x.t, a: avOf(m)[i] })));
+  const parties = reg("P", ps.slice(0, 60), (x) => ({ matiere: x.m, titre: `Partie ${x.i + 1} : ${x.t}`, etat: !x.a || !x.a.st ? "pas commencée" : `${x.a.st === "ok" ? "validée" : "à refaire"} ${x.a.pct} %`, target: { m: x.m, i: x.i } }));
+  const arrets = reg("A", ready.filter((m) => arretsOf(m).length >= 4), (m) => ({ matiere: m, titre: "Arrêts de " + m, target: { m, arrets: true } }));
+  const faits = reg("F", doneToday(items), (x) => ({ titre: x.titre, etat: x.etat, target: { undo: x.id } }));
+  const resultats = [];
+  for (const m of ready) {
+    const q = planOf(m).quiz;
+    if (q && q.res && q.res.length) { const ko = [...new Set(q.res.filter((r) => !r.ok).map((r) => r.s + 1))]; resultats.push(`Quiz ${m}${q.at ? " du " + q.at : ""} : ${q.res.filter((r) => r.ok).length}/${q.res.length}${ko.length ? `, erreurs parties ${ko.slice(0, 8).join(", ")}` : ""}`); }
+  }
+  ps.filter((x) => x.a && x.a.pct != null).sort((x, y) => (y.a.at || "").localeCompare(x.a.at || "")).slice(0, 6).forEach((x) => resultats.push(`Feuille blanche ${x.m}, partie ${x.i + 1}, le ${x.a.at} : ${x.a.pct} %`));
+  const jours = Array.from({ length: 14 }, (_, k) => isoIn(k)).filter((d) => legerOf(d)).map((d) => ({ date: d, etat: legerOf(d) === 2 ? "pas de séance" : "séance allégée" }));
+  return { refs, body: { matieres: mats, planning, seance, parties, arrets, faits, resultats: resultats.slice(0, 12), jours, avant } };
+}
+const chgDay = (d) => d === TODAY ? "aujourd'hui" : d === isoIn(1) ? "demain" : longDate(d);
+function chgLabel(a, refs) {
+  const q = (r) => `«\u00a0${refs[r].titre}\u00a0»`, [x, y] = a.cible.split(">");
+  if (a.type === "alleger") return `Alléger la séance : ${chgDay(a.date)}, une seule étape`;
+  if (a.cible === "jour") return `Retirer la séance : ${chgDay(a.date)}, seul le minimum reste`;
+  if (a.type === "retirer") return `Retirer ${q(x)}`;
+  if (a.type === "decaler") return `Décaler ${q(x)} : ${chgDay(a.date)}`;
+  if (a.type === "remplacer") return `Remplacer ${q(x)} par ${q(y)}${!refs[x].block ? " : " + chgDay(a.date) : ""}`;
+  if (refs[x] && refs[x].undo) return `Remettre à faire ${q(x)}`;
+  if (refs[x]) return `Ajouter ${q(x)}${refs[x].matiere && !refs[x].arrets ? ` (${refs[x].matiere})` : ""} : ${chgDay(a.date)}`;
+  const ex = a.cible.match(/^(partiel|controle):(.+)$/);
+  return ex ? `Ajouter ${ex[1] === "partiel" ? "le partiel" : "le contrôle"} de ${ex[2]} : ${chgDay(a.date)}` : `Ajouter « ${a.cible} » : ${chgDay(a.date)}`;
+}
+const chgKnown = (a, refs) => a.cible === "jour" || a.cible.split(">").every((r) => !/^[A-Z]\d{1,3}$/.test(r) || refs[r]);
+// Applique les actions validées. Renvoie de quoi tout remettre comme avant.
+function applyChanges(actions, refs, items, setItems, ensure) {
+  const c0 = getCoach(), before = { items, coach: Object.fromEntries(CHG_KEYS.map((k) => [k, c0[k]])) };
+  const mats = (store.get("mj_profile", null) || {}).matieres || [];
+  if (ensure && actions.some((a) => a.date === TODAY && a.type !== "alleger" && a.cible !== "jour")) ensure();
+  let next = items;
+  const edit = (id, v) => { next = next.map((i) => i.id === id ? { ...i, ...v } : i); };
+  const addItem = (v) => { next = [...next, { id: uid(), done: false, ...v }]; };
+  const blocks = (fn) => patchCoach((c) => c.sdj && c.sdj.day === TODAY ? { sdj: { ...c.sdj, blocks: fn(c.sdj.blocks, c.sdj) } } : {});
+  const hold = (id, date) => patchCoach((c) => { const s = c.sdj, b = s && s.blocks.find((x) => x.id === id); return b ? { hold: { ...(c.hold || {}), [holdKey(b.m || s.m, b)]: date } } : {}; });
+  const mk = (r, why) => r.arrets ? extraArrets(r.m, why) : extraBlock(r.m, r.i, why);
+  const remember = (b) => patchCoach((c) => ({ extra: { day: TODAY, blocks: [...(c.extra && c.extra.day === TODAY ? c.extra.blocks : []), b] } }));
+  const promise = (r, date, why) => patchCoach((c) => ({ plus: [...(c.plus || []), { id: uid(), date, m: r.m, ...(r.arrets ? { arrets: true } : { i: r.i }), titre: r.titre, why }] }));
+  const place = (r, date, why) => { if (date === TODAY && sdjToday()) { const b = mk(r, why); remember(b); blocks((bs) => [...bs, b]); } else promise(r, date, why); };
+  const plus = (fn) => patchCoach((c) => ({ plus: fn(c.plus || []) }));
+  const forget = (id) => patchCoach((c) => c.extra ? { extra: { ...c.extra, blocks: c.extra.blocks.filter((b) => b.id !== id) } } : {});
+  // Les allègements d'abord : une étape ajoutée ensuite reste.
+  for (const a of [...actions].sort((x, y) => (y.cible === "jour") - (x.cible === "jour"))) {
+    const [x, y] = a.cible.split(">"), r = refs[x], why = a.raison || "Ajoutée à ta demande.";
+    if (a.cible === "jour") {
+      const lv = a.type === "alleger" ? 1 : 2;
+      patchCoach((c) => ({ leger: { ...Object.fromEntries(Object.entries(c.leger || {}).filter(([d]) => d >= TODAY)), [a.date]: lv } }));
+      if (a.date === TODAY) blocks((bs, s) => lighten(bs, lv, (b) => blockDone(s, b) || (s.skip || []).includes(b.id)));
+    } else if (a.type === "ajouter") {
+      const ex = a.cible.match(/^(partiel|controle):(.+)$/);
+      if (r && r.undo) { if (r.undo.startsWith("t:")) edit(r.undo.slice(2), { done: false, doneAt: null }); else undoDone(r.undo, setItems); }
+      else if (r) place(r, a.date, why);
+      else if (ex) addItem({ date: a.date, title: (ex[1] === "partiel" ? "Partiel — " : "Contrôle — ") + ex[2], type: ex[1], matiere: ex[2] });
+      else addItem({ date: a.date, title: a.cible, type: "revision", matiere: mats.find((m) => a.cible.toLowerCase().includes(m.toLowerCase())) || "" });
+    } else if (r.item) {
+      if (a.type === "retirer") next = next.filter((i) => i.id !== r.item);
+      else if (a.type === "decaler") edit(r.item, { date: a.date });
+      else { next = next.filter((i) => i.id !== r.item); place(refs[y], a.date, why); }
+    } else if (r.plus) {
+      const p0 = (getCoach().plus || []).find((z) => z.id === r.plus);
+      plus((l) => l.filter((z) => z.id !== r.plus));
+      if (a.type === "decaler" && p0) place({ ...p0, arrets: !!p0.arrets }, a.date, p0.why);
+      if (a.type === "remplacer") place(refs[y], a.date, why);
+    } else {
+      // Une étape retirée ou remplacée peut revenir demain ; décalée, pas avant la date choisie.
+      hold(r.block, a.type === "decaler" ? a.date : isoIn(1));
+      forget(r.block);
+      const b = a.type === "remplacer" ? mk(refs[y], why) : null;
+      if (b) remember(b);
+      blocks((bs) => bs.flatMap((z) => z.id !== r.block ? [z] : b ? [b] : []));
+    }
+  }
+  if (next !== items) setItems(next);
+  return before;
+}
+
+function ChangeCard({ items, setItems, profile, mentor, coach, setCoach, active, partiel }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [rep, setRep] = useState(null);   // { q, reponse, actions, refs, st: "propose" | "applique" | "annule" | "" }
+  const [left, setLeft] = useState(() => { const a = store.get("mj_chg", null); return a && a.date === TODAY ? a.left : CHG_MAX; });
+  const before = useRef(null);
+  const keepLeft = (n) => { if (Number.isFinite(n)) { setLeft(n); store.set("mj_chg", { date: TODAY, left: n }); } };
+  const send = async () => {
+    const q = clean(text, 500);
+    if (busy) return;
+    if (q.length < 3) return setErr("Écris ce qui change.");
+    setBusy(true); setErr("");
+    const ctx = changeContext(items, profile, rep && !rep.actions.length ? { message: rep.q, reponse: rep.reponse } : null);
+    track("changement_demande");
+    try {
+      const d = await coachApi({ action: "change", message: q, coach: mentor.id, ...ctx.body });
+      keepLeft(d.restant);
+      if (d.limited) setErr(`Tes ${CHG_MAX} messages du jour sont utilisés. Ton planning reste en place, reviens demain.`);
+      else if (d.fallback || !d.reponse) setErr(d.reason === "budget" ? "Le coach a atteint son plafond du mois. Ton planning reste en place." : "Le coach n'a pas pu répondre. Rien n'a changé. Réessaie.");
+      else {
+        const actions = (d.actions || []).filter((a) => chgKnown(a, ctx.refs));
+        before.current = null;
+        setRep({ q, reponse: d.reponse, actions, refs: ctx.refs, st: actions.length ? "propose" : "" }); setText("");
+      }
+    } catch (e) { setErr(e && e.code === "auth" ? "Ta session a expiré. Reconnecte-toi." : "Connexion interrompue. Rien n'a changé. Réessaie."); }
+    setBusy(false);
+  };
+  const apply = () => {
+    const ensure = () => { if (active && planReady(planOf(active)) && !sdjToday()) { patchCoach(() => ({ reprise: TODAY })); seanceOf(active, partiel, items); } };
+    before.current = applyChanges(rep.actions, rep.refs, items, setItems, ensure);
+    setCoach(getCoach()); setRep({ ...rep, st: "applique" });
+    track("changement_applique", String(rep.actions.length));
+  };
+  const cancel = () => {
+    if (rep.st === "applique" && before.current) { setItems(before.current.items); setCoach(patchCoach(() => before.current.coach)); before.current = null; }
+    setRep({ ...rep, st: "annule" }); track("changement_annule", rep.st === "applique" ? "apres" : "avant");
+  };
+  const ask = rep && !rep.actions.length && /\?\s*$/.test(rep.reponse);
+  return html`<section class="dash-card chg" aria-labelledby="chg-h">
+    <h2 id="chg-h" class="cb-h2"><label htmlFor="chg-text">Dis-moi ce qui change</label></h2>
+    ${rep && html`<div class="ask-reply" role="status" id="chg-rep">
+      <p class="ask-q">${rep.q}</p>
+      <p class="ask-a"><strong>${mentor.name}.</strong> ${rep.reponse}</p>
+      ${rep.actions.length > 0 && html`<ul class="chg-l">${rep.actions.map((a, i) => html`<li key=${i}>${chgLabel(a, rep.refs)}${a.raison && html`<span>${a.raison}</span>`}</li>`)}</ul>`}
+      ${rep.st === "propose" && html`<div class="cb-btns" style=${{ marginTop: 0 }}><button type="button" id="chg-apply" class="cb-btn cb-gold" onClick=${apply}>Appliquer</button>
+        <button type="button" id="chg-cancel" class="cb-btn cb-line" onClick=${cancel}>Annuler</button></div>`}
+      ${rep.st === "applique" && html`<p class="sec-meta" id="chg-ok" style=${{ margin: 0 }}>C'est appliqué. <button type="button" id="chg-undo" class="ask-link tap" onClick=${cancel}>Annuler</button></p>`}
+      ${rep.st === "annule" && html`<p class="sec-meta" style=${{ margin: 0 }}>Annulé. Ton planning n'a pas changé.</p>`}
+    </div>`}
+    <textarea id="chg-text" class="ask-input" rows="2" maxlength="500" value=${text} disabled=${left <= 0} aria-describedby=${err ? "chg-err" : undefined}
+      onInput=${(e) => { setText(e.target.value); setErr(""); }} placeholder=${ask ? "Ta réponse" : "Fatigue, retard, note ratée, partiel déplacé, jour perdu."}></textarea>
+    ${left <= 0 && !err && html`<p class="sec-meta" style=${{ margin: 0 }}>Tes ${CHG_MAX} messages du jour sont utilisés. Reviens demain.</p>`}
+    ${err && html`<p class="ask-err" id="chg-err" role="alert">${err}</p>`}
+    <div class="chg-f"><button type="button" id="chg-send" class=${"cb-btn " + (rep && rep.st === "propose" ? "cb-line" : "cb-gold")} disabled=${busy || left <= 0} onClick=${send}>${busy ? "Le coach réfléchit" : ask ? "Répondre" : "Envoyer"}</button>
+      ${left > 0 && left <= 5 && html`<span class="sec-meta" style=${{ margin: 0 }}>${plural(left, "message")} restant${left > 1 ? "s" : ""} aujourd'hui</span>`}</div>
+  </section>`;
+}
+
+/* ---- Minimum du jour : 5 minutes, toujours là, choisi par des règles ---- */
+function buildMin(profile) {
+  const ready = coachCourses().filter((m) => planReady(planOf(m)));
+  const parts = ready.flatMap((m) => Object.entries(avOf(m)).filter(([i, x]) => x && x.st && x.at !== TODAY && ((planOf(m).sec[i] || {}).p || []).length).map(([i, x]) => ({ m, i: Number(i), pct: x.pct || 0 }))).sort((a, b) => a.pct - b.pct).slice(0, 3);
+  const n = dayIndex(getCoach()), base = { day: TODAY, st: "todo", duree: 5 };
+  if (parts.length) { const x = parts[n % parts.length]; return { ...base, m: x.m, i: x.i, titre: `Redis de mémoire les points clés de la partie ${x.i + 1}`, sub: x.m }; }
+  if (ready.length) return { ...base, m: ready[0], i: 0, titre: "Lis les points clés de la partie 1, cache-les, redis-les", sub: ready[0] };
+  const mt = coachCourses()[0] || (profile.matieres || [])[0];
+  return { ...base, titre: "Écris de mémoire trois idées de ton dernier cours", sub: mt || "Sur papier" };
+}
+function DayCard({ profile, items, setItems, coach, setCoach }) {
+  const [just, setJust] = useState(null);   // { id, log } : « Fait » annulable 10 secondes
+  const ref = useRef(null);
+  const flush = () => { const u = ref.current; if (u) { clearTimeout(u.t); ref.current = null; if (u.log) track(u.log); } };
+  useEffect(() => {
+    const c = getCoach(), old = c.min;
+    if (old && old.day === TODAY) return;
+    if (old && old.st === "todo") track("minimum_ignore", "jour passé");
+    setCoach(patchCoach(() => ({ min: buildMin(profile) })));
+  }, []);
+  useEffect(() => flush, []);
+  const fait = (id, log) => { flush(); ref.current = { log, t: setTimeout(() => { flush(); setJust(null); }, UNDO_MS) }; setJust(id); };
+  const undo = (id) => {
+    if (ref.current && just === id) { clearTimeout(ref.current.t); ref.current = null; }
+    setJust(null); setCoach({ ...undoDone(id, setItems) });
+  };
+  const mn = coach.min && coach.min.day === TODAY ? coach.min : buildMin(profile);
+  const p = mn.m ? planOf(mn.m) : null, pts = planReady(p) ? (p.sec[mn.i] || {}).p || [] : [];
+  const minDone = () => { setCoach(patchCoach((c) => ({ min: { ...mn, st: "done" }, days: { ...(c.days || {}), [TODAY]: 1 } }))); fait("min", "minimum_fait"); };
+  const minSkip = () => { setCoach(patchCoach(() => ({ min: { ...mn, st: "ignore" } }))); track("minimum_ignore", "clic"); };
+  const coming = items.filter((i) => !i.done && !isDeadline(i) && i.date >= isoIn(-3) && i.date <= isoIn(13)).sort((a, b) => a.date.localeCompare(b.date));
+  const now = coming.filter((i) => i.date <= TODAY), later = coming.filter((i) => i.date > TODAY).slice(0, 6);
+  const lg = Array.from({ length: 13 }, (_, k) => isoIn(k + 1)).filter((d) => legerOf(d));
+  const prom = (coach.plus || []).filter((x) => x.date > TODAY && x.date <= isoIn(13));
+  const hist = doneToday(items).filter((x) => x.id !== just);
+  // Le coach a remis le minimum à faire pendant les 10 secondes : on oublie ce « Fait », sans le compter.
+  useEffect(() => { if (just === "min" && mn.st !== "done") { if (ref.current) { clearTimeout(ref.current.t); ref.current = null; } setJust(null); } }, [just, mn.st]);
+  const itemDone = (i) => { setItems((xs) => xs.map((x) => x.id === i.id ? { ...x, done: true, doneAt: TODAY } : x)); fait("t:" + i.id, null); };
+  return html`<section class="dash-card dy" aria-labelledby="min-l">
+    <p class="cb-label" id="min-l">MINIMUM DU JOUR${mn.st === "done" ? " · FAIT" : ""}</p>
+    <p class="dy-t" id="min-t">${mn.titre}.</p>
+    <p class="sec-meta">${mn.sub} · ${mn.duree} min${mn.st === "ignore" ? " · passé" : mn.st === "todo" ? " · suffit à garder ta série" : ""}</p>
+    ${mn.st !== "done" && html`${pts.length > 0 && html`<details class="qz-det"><summary>Voir les points clés</summary><ul class="chg-l">${pts.map((x, k) => html`<li key=${k}>${x}</li>`)}</ul></details>`}
+      <div class="chg-f"><button type="button" id="min-done" class="cb-btn cb-line" onClick=${minDone}>Fait</button>
+      ${mn.st === "todo" && html`<button type="button" id="min-skip" class="st-link" onClick=${minSkip}>Pas aujourd'hui</button>`}</div>`}
+    ${just && html`<p class="sec-meta" role="status" id="dy-undo">Fait. <button type="button" class="ask-link tap" onClick=${() => undo(just)}>Annuler</button> Possible aussi plus tard, dans « Fait aujourd'hui ».</p>`}
+    ${now.length > 0 && html`<div class="dy-s"><p class="cb-label">TÂCHES AJOUTÉES</p><ul class="pl-list">${now.map((i) => html`<li key=${i.id}><div class="t">${i.title}<span>${[i.matiere, i.date < TODAY ? "prévue " + chgDay(i.date) : ""].filter(Boolean).join(" · ") || "Aujourd'hui"}</span></div>
+      <button type="button" class="pin" aria-label=${"Marquer comme faite : " + i.title} onClick=${() => itemDone(i)}>Fait</button></li>`)}</ul></div>`}
+    ${(later.length > 0 || lg.length > 0 || prom.length > 0) && html`<details class="qz-det"><summary>À venir</summary><ul class="pl-list">
+      ${lg.map((d) => html`<li key=${d}><div class="t">${legerOf(d) === 2 ? "Pas de séance, seulement le minimum" : "Séance allégée"}<span>${upFirst(chgDay(d))}</span></div></li>`)}
+      ${prom.map((x) => html`<li key=${x.id}><div class="t">${x.titre}<span>${upFirst(chgDay(x.date))} · ${x.m}, dans la séance</span></div></li>`)}
+      ${later.map((i) => html`<li key=${i.id}><div class="t">${i.title}<span>${upFirst(chgDay(i.date))}</span></div></li>`)}</ul></details>`}
+    ${hist.length > 0 && html`<details class="qz-det" id="dy-hist"><summary>Fait aujourd'hui (${hist.length})</summary><ul class="pl-list">${hist.map((x) => html`<li key=${x.id}><div class="t">${x.titre}<span>${upFirst(x.etat)}</span></div>
+      <button type="button" class="pin" aria-label=${(x.graded ? "Refaire : " : "Annuler : ") + x.titre} onClick=${() => undo(x.id)}>${x.graded ? "Refaire" : "Annuler"}</button></li>`)}</ul></details>`}
   </section>`;
 }
 
