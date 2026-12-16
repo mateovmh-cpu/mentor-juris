@@ -705,15 +705,15 @@ async function handleChange(user, b, res) {
   // Compté avant l'appel : des envois simultanés ne contournent pas la limite. Rendu si l'appel échoue.
   await usageSet(user.id, day, "change", "", n + 1);
   const c = changeCtx(b), prompt = changePrompt(msg, c, day);
-  const out = await callClaude({ model: MODEL, system: system(str(b.coach, 20)), fast: true, maxTokens: 700, prompt });
+  const out = await callClaude({ model: MODEL, system: system(str(b.coach, 20)), fast: true, maxTokens: 1000, prompt });
   if (out.error) {
     await usageSet(user.id, day, "change", "", n);
-    return res.status(200).json({ fallback: true, reason: out.error === "budget" ? "budget" : "error", restant: CHANGES_PER_DAY - n });
+    return res.status(200).json({ fallback: true, reason: out.error === "budget" ? "budget" : "error", detail: [out.error, out.status, out.type].filter(Boolean).join(" "), restant: CHANGES_PER_DAY - n });
   }
   const restant = CHANGES_PER_DAY - n - 1, raw = parseJson(out.text);
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     console.error("coach: changement non conforme", out.stop, String(out.text || "").length);
-    return res.status(200).json({ fallback: true, reason: "invalid", restant });
+    return res.status(200).json({ fallback: true, reason: "invalid", detail: "réponse illisible " + (out.stop || ""), restant });
   }
   const source = [msg, c.avant ? c.avant.message : "", ...c.matieres, ...[...c.planning, ...c.seance, ...c.parties, ...c.arrets, ...c.faits].map((x) => x.titre), ...c.resultats].join("\n");
   const asked = Array.isArray(raw.actions) ? raw.actions.length : 0;
