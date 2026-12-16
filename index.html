@@ -3016,10 +3016,20 @@ function seanceOf(m, partiel, items) {
   if (lv) s.blocks = lighten(s.blocks, lv, () => false);
   // Les étapes promises pour aujourd'hui (ou un jour manqué depuis) entrent dans la séance, sans doublon.
   const same = (b, x) => (b.m || m) === x.m && (x.arrets ? b.kind === "arrets" : b.i === x.i);
-  const dueX = (c.plus || []).filter((x) => x.date <= TODAY && (x.arrets || x.i < ((planOf(x.m) || {}).blocks || []).length) && !s.blocks.some((b) => same(b, x)));
-  const ext = [...(c.extra && c.extra.day === TODAY ? c.extra.blocks : []), ...dueX.map((x) => x.arrets ? extraArrets(x.m, x.why) : extraBlock(x.m, x.i, x.why))];
-  s.blocks = [...s.blocks.filter((b) => !ext.some((x) => same(b, { m: x.m, i: x.i, arrets: x.kind === "arrets" }))), ...ext];
-  patchCoach(() => ({ extra: { day: TODAY, blocks: ext }, plus: (c.plus || []).filter((x) => x.date > TODAY) }));
+  const dueX = (c.plus || []).filter((x) => x.date <= TODAY && (x.arrets || x.i < ((planOf(x.m) || {}).blocks || []).length));
+  const ext = c.extra && c.extra.day === TODAY ? [...c.extra.blocks] : [], later = [], room = c.minutes || 60;
+  const fits = (l, b) => l.length < SDJ_MAX && (!l.length || l.reduce((t, x) => t + x.duree, 0) + b.duree <= room);
+  for (const x of dueX) {
+    const b = x.arrets ? extraArrets(x.m, x.why) : extraBlock(x.m, x.i, x.why);
+    if (fits(ext, b)) ext.push(b); else later.push({ ...x, date: isoIn(1) });
+  }
+  // Elles passent devant ; la séance automatique ne prend que le temps qui reste (rien si le jour est allégé).
+  if (ext.length) {
+    const auto = [];
+    s.blocks = s.blocks.filter((b) => { if (lv) return false; if (b.kind === "echauf") return true; if (ext.some((x) => same(b, { m: x.m, i: x.i, arrets: x.kind === "arrets" })) || !fits([...ext, ...auto], b)) return false; auto.push(b); return true; });
+  }
+  s.blocks = [...s.blocks.filter((b) => b.kind === "echauf"), ...ext, ...s.blocks.filter((b) => b.kind !== "echauf")];
+  patchCoach(() => ({ extra: { day: TODAY, blocks: ext }, plus: [...(c.plus || []).filter((x) => x.date > TODAY), ...later] }));
   patchCoach(() => ({ sdj: { ...s, day: TODAY, reprise, skip: [], fait: [] } }));
   return getCoach().sdj;
 }
@@ -3220,20 +3230,39 @@ function undoDone(id, setItems) {
   return patchCoach((c) => { if (dayEarned(c)) return {}; const days = { ...(c.days || {}) }; delete days[TODAY]; return { days }; });
 }
 
+const stepMin = (x) => { if (x.arrets) return SDJ_MIN.arrets; const a = avOf(x.m)[x.i]; return SDJ_MIN[!a || !a.st ? "neuf" : a.st === "ok" ? "froid" : "redo"]; };
+// Étapes ajoutées aujourd'hui : elles prennent la place d'autres étapes, pour rester dans 3 étapes et dans le temps du jour.
+// Ce qui sort est ajouté à la proposition, donc visible avant « Appliquer ».
+function makeRoom(actions, refs) {
+  const s = sdjToday(), add = actions.filter((a) => a.type === "ajouter" && a.date === TODAY && refs[a.cible] && refs[a.cible].m);
+  if (!s || !add.length || actions.some((a) => a.cible === "jour" && a.date === TODAY)) return actions;
+  const cap = getCoach().minutes || 60, gone = new Set(actions.filter((a) => a.type !== "ajouter").map((a) => a.cible.split(">")[0]));
+  const todo = Object.keys(refs).filter((r) => refs[r].block && !gone.has(r)).map((r) => [r, s.blocks.find((b) => b.id === refs[r].block)]).filter(([, b]) => b && b.kind !== "echauf");
+  let k = add.length, t = add.reduce((n, a) => n + stepMin(refs[a.cible]), 0);
+  const out = todo.filter(([, b]) => { if (k < SDJ_MAX && t + b.duree <= cap) { k++; t += b.duree; return false; } return true; });
+  return [...actions, ...out.map(([r]) => ({ type: "retirer", cible: r, date: TODAY, raison: `Pour tenir dans ${cap} min. Elle pourra revenir demain.` }))];
+}
+
 // Ce que le coach voit : 14 jours, échéances, séance, parties, derniers résultats. Les repères restent dans l'app.
 function changeContext(items, profile, avant) {
   const c = getCoach(), s = sdjToday(), end = isoIn(13), refs = {}, mats = profile.matieres || [];
   const reg = (l, arr, fn) => arr.map((x, k) => { const ref = l + (k + 1); const { target, ...row } = fn(x); refs[ref] = { ...row, ...target }; return { ref, ...row }; });
   const its = items.filter((i) => !i.done && i.date >= TODAY && (i.date <= end || isDeadline(i))).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 40);
   const planning = reg("T", [...its, ...(c.plus || []).filter((x) => x.date > TODAY)], (i) => i.titre
-    ? ({ date: i.date, type: "étape", matiere: i.m, titre: i.titre, target: { plus: i.id } })
+    ? ({ date: i.date, type: "étape", matiere: i.m, titre: i.titre, duree: stepMin(i), target: { plus: i.id } })
     : ({ date: i.date, type: i.type, matiere: i.matiere || "", titre: i.title, target: { item: i.id } }));
   const todo = s ? s.blocks.filter((b) => !blockDone(s, b) && !(s.skip || []).includes(b.id)) : [];
   const seance = reg("B", todo, (b) => ({ matiere: b.m || s.m, titre: b.titre, etat: b.duree + " min", target: { block: b.id } }));
   const ready = coachCourses().filter((m) => planReady(planOf(m)));
   const ps = ready.flatMap((m) => planOf(m).sec.map((x, i) => ({ m, i, t: x.t, a: avOf(m)[i] })));
-  const parties = reg("P", ps.slice(0, 60), (x) => ({ matiere: x.m, titre: `Partie ${x.i + 1} : ${x.t}`, etat: !x.a || !x.a.st ? "pas commencée" : `${x.a.st === "ok" ? "validée" : "à refaire"} ${x.a.pct} %`, target: { m: x.m, i: x.i } }));
-  const arrets = reg("A", ready.filter((m) => arretsOf(m).length >= 4), (m) => ({ matiere: m, titre: "Arrêts de " + m, target: { m, arrets: true } }));
+  // Les parties annoncées par le prof d'abord, puis celles à refaire : le coach les voit et les choisit en premier.
+  const prio = (x) => pinsOf(x.m).includes(x.i) ? 2 : x.a && x.a.st === "redo" ? 1 : 0;
+  const parties = reg("P", [...ps].sort((x, y) => prio(y) - prio(x)).slice(0, 60), (x) => {
+    const st = x.a && x.a.st;
+    return { matiere: x.m, titre: `Partie ${x.i + 1} : ${x.t}`, prio: prio(x), duree: SDJ_MIN[!st ? "neuf" : st === "ok" ? "froid" : "redo"],
+      etat: (prio(x) === 2 ? "annoncée par le prof, " : "") + (!st ? "pas commencée" : `${st === "ok" ? "validée" : "à refaire"}, ${x.a.pct} %`), target: { m: x.m, i: x.i } };
+  });
+  const arrets = reg("A", ready.filter((m) => arretsOf(m).length >= 4), (m) => ({ matiere: m, titre: "Arrêts de " + m, duree: SDJ_MIN.arrets, target: { m, arrets: true } }));
   const faits = reg("F", doneToday(items), (x) => ({ titre: x.titre, etat: x.etat, target: { undo: x.id } }));
   const resultats = [];
   for (const m of ready) {
@@ -3242,12 +3271,13 @@ function changeContext(items, profile, avant) {
   }
   ps.filter((x) => x.a && x.a.pct != null).sort((x, y) => (y.a.at || "").localeCompare(x.a.at || "")).slice(0, 6).forEach((x) => resultats.push(`Feuille blanche ${x.m}, partie ${x.i + 1}, le ${x.a.at} : ${x.a.pct} %`));
   const jours = Array.from({ length: 14 }, (_, k) => isoIn(k)).filter((d) => legerOf(d)).map((d) => ({ date: d, etat: legerOf(d) === 2 ? "pas de séance" : "séance allégée" }));
-  return { refs, body: { matieres: mats, planning, seance, parties, arrets, faits, resultats: resultats.slice(0, 12), jours, avant } };
+  return { refs, body: { minutes: c.minutes || 60, matieres: mats, planning, seance, parties, arrets, faits, resultats: resultats.slice(0, 12), jours, avant } };
 }
 const chgDay = (d) => d === TODAY ? "aujourd'hui" : d === isoIn(1) ? "demain" : longDate(d);
-function chgLabel(a, refs) {
+function chgLabel(a, refs, all) {
+  const own = (all || []).some((x) => x.type === "ajouter" && x.date === a.date && refs[x.cible] && refs[x.cible].m);
   const q = (r) => `«\u00a0${refs[r].titre}\u00a0»`, [x, y] = a.cible.split(">");
-  if (a.type === "alleger") return `Alléger la séance : ${chgDay(a.date)}, une seule étape`;
+  if (a.type === "alleger") return `Alléger la séance : ${chgDay(a.date)}, ${own ? "seulement les étapes ajoutées" : "une seule étape"}`;
   if (a.cible === "jour") return `Retirer la séance : ${chgDay(a.date)}, seul le minimum reste`;
   if (a.type === "retirer") return `Retirer ${q(x)}`;
   if (a.type === "decaler") return `Décaler ${q(x)} : ${chgDay(a.date)}`;
@@ -3280,7 +3310,8 @@ function applyChanges(actions, refs, items, setItems, ensure) {
     if (a.cible === "jour") {
       const lv = a.type === "alleger" ? 1 : 2;
       patchCoach((c) => ({ leger: { ...Object.fromEntries(Object.entries(c.leger || {}).filter(([d]) => d >= TODAY)), [a.date]: lv } }));
-      if (a.date === TODAY) blocks((bs, s) => lighten(bs, lv, (b) => blockDone(s, b) || (s.skip || []).includes(b.id)));
+      const own = actions.some((z) => z.type === "ajouter" && z.date === TODAY && refs[z.cible] && refs[z.cible].m);
+      if (a.date === TODAY) blocks((bs, s) => lighten(bs, own ? 2 : lv, (b) => blockDone(s, b) || (s.skip || []).includes(b.id)));
     } else if (a.type === "ajouter") {
       const ex = a.cible.match(/^(partiel|controle):(.+)$/);
       if (r && r.undo) { if (r.undo.startsWith("t:")) edit(r.undo.slice(2), { done: false, doneAt: null }); else undoDone(r.undo, setItems); }
@@ -3330,7 +3361,7 @@ function ChangeCard({ items, setItems, profile, mentor, coach, setCoach, active,
       if (d.limited) setErr(`Tes ${CHG_MAX} messages du jour sont utilisés. Ton planning reste en place, reviens demain.`);
       else if (d.fallback || !d.reponse) setErr(d.reason === "budget" ? "Le coach a atteint son plafond du mois. Ton planning reste en place." : "Le coach n'a pas pu répondre. Rien n'a changé. Réessaie." + (d.detail ? ` (${d.detail.trim()})` : ""));
       else {
-        const actions = (d.actions || []).filter((a) => chgKnown(a, ctx.refs));
+        const actions = makeRoom((d.actions || []).filter((a) => chgKnown(a, ctx.refs)), ctx.refs);
         before.current = null;
         setRep({ q, reponse: d.reponse, actions, refs: ctx.refs, st: actions.length ? "propose" : "" }); setText("");
       }
@@ -3353,7 +3384,7 @@ function ChangeCard({ items, setItems, profile, mentor, coach, setCoach, active,
     ${rep && html`<div class="ask-reply" role="status" id="chg-rep">
       <p class="ask-q">${rep.q}</p>
       <p class="ask-a"><strong>${mentor.name}.</strong> ${rep.reponse}</p>
-      ${rep.actions.length > 0 && html`<ul class="chg-l">${rep.actions.map((a, i) => html`<li key=${i}>${chgLabel(a, rep.refs)}${a.raison && html`<span>${a.raison}</span>`}</li>`)}</ul>`}
+      ${rep.actions.length > 0 && html`<ul class="chg-l">${rep.actions.map((a, i) => html`<li key=${i}>${chgLabel(a, rep.refs, rep.actions)}${a.raison && html`<span>${a.raison}</span>`}</li>`)}</ul>`}
       ${rep.st === "propose" && html`<div class="cb-btns" style=${{ marginTop: 0 }}><button type="button" id="chg-apply" class="cb-btn cb-gold" onClick=${apply}>Appliquer</button>
         <button type="button" id="chg-cancel" class="cb-btn cb-line" onClick=${cancel}>Annuler</button></div>`}
       ${rep.st === "applique" && html`<p class="sec-meta" id="chg-ok" style=${{ margin: 0 }}>C'est appliqué. <button type="button" id="chg-undo" class="ask-link tap" onClick=${cancel}>Annuler</button></p>`}
