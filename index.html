@@ -3328,7 +3328,7 @@ function ChangeCard({ items, setItems, profile, mentor, coach, setCoach, active,
       const d = await coachApi({ action: "change", message: q, coach: mentor.id, ...ctx.body });
       keepLeft(d.restant);
       if (d.limited) setErr(`Tes ${CHG_MAX} messages du jour sont utilisés. Ton planning reste en place, reviens demain.`);
-      else if (d.fallback || !d.reponse) setErr(d.reason === "budget" ? "Le coach a atteint son plafond du mois. Ton planning reste en place." : "Le coach n'a pas pu répondre. Rien n'a changé. Réessaie.");
+      else if (d.fallback || !d.reponse) setErr(d.reason === "budget" ? "Le coach a atteint son plafond du mois. Ton planning reste en place." : "Le coach n'a pas pu répondre. Rien n'a changé. Réessaie." + (d.detail ? ` (${d.detail.trim()})` : ""));
       else {
         const actions = (d.actions || []).filter((a) => chgKnown(a, ctx.refs));
         before.current = null;
