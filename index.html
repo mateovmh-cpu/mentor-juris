@@ -523,6 +523,18 @@
   .cp-bubble::before { content: ""; position: absolute; left: -7px; top: 22px; width: 12px; height: 12px; background: var(--panel); border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); transform: rotate(45deg); }
   @media (max-width: 420px) { .cp-bubble { font-size: 14px; padding: 12px; } }
   @keyframes cpIn { from { opacity: 0; } }
+  .hq { display: grid; gap: 10px; } .hq .st-chip { width: 100%; text-align: left; border-radius: 12px; padding: 12px 16px; min-height: 52px; }
+  .me-h { margin: 0 0 14px; } .me-l { margin: 12px 0 0; font-size: 15px; line-height: 1.55; } .me-l b { font-weight: 600; }
+  .me { display: grid; gap: 16px; max-width: 720px; width: 100%; margin: 0 auto; }
+  .hb { display: grid; gap: 14px; margin: 18px 0 0; } .hb h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+  .hb-g { display: grid; gap: 8px; } .hb-r { display: grid; grid-template-columns: 104px minmax(0, 1fr) 46px; gap: 10px; align-items: center; font-size: 14px; }
+  .hb-r.lg { grid-template-columns: minmax(0, 1fr) 46px; } .hb-r.lg .hb-n { grid-column: 1 / -1; }
+  .hb-t { height: 14px; background: var(--panel-2); border-radius: 0 4px 4px 0; overflow: hidden; } .hb-t i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #8a94a8; } .hb-t i.or { background: var(--brass); }
+  .hb-v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .src { margin: 16px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); } .src a, .me-l a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .ut { list-style: none; margin: 16px 0 0; padding: 0; } .ut li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+  .ut b { display: block; font-weight: 600; } .ut-d { display: flex; gap: 4px; margin-top: 8px; } .ut-d i { width: 22px; height: 6px; border-radius: 3px; background: var(--panel-2); } .ut-d i.on { background: var(--brass); }
+  .cp-ton { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
   .cp-hint { margin: 0; padding: 20px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 16px; }
   .cp-mute { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 13.5px; cursor: pointer; }
   .cp-mute:hover { color: var(--text); border-color: var(--line-2); }
@@ -802,15 +814,15 @@ const EXAMPLE_RESOLUTION = {
 // Les trois coachs. Portraits, voix et animation : assets/coachs/coachs.json.
 const MENTORS = {
   marlowe: {
-    id: "marlowe", name: "Professeur Marlowe", short: "Marlowe", initial: "M", tu: true,
+    id: "marlowe", name: "Professeur Marlowe", short: "Marlowe", initial: "M", tu: true, ton: "direct et strict",
     prompt: "Tu es le Professeur Marlowe, mentor juridique exigeant formé à Harvard, qui coache un étudiant français en droit. Tu tutoies. Ton strict et sec, jamais encourageant : phrases à l'impératif de 12 mots au plus, aucun compliment, aucun « super », « bravo » ni « n'hésite pas », aucun point d'exclamation.",
   },
   ines: {
-    id: "ines", name: "Inès", short: "Inès", initial: "I", tu: true,
-    prompt: "Tu es Inès, mentor juridique calme qui coache un étudiant français en droit. Tu tutoies. Pour chaque consigne, tu expliques le pourquoi en une phrase. Phrases de 15 mots au plus, aucun point d'exclamation.",
+    id: "ines", name: "Inès", short: "Inès", initial: "I", tu: true, ton: "encourageant, explique le pourquoi",
+    prompt: "Tu es Inès, mentor juridique calme et encourageante qui coache un étudiant français en droit. Tu tutoies. Pour chaque consigne, tu expliques le pourquoi en une phrase. Tu encourages seulement à partir d'un fait réel de son travail, jamais d'un fait supposé. Phrases de 15 mots au plus, aucun point d'exclamation.",
   },
   victor: {
-    id: "victor", name: "Victor", short: "Victor", initial: "V", tu: true,
+    id: "victor", name: "Victor", short: "Victor", initial: "V", tu: true, ton: "rapide, par défis",
     prompt: "Tu es Victor, mentor juridique rapide qui coache un étudiant français en droit. Tu tutoies. Tu présentes chaque consigne comme un défi chronométré, en phrases très courtes. Un point d'exclamation au plus par message.",
   },
 };
@@ -1866,7 +1878,7 @@ function TopBar({ page, setPage, profile, coach, acct, setAcct, onProfile, onRes
       </nav>
       <span class="cb-streak" aria-label=${`Série : ${plural(n, "jour")}`}><span class="l">Série : ${plural(n, "jour")}</span><span class="s" aria-hidden="true">${n} j</span></span>
       <button type="button" id="acct-btn" class="tb-av" onClick=${() => setAcct(!acct)} aria-expanded=${acct} aria-controls="acct-pop" aria-label="Mon compte">${ini}</button>
-      ${acct && html`<${AccountPopover} profile=${profile} onProfile=${onProfile} onReset=${onReset} onCoach=${onCoach} onClose=${() => setAcct(false)} />`}
+      ${acct && html`<${AccountPopover} setPage=${setPage} profile=${profile} onProfile=${onProfile} onReset=${onReset} onCoach=${onCoach} onClose=${() => setAcct(false)} />`}
     </div>
   </header>`;
 }
@@ -1880,7 +1892,7 @@ function BottomNav({ page, setPage }) {
   </nav>`;
 }
 
-function AccountPopover({ profile, onProfile, onReset, onCoach, onClose }) {
+function AccountPopover({ setPage, profile, onProfile, onReset, onCoach, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
     const prev = document.activeElement;
@@ -1900,6 +1912,7 @@ function AccountPopover({ profile, onProfile, onReset, onCoach, onClose }) {
     <div class="pop-coaches" aria-labelledby="pop-coach-l">
       <p class="pop-coach" style=${{ cursor: "default", margin: 0 }}><${CoachAv} m=${cm} size=${28} /><span>${cm.name}</span></p>
       <button type="button" id="pop-change" class="cb-btn cb-line" style=${{ minHeight: "44px", width: "100%" }} onClick=${() => { onClose(); onCoach(); }}>Changer de coach</button>
+      <button type="button" id="pop-methode" class="cb-btn cb-line" style=${{ minHeight: "44px", width: "100%" }} onClick=${() => { onClose(); setPage("methode"); }}>${profilOf(profile.hab) ? `Ma méthode : ${PROFILS[profilOf(profile.hab).k].nom}` : "Ma méthode"}</button>
     </div>
     <div class="pop-acct"><${AccountPanel} onReset=${() => { onClose(); onReset(); }} /></div>
   </div>`;
@@ -2178,6 +2191,9 @@ function MatieresCard({ profile, items, coach, setPage }) {
 function coachLine(m, active, partiel, missed) {
   if (!active) return say(m, "Ajoute ton cours. Je prépare ensuite ton programme jusqu'au partiel.", "Ajoutez votre cours. Je prépare ensuite votre programme jusqu'au partiel.");
   const due = partiel ? `Partiel de ${active} ${jLabel(diffDays(TODAY, partiel.date))}. ` : "";
+  const h = habOf();
+  if (missed > 0 && h.cadre === "souple") return due + "On reprend aujourd'hui, sans tout rattraper.";
+  if (m.id === "ines" && !missed && coachStreak(getCoach()) >= 2) return due + `${coachStreak(getCoach())} jours de suite : ta régularité tient. Continue avec la séance du jour.`;
   if (missed > 0) return due + say(m, `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} cette semaine. Rattrape aujourd'hui.`, `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} cette semaine. Rattrapez aujourd'hui.`);
   return due + say(m, "Commence par la priorité.", "Commencez par la priorité.");
 }
@@ -2216,6 +2232,7 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
             <${TaskList} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} active=${active} />`}
         <${DayCard} profile=${profile} items=${items} setItems=${setItems} coach=${coach} setCoach=${setCoach} />
         <${ChangeCard} items=${items} setItems=${setItems} profile=${profile} mentor=${m} coach=${coach} setCoach=${setCoach} active=${active} partiel=${partiel} />
+        <${MethodeNudge} profile=${profile} coach=${coach} setCoach=${setCoach} setPage=${setPage} />
         <${AfterPartiel} items=${items} />
       </div>
       <div class="dash-col">
@@ -2704,16 +2721,27 @@ function avNext(m) {
   const p = planOf(m);
   if (!planReady(p)) return null;
   const a = avOf(m);
-  const due = p.blocks.map((_, i) => i).filter((i) => a[i] && a[i].nx && a[i].nx <= TODAY && a[i].at !== TODAY).sort((x, y) => a[x].nx.localeCompare(a[y].nx) || x - y);
+  const due = p.blocks.map((_, i) => i).filter((i) => a[i] && a[i].nx && a[i].nx <= TODAY && a[i].at !== TODAY && !isReserved(m, i)).sort((x, y) => a[x].nx.localeCompare(a[y].nx) || x - y);
   if (due.length) return { i: due[0], mode: a[due[0]].st === "ok" ? "froid" : "redo" };
-  const i = p.blocks.findIndex((_, k) => !a[k] || (a[k].st !== "ok" && a[k].at !== TODAY));
-  return i >= 0 ? { i, mode: a[i] ? "redo" : "new" } : null;
+  const i = p.blocks.findIndex((_, k) => !isReserved(m, k) && (!a[k] || (a[k].st !== "ok" && a[k].at !== TODAY)));
+  return i >= 0 ? { i, mode: a[i] && a[i].st ? "redo" : "new" } : null;
 }
 const FB_MARK = { oui: "Retrouvé", partiel: "Partiel", non: "Manqué" };
 const FICHE_LABEL = { definition: "Définition", regle: "Règle", condition: "Condition", exception: "Exception", arret: "Arrêt", idee: "" };
 // Texte copié d'un PDF : recolle les lignes coupées au milieu d'une phrase, garde les vrais paragraphes et les puces.
 const reflow = (t) => String(t || "").replace(/\r/g, "").replace(/([^\n.:;!?»])\n(?=[a-zà-ÿœ0-9(«"'’,—–-])/g, "$1 ").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
 
+// Feuille blanche corrigée : enregistre le % de points retrouvés et la date du prochain passage.
+function saveSheet(m, i, points, d, froid) {
+  const pct = Math.round((100 * d.points.reduce((t, x) => t + (x === "oui" ? 1 : x === "partiel" ? 0.5 : 0), 0)) / d.points.length);
+  const ok = pct >= AV_PASS;
+  const miss = points.filter((_, k) => d.points[k] !== "oui");
+  patchAv(m, i, (c) => {
+    const k = ok ? (froid ? (c.k || 0) + 1 : 0) : 0;
+    return { g: (c.g || 0) + 1, st: ok ? "ok" : "redo", pct, prev: c.pct != null && c.at !== TODAY ? c.pct : c.prev, at: TODAY, k, miss, nx: isoAfter(TODAY, ok ? AV_GAPS[Math.min(k, AV_GAPS.length - 1)] : 1) };
+  });
+  return { pct, ok };
+}
 function CoursFlow({ m, profile, setCoach, onDone }) {
   usePlan();
   const coach = coachOf(profile);
@@ -2782,13 +2810,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     try { d = await coachApi({ action: "feuille", course: m, coach: coach.id, titre: sec.t, points, texte, feuille: S.sheet }); } catch (e) {}
     setBusy(false);
     if (!d || !Array.isArray(d.points)) return fail(d);
-    const pct = Math.round((100 * d.points.reduce((t, x) => t + (x === "oui" ? 1 : x === "partiel" ? 0.5 : 0), 0)) / d.points.length);
-    const ok = pct >= AV_PASS;
-    const miss = points.filter((_, k) => d.points[k] !== "oui");
-    patchAv(m, i, (c) => {
-      const k = ok ? (froid ? (c.k || 0) + 1 : 0) : 0;
-      return { g: (c.g || 0) + 1, st: ok ? "ok" : "redo", pct, prev: c.pct != null && c.at !== TODAY ? c.pct : c.prev, at: TODAY, k, miss, nx: isoAfter(TODAY, ok ? AV_GAPS[Math.min(k, AV_GAPS.length - 1)] : 1) };
-    });
+    const { pct, ok } = saveSheet(m, i, points, d, froid);
     setCoachDays();
     track("partie_feuille", `${pct}`);
     up({ phase: "fres", fres: { ...d, pct, ok, pts: points } });
@@ -2884,12 +2906,12 @@ function AvanceCard({ m, setPage, compact }) {
       <div class="bar" aria-hidden="true" style=${{ marginTop: "10px" }}><i style=${{ width: (n ? Math.round((100 * d) / n) : 0) + "%" }}></i></div>
       ${nx ? html`<p class="av-next">${nx.mode === "froid" ? "Rappel à froid · " : nx.mode === "redo" ? "À refaire · " : ""}Partie ${nx.i + 1} : ${(p.sec[nx.i] || {}).t || ""}</p>
         <div class="cb-btns one"><button type="button" class=${"cb-btn " + (compact ? "cb-line" : "cb-gold")} onClick=${() => { AV.m = m; setPage("avance"); }}>${nx.mode === "froid" ? "Faire le rappel à froid" : d || nx.mode === "redo" ? "Continuer" : "Commencer la partie 1"}</button></div>`
-        : (() => { const a = avOf(m), redo = p.blocks.map((_, i) => i).filter((i) => a[i] && a[i].st !== "ok");
+        : (() => { const a = avOf(m), redo = p.blocks.map((_, i) => i).filter((i) => a[i] && a[i].st === "redo");
           return html`<p class="av-next">${redo.length ? `Pour aujourd'hui, c'est fait. Demain : ${redo.length > 1 ? "parties" : "partie"} ${redo.map((i) => i + 1).join(", ")} à refaire.` : "Tout est validé. Les rappels à froid reviendront à leur date."}</p>`; })()}`;
   if (compact) return html`<div class="av-in"><p class="cb-label">AVANCÉE DANS LE COURS</p>${body}
     ${planReady(p) && html`<details class="qz-det" style=${{ marginTop: "12px" }}><summary>Les ${n} parties · épingle celles que ton prof a annoncées</summary>
       <ul class="pl-list">${p.blocks.map((_, i) => { const x = avOf(m)[i]; return html`<li key=${i}>
-        <div class="t">${i + 1}. ${(p.sec[i] || {}).t || "Partie " + (i + 1)}<span>${!x ? "Pas commencée" : x.st === "ok" ? `Validée · ${x.pct} %` : `À refaire · ${x.pct} %`}</span></div>
+        <div class="t">${i + 1}. ${(p.sec[i] || {}).t || "Partie " + (i + 1)}<span>${!x ? "Pas commencée" : !x.st ? "Commencée, pas terminée" : x.st === "ok" ? `Validée · ${x.pct} %` : `À refaire · ${x.pct} %`}</span></div>
         <${PinBtn} m=${m} i=${i} onChange=${() => setTick((t) => t + 1)} />
       </li>`; })}</ul>
     </details>`}</div>`;
@@ -2906,6 +2928,7 @@ function AvanceCard({ m, setPage, compact }) {
 //   sinon  : partie à refaire > rappel à 16 ou 30 jours > autres rappels (3 par jour au plus) > partie suivante > arrêts dus.
 //   rien de dû : consolidation (arrêts ou QCM), ou repos.
 const SDJ_MAX = 3, SDJ_RAPPELS = 3;
+const sdjMax = () => habOf().dur === "courte" ? 2 : SDJ_MAX; // séances courtes : deux étapes au plus
 const SDJ_MIN = { echauf: 3, neuf: 25, redo: 15, froid: 10, arrets: 15, examen: 60 };
 // Poids d'une partie : ses points clés et les arrêts qu'elle cite.
 const partWeight = (p, i, m) => ((p.sec[i] || {}).p || []).length + ((p.jp && p.jp[i]) || []).length + (m && pinsOf(m).includes(i) ? 10 : 0);
@@ -2935,11 +2958,12 @@ function composeSeance(m, partiel, day, assumeDone, minutes) {
   froid.sort((x, y) => ((a[y].k || 0) >= 2) - ((a[x].k || 0) >= 2) || partWeight(p, y, m) - partWeight(p, x, m) || a[x].nx.localeCompare(a[y].nx));
   // Partie suivante : d'abord une partie épinglée « ça tombe » pas encore commencée, sinon la suivante dans l'ordre.
   const pins = pinsOf(m);
-  const neufPin = pins.filter((i) => i < n && !a[i] && !doneToday(i) && !isHeld(m, { i }, day)).sort((x, y) => x - y)[0];
-  const neuf = neufPin != null ? neufPin : p.blocks.findIndex((_, i) => !a[i] && !doneToday(i) && !isHeld(m, { i }, day));
+  // Sans feuille blanche corrigée (pas de st), la partie n'est pas faite : quittée après les questions, elle revient.
+  const neufPin = pins.filter((i) => i < n && !(a[i] || {}).st && !doneToday(i) && !isHeld(m, { i }, day)).sort((x, y) => x - y)[0];
+  const neuf = neufPin != null ? neufPin : p.blocks.findIndex((_, i) => !(a[i] || {}).st && !doneToday(i) && !isHeld(m, { i }, day));
   const nArr = isHeld(m, { kind: "arrets" }, day) ? 0 : arretsDue(m, day);
   const B = [];
-  const add = (b) => { if (B.length < SDJ_MAX && !isHeld(m, b, day)) B.push(b); };
+  const add = (b) => { if (B.length < sdjMax() && !isHeld(m, b, day)) B.push(b); };
   const bRedo = (i) => ({ kind: "redo", i, titre: `Reprends la partie ${i + 1} : les points manqués`, sub: title(i), why: `Ta feuille blanche du ${dayNum(a[i].at)} : ${a[i].pct} % des points clés. On ne reprend que ce qui manquait.` });
   const bFroid = (i) => ({ kind: "froid", i, titre: `Rappel à froid de la partie ${i + 1}, sans relire`, sub: title(i), why: `Validée le ${dayNum(a[i].at)}. ${["3", "7", "16", "30"][Math.min(a[i].k || 0, 3)]} jours plus tard, on vérifie que c'est resté.` });
   const bNeuf = (i) => ({ kind: "neuf", i, titre: `Partie ${i + 1} : lis, réponds, puis feuille blanche`, sub: title(i), why: pins.includes(i) ? "Ton prof a dit que ça tombe : on la passe devant." : i === 0 ? "Première partie de ton cours." : `${avDone(m)} ${avDone(m) > 1 ? "parties validées" : "partie validée"} sur ${n}. On avance.` });
@@ -3003,7 +3027,7 @@ function seanceOf(m, partiel, items) {
   const others = coachCourses().filter((x) => x !== m && planReady(planOf(x)) && !over(x))
     .map((x) => [x, nextPartiel(x, items || [])]).sort((a, b) => (a[1] ? a[1].date : "9999").localeCompare(b[1] ? b[1].date : "9999"));
   for (const [x, px] of others) {
-    if (main().length >= (reprise ? 2 : SDJ_MAX)) break;
+    if (main().length >= (reprise ? 2 : sdjMax())) break;
     const o = composeSeance(x, px, TODAY);
     const b = o && o.blocks.find((y) => y.kind !== "echauf" && y.kind !== "examen");
     if (!b) continue;
@@ -3018,7 +3042,7 @@ function seanceOf(m, partiel, items) {
   const same = (b, x) => (b.m || m) === x.m && (x.arrets ? b.kind === "arrets" : b.i === x.i);
   const dueX = (c.plus || []).filter((x) => x.date <= TODAY && (x.arrets || x.i < ((planOf(x.m) || {}).blocks || []).length));
   const ext = c.extra && c.extra.day === TODAY ? [...c.extra.blocks] : [], later = [], room = c.minutes || 60;
-  const fits = (l, b) => l.length < SDJ_MAX && (!l.length || l.reduce((t, x) => t + x.duree, 0) + b.duree <= room);
+  const fits = (l, b) => l.length < sdjMax() && (!l.length || l.reduce((t, x) => t + x.duree, 0) + b.duree <= room);
   for (const x of dueX) {
     const b = x.arrets ? extraArrets(x.m, x.why) : extraBlock(x.m, x.i, x.why);
     if (fits(ext, b)) ext.push(b); else later.push({ ...x, date: isoIn(1) });
@@ -3051,7 +3075,7 @@ function AfterPartiel({ items }) {
     return html`<section key=${x.id} class="dash-card" aria-labelledby=${"ap-" + x.id}>
       <p class="cb-label" id=${"ap-" + x.id}>PARTIEL PASSÉ · ${x.matiere.toUpperCase()}</p>
       <p class="cb-h2" style=${{ marginTop: "8px" }}>${ko.length ? `${plural(ko.length, "partie")} non ${ko.length > 1 ? "validées" : "validée"} sur ${p.blocks.length}.` : `Les ${p.blocks.length} parties étaient validées.`}</p>
-      ${ko.length > 0 && html`<ul class="pl-list">${ko.map((i) => html`<li key=${i}><div class="t">${i + 1}. ${(p.sec[i] || {}).t || "Partie " + (i + 1)}<span>${a[i] ? `À refaire · ${a[i].pct} %` : "Jamais travaillée"}</span></div></li>`)}</ul>
+      ${ko.length > 0 && html`<ul class="pl-list">${ko.map((i) => html`<li key=${i}><div class="t">${i + 1}. ${(p.sec[i] || {}).t || "Partie " + (i + 1)}<span>${a[i] && a[i].st ? `À refaire · ${a[i].pct} %` : a[i] ? "Commencée, pas terminée" : "Jamais travaillée"}</span></div></li>`)}</ul>
         <p class="sec-meta">Garde cette liste : c'est ce qu'il faudra reprendre en premier si tu passes le rattrapage.</p>`}
     </section>`;
   })}`;
@@ -3072,7 +3096,7 @@ function ReprisePanel({ coach, setCoach }) {
     }));
   };
   return html`<div class="rp">
-    <p class="cb-order">${plural(n, "jour")} sans séance.</p>
+    <p class="cb-order">${habOf().cadre === "souple" ? "On reprend là où tu en étais." : `${plural(n, "jour")} sans séance.`}</p>
     <p class="cb-detail">On ne rattrape pas tout. Je recalcule une séance courte à partir de ce qui compte le plus.</p>
     <p class="cb-label" style=${{ marginTop: "18px" }} id="rp-q">POURQUOI ? (FACULTATIF)</p>
     <div class="st-chips" role="group" aria-labelledby="rp-q" style=${{ marginTop: "8px" }}>
@@ -3141,6 +3165,7 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
       : html`<p class="cb-order" id="cb-order">${b0.titre}.</p>
         <p class="cb-detail">${b0.why}</p>`}
     ${SDJ_REGIME[s.regime] && !allDone && html`<p class="cb-note">${SDJ_REGIME[s.regime]}</p>`}
+    ${cur === 0 && OFF_TIP[habOf().off] && html`<p class="cb-note" id="sdj-tip">${OFF_TIP[habOf().off]}</p>`}
     ${legerOf(TODAY) === 1 && !allDone && html`<p class="cb-note">Séance allégée : l'essentiel, rien de plus.</p>`}
     ${s.reprise && !legerOf(TODAY) && !allDone && html`<p class="cb-note">Séance de reprise : deux étapes au plus, on repart de l'essentiel.</p>`}
     ${coach.shortened === TODAY && html`<p class="cb-note">Trois fois « pas eu le temps » : je passe ta séance à ${coach.minutes} min par jour. Tu peux la remonter en dessous.</p>`}
@@ -3169,7 +3194,7 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
 // .extra { day, blocks } étapes ajoutées aujourd'hui, .plus [{ id, date, m, i | arrets, titre, why }] étapes promises à un autre jour, .min minimum du jour.
 const CHG_MAX = 20;
 const holdKey = (m, b) => m + "|" + (b.i != null ? b.i : b.kind);
-const isHeld = (m, b, day) => { const d = (getCoach().hold || {})[holdKey(m, b)]; return !!d && d > day; };
+const isHeld = (m, b, day) => { if (b.i != null && isReserved(m, b.i)) return true; const d = (getCoach().hold || {})[holdKey(m, b)]; return !!d && d > day; };
 const legerOf = (day) => (getCoach().leger || {})[day] || 0;
 // Séance allégée : une seule étape, 25 minutes au plus si possible. Jour sans séance : seul le minimum reste.
 function lighten(blocks, level, isDone) {
@@ -3239,7 +3264,7 @@ function makeRoom(actions, refs) {
   const cap = getCoach().minutes || 60, gone = new Set(actions.filter((a) => a.type !== "ajouter").map((a) => a.cible.split(">")[0]));
   const todo = Object.keys(refs).filter((r) => refs[r].block && !gone.has(r)).map((r) => [r, s.blocks.find((b) => b.id === refs[r].block)]).filter(([, b]) => b && b.kind !== "echauf");
   let k = add.length, t = add.reduce((n, a) => n + stepMin(refs[a.cible]), 0);
-  const out = todo.filter(([, b]) => { if (k < SDJ_MAX && t + b.duree <= cap) { k++; t += b.duree; return false; } return true; });
+  const out = todo.filter(([, b]) => { if (k < sdjMax() && t + b.duree <= cap) { k++; t += b.duree; return false; } return true; });
   return [...actions, ...out.map(([r]) => ({ type: "retirer", cible: r, date: TODAY, raison: `Pour tenir dans ${cap} min. Elle pourra revenir demain.` }))];
 }
 
@@ -3254,7 +3279,7 @@ function changeContext(items, profile, avant) {
   const todo = s ? s.blocks.filter((b) => !blockDone(s, b) && !(s.skip || []).includes(b.id)) : [];
   const seance = reg("B", todo, (b) => ({ matiere: b.m || s.m, titre: b.titre, etat: b.duree + " min", target: { block: b.id } }));
   const ready = coachCourses().filter((m) => planReady(planOf(m)));
-  const ps = ready.flatMap((m) => planOf(m).sec.map((x, i) => ({ m, i, t: x.t, a: avOf(m)[i] })));
+  const ps = ready.flatMap((m) => planOf(m).sec.map((x, i) => ({ m, i, t: x.t, a: avOf(m)[i] }))).filter((x) => !isReserved(x.m, x.i));
   // Les parties annoncées par le prof d'abord, puis celles à refaire : le coach les voit et les choisit en premier.
   const prio = (x) => pinsOf(x.m).includes(x.i) ? 2 : x.a && x.a.st === "redo" ? 1 : 0;
   const parties = reg("P", [...ps].sort((x, y) => prio(y) - prio(x)).slice(0, 60), (x) => {
@@ -3527,6 +3552,8 @@ function ArretsPage({ profile, setPage }) {
 
 /* ---- Outils ---- */
 const TOOLS = [
+  { id: "methode", label: "Ma méthode", desc: "Ton profil, tes réglages et la comparaison de deux méthodes." },
+  { id: "science", label: "Ce que dit la science", desc: "Trois études, des chiffres simples et leurs sources." },
   { id: "quiz", label: "Quiz de niveau", desc: "10 à 40 questions tirées de ton cours, pour mesurer où tu en es." },
   { id: "fiches", label: "Fiches d'arrêt", desc: "Colle un arrêt ou tes notes : la fiche structurée, prête à réviser." },
   { id: "cas", label: "Cas pratiques", desc: "Soumets un cas : résolution selon le syllogisme attendu en examen." },
@@ -4077,6 +4104,9 @@ function App({ profile, onProfile, onReset }) {
     body = html`<div>
       <div class="tool-head"><button type="button" id="tool-back" class="st-link" style=${{ textDecoration: "none" }} onClick=${() => setPage("outils")}>← Outils</button></div>
       <main id="main" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 pb-16 flex flex-col gap-6" aria-label=${tool ? tool.label : ""}>
+        ${page === "methode" && html`<${MethodePage} profile=${profile} onProfile=${onProfile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} />`}
+        ${page === "compare" && html`<${CmpPage} profile=${profile} coach=${coach} setCoach=${setCoach} setPage=${setPage} />`}
+        ${page === "science" && html`<${SciencePage} />`}
         ${page === "fiches" && html`<${FichesArrêt} sample=${null} />`}
         ${page === "cas" && html`<${CasPratiques} sample=${null} />`}
         ${page === "notes" && html`<${NotesCours} sample=${null} />`}
@@ -4198,8 +4228,6 @@ const SUGGESTIONS = {
   "Prépa CRFPA": ["Note de synthèse", "Grand oral", "Procédure civile", "Procédure pénale", "Droit des obligations", "Libertés fondamentales", "Droit des sociétés"],
   "Autre": []
 };
-const OBJECTIFS = ["Avoir la moyenne (10)", "Avoir 12", "Avoir 14", "Avoir 16 et plus"];
-const RYTHMES = ["Moins de 30 min", "30 min à 1 h", "1 h à 2 h", "2 h à 3 h", "Plus de 3 h"];
 // Plafond de minutes par jour : la borne haute de la réponse (0 si pas de plafond : « Plus de 3 h », « 1 h ou plus », vide).
 const rythmeMax = (r) => {
   const s = String(r || "");
@@ -4697,7 +4725,7 @@ function OChip({ on, onClick, children }) {
 
 function applyProfileContext(p) {
   const bits = [p.prenom && `prénom ${p.prenom}`, p.fac && `fac : ${p.fac}`, p.niveau && `niveau ${p.niveau}`, p.matieres.length && `matières : ${p.matieres.join(", ")}`].filter(Boolean).join(", ");
-  const ctx = ` Contexte de l'étudiant : ${bits}.${p.ressenti ? ` Niveau ressenti : ${p.ressenti}.` : ""}${p.objectif ? ` Objectif : ${p.objectif}.` : ""}${p.rythme ? ` Temps de révision par jour : ${p.rythme}.` : ""}${p.prenom ? " Appelle-le par son prénom." : ""} Adapte l'exigence à son niveau.` + coursContext() + testContext();
+  const ctx = ` Contexte de l'étudiant : ${bits}.${p.ressenti ? ` Niveau ressenti : ${p.ressenti}.` : ""}${p.objectif ? ` Objectif : ${p.objectif}.` : ""}${p.rythme ? ` Temps de révision par jour : ${p.rythme}.` : ""}${(p.hab || {}).cadre ? ` Cadre souhaité : ${p.hab.cadre}.` : ""}${p.prenom ? " Appelle-le par son prénom." : ""} Adapte l'exigence à son niveau.` + coursContext() + testContext();
   for (const m of Object.values(MENTORS)) {
     if (!m.prompt) continue;
     if (m.base === undefined) m.base = m.prompt;
@@ -4706,7 +4734,6 @@ function applyProfileContext(p) {
 }
 
 const ANNEES = ["L1", "L2", "L3", "M1", "M2", "CRFPA"];
-const RESSENTIS = ["Je découvre le cours", "J'ai les bases", "Je maîtrise presque tout"];
 /* ---- Choix du coach : portrait, bonjour animé, voix, bulle ---- */
 const COACH_DIR = "/assets/coachs/";
 let coachsData = null;
@@ -4802,7 +4829,7 @@ function CoachPicker({ initial, onChoose, onBack, title, sub, top }) {
     ${err ? html`<p class="st-err" role="alert">Impossible de charger les coachs. Recharge la page.</p>`
       : !data ? html`<p class="st-sub" role="status">Chargement des coachs</p>`
       : html`<${React.Fragment}>
-        ${cur ? html`<${CoachStage} key=${cur.id + ":" + play} c=${cur} bonjour=${data.bonjour || {}} play=${play} muted=${() => muteRef.current} audioRef=${audioRef} />`
+        ${cur ? html`<${CoachStage} key=${cur.id + ":" + play} c=${cur} bonjour=${data.bonjour || {}} play=${play} muted=${() => muteRef.current} audioRef=${audioRef} /><p class="cp-ton">Ton : ${MENTORS[cur.id].ton}</p>`
           : html`<p class="cp-hint">Touche un coach pour l'entendre se présenter.</p>`}
         <div class="cp-grid" role="group" aria-label="Coachs">
           ${list.map((c) => html`<div key=${c.id} class="cp-col">
@@ -4819,20 +4846,336 @@ function CoachPicker({ initial, onChoose, onBack, title, sub, top }) {
   </div>`;
 }
 
+/* ---- Méthode : habitudes, profil, comparaison, science ---- */
+// Habitudes et caractère, déclarés par l'étudiant (profile.hab). Une question par écran.
+const HAB_Q = [
+  { k: "met", multi: true, h: "Quand tu révises, tu fais quoi ?", sub: "Plusieurs réponses possibles. Dis ce que tu fais vraiment.",
+    opts: [["relire", "Je relis mon cours"], ["surligner", "Je surligne"], ["ficher", "Je fais des fiches"], ["tester", "Je me teste sans le cours"]] },
+  { k: "ryt", h: "Tu révises plutôt quand ?", opts: [["avance", "À l'avance, presque chaque jour"], ["coups", "Par à-coups, sans régularité"], ["derniere", "Surtout la dernière semaine"]] },
+  { k: "cadre", h: "Quel cadre te convient ?", sub: "Il règle les relances affichées dans l'app.", opts: [["strict", "Strict : rappelle-moi ce que j'ai manqué"], ["souple", "Souple : on reprend sans insister"]] },
+  { k: "dur", h: "Des séances courtes ou longues ?", sub: "Toujours dans le temps que tu as par jour.", opts: [["courte", "Courtes : 2 étapes au plus"], ["longue", "Longues : jusqu'à 3 étapes"]] },
+  { k: "off", h: "Qu'est-ce qui te fait décrocher ?", sub: "Le coach t'affichera un conseil avant de commencer.", opts: [["tel", "Mon téléphone"], ["debut", "Je ne sais pas par où commencer"], ["fatigue", "La fatigue"], ["rate", "Quand je rate un exercice"], ["ennui", "L'ennui"]] },
+];
+const OFF_TIP = {
+  tel: "Avant de commencer : pose ton téléphone dans une autre pièce.",
+  debut: "Rien à choisir : ouvre la première étape et suis l'ordre.",
+  fatigue: "Trop fatigué aujourd'hui ? Écris-le dans « Dis-moi ce qui change ».",
+  rate: "Une partie ratée revient demain, avec seulement les points manqués.",
+  ennui: "Une étape à la fois. Fais une courte pause entre deux.",
+};
+const habOf = () => (store.get("mj_profile", null) || {}).hab || {};
+const MET_NOM = { relire: "relire", surligner: "surligner", ficher: "faire des fiches", tester: "te tester" };
+const metTxt = (met) => { const l = (met || []).map((x) => MET_NOM[x]).filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0] || ""; };
+const PROFILS = {
+  relecteur: { nom: "Relecteur", plan: "Chaque partie se termine par une feuille blanche : tu écris de mémoire avant de rouvrir le cours." },
+  derniere: { nom: "Dernière minute", plan: "Une séance par jour dès maintenant. Les parties validées reviennent après 3, 7, 16 et 30 jours." },
+  ficheur: { nom: "Ficheur sans test", plan: "Garde tes fiches, mais ferme-les d'abord : tu écris de mémoire, puis tu corriges." },
+  irregulier: { nom: "Irrégulier", plan: "Une séance par jour. Les jours difficiles, le minimum de 5 à 10 minutes garde ta série." },
+  equilibre: { nom: "Équilibré", plan: "On garde ta base : séance du jour, correction, puis rappels espacés." },
+};
+// Règles du profil, dans l'ordre : la première qui s'applique gagne. Aucune IA. null si rien n'est déclaré.
+function profilOf(hab) {
+  const h = hab || {}, met = h.met || [], has = (x) => met.includes(x);
+  if (!met.length && !h.ryt) return null;
+  let k = "equilibre", why = "Aucune habitude ne domine dans tes réponses.";
+  if (h.ryt === "derniere") { k = "derniere"; why = "Tu as répondu que tu révises surtout la dernière semaine."; }
+  else if (h.ryt === "coups") { k = "irregulier"; why = "Tu as répondu que tu révises par à-coups."; }
+  else if (has("ficher") && !has("tester")) { k = "ficheur"; why = "Tu fais des fiches, mais tu n'as pas coché « Je me teste sans le cours »."; }
+  else if ((has("relire") || has("surligner")) && !has("tester")) { k = "relecteur"; why = `Tu as coché ${metTxt(met)}, mais pas « Je me teste sans le cours ».`; }
+  else if (has("tester")) why = h.ryt === "avance" ? "Tu te testes déjà sans le cours et tu révises à l'avance." : "Tu te testes déjà sans le cours.";
+  if (PROFILS[h.fix]) return { k: h.fix, auto: k, why: h.fix === k ? why : "Tu as choisi ce profil toi-même.", fixed: h.fix !== k };
+  return { k, auto: k, why };
+}
+function HabQ({ q, hab, setHab }) {
+  const on = (v) => q.multi ? (hab[q.k] || []).includes(v) : hab[q.k] === v;
+  const tap = (v) => {
+    const { fix, ...h } = hab, cur = h[q.k] || [];
+    const n = { ...h, [q.k]: q.multi ? (cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]) : v };
+    // Une habitude change : la correction manuelle du profil ne vaut plus.
+    setHab(q.k === "met" || q.k === "ryt" ? n : { ...n, ...(fix ? { fix } : {}) });
+  };
+  return html`<${React.Fragment}>
+    <div><h1 class="st-h1" id=${"hq-" + q.k}>${q.h}</h1>${q.sub && html`<p class="st-sub">${q.sub}</p>`}</div>
+    <div class="hq" role="group" aria-labelledby=${"hq-" + q.k}>
+      ${q.opts.map(([v, l]) => html`<button key=${v} type="button" class="st-chip" data-v=${v} aria-pressed=${on(v)} onClick=${() => tap(v)}>${l}</button>`)}
+    </div>
+  <//>`;
+}
+function ProfilBox({ hab, setHab, first }) {
+  const p = profilOf(hab);
+  if (!p) return null;
+  const T = first ? "h1" : "h2";
+  return html`<div id="profil">
+    <p class="cb-label me-h">PROFIL PROPOSÉ</p>
+    <${T} class="st-h1" id="profil-nom">${PROFILS[p.k].nom}</${T}>
+    <p class="me-l"><b>Pourquoi :</b> ${p.why}</p>
+    <p class="me-l"><b>Ce que fait le coach :</b> ${PROFILS[p.k].plan}</p>
+    <p class="sec-meta" style=${{ marginTop: "16px" }}>Il décrit tes habitudes, pas ta personnalité. Pas d'accord ? Corrige-le :</p>
+    <div class="st-chips" role="group" aria-label="Corriger le profil" style=${{ marginTop: "10px" }}>
+      ${Object.keys(PROFILS).map((k) => html`<button key=${k} type="button" class="st-chip" data-p=${k} aria-pressed=${p.k === k} onClick=${() => { const { fix, ...h } = hab; setHab(k === p.auto ? h : { ...h, fix: k }); }}>${PROFILS[k].nom}</button>`)}
+    </div>
+  </div>`;
+}
+// Les 5 questions seules, pour les comptes qui ont déjà répondu à l'ancien questionnaire.
+function HabQuiz({ hab, onDone, onBack }) {
+  const [h, setH] = useState(hab || {});
+  const [k, setK] = useState(0);
+  const end = k === HAB_Q.length - 1;
+  const go = () => { if (end) onDone(h); else setK(k + 1); window.scrollTo(0, 0); };
+  return html`<div class="qz-wrap">
+    <p class="ob-prog"><span>Question ${k + 1} sur ${HAB_Q.length}</span></p>
+    <${HabQ} key=${k} q=${HAB_Q[k]} hab=${h} setHab=${setH} />
+    <button type="button" id="hq-next" class="cb-btn cb-gold" onClick=${go}>${end ? "Voir mon profil" : "Continuer"}</button>
+    <div><button type="button" class="st-link" onClick=${() => (k ? setK(k - 1) : onBack())}>Retour</button></div>
+  </div>`;
+}
+
+// ---- Comparaison : deux parties neuves, même durée, méthodes tirées au sort, test sur les deux après 2 jours ----
+// coach.cmp = { id, m, sig, met, mins, day, due, run:{k,at}, parts:[{i,how:"moi"|"coach",at}], q:{i:questions} } ; coach.cmpHist = résultats.
+const CMP_GAP = 2, CMP_NOTE = "Indice personnel, pas une preuve : les chapitres peuvent être de difficulté différente.";
+// Comparaison en cours, seulement si le cours n'a pas changé depuis.
+const cmpOf = (c) => { const x = (c || getCoach()).cmp, p = x && planOf(x.m); return p && p.sig === x.sig ? x : null; };
+// Les deux parties comparées sortent de la séance jusqu'au test, pour ne pas fausser le résultat.
+const isReserved = (m, i) => { const x = cmpOf(); return !!x && x.m === m && x.parts.some((y) => y.i === i); };
+const cmpDue = (x) => x.parts.every((y) => y.at) ? isoAfter(x.parts.map((y) => y.at).sort().pop(), CMP_GAP) : null;
+function cmpPick(profile, items) {
+  const met = ((profile || {}).hab || {}).met || [], c = getCoach();
+  if (!met.length) return { why: "Indique d'abord comment tu révises." };
+  if (met.includes("tester")) return { why: "Tu te testes déjà sans le cours : ta méthode et celle du coach se ressemblent trop pour être comparées." };
+  let why = "Il faut un cours découpé, avec deux parties pas encore commencées et de longueur proche.";
+  for (const m of coachCourses()) {
+    const p = planOf(m), px = nextPartiel(m, items || []);
+    if (!planReady(p)) continue;
+    if (px && diffDays(TODAY, px.date) < CMP_GAP + 2) { why = "Ton partiel est trop proche pour attendre 2 jours avant le test."; continue; }
+    const a = avOf(m), s = sdjToday(), L = (i) => p.blocks[i][1] - p.blocks[i][0];
+    const busy = (i) => (s && s.blocks.some((b) => (b.m || s.m) === m && b.i === i)) || (c.plus || []).some((x) => x.m === m && x.i === i);
+    const free = p.blocks.map((_, i) => i).filter((i) => !a[i] && !busy(i) && ((p.sec[i] || {}).p || []).length >= 2);
+    let best = null;
+    free.forEach((x, k) => free.slice(k + 1).forEach((y) => {
+      const gap = Math.abs(L(x) - L(y)) / Math.max(L(x), L(y)), cost = gap + 0.02 * (x + y);
+      if (gap <= 0.35 && (!best || cost < best.cost)) best = { cost, pair: [x, y] };
+    }));
+    if (best) return { m, pair: best.pair };
+  }
+  return { why };
+}
+function cmpStart(pick, profile) {
+  const min = getCoach().minutes || 60, how = shuffled(["moi", "coach"]);
+  return patchCoach(() => ({ cmp: { id: uid(), m: pick.m, sig: planOf(pick.m).sig, met: profile.hab.met, day: TODAY,
+    mins: min <= 20 ? 10 : min <= 40 ? 20 : 25, parts: shuffled(pick.pair).map((i, k) => ({ i, how: how[k], at: null })) } }));
+}
+const cmpTitle = (x, i) => `Partie ${i + 1} : ${((planOf(x.m) || { sec: [] }).sec[i] || {}).t || ""}`;
+const HOW = { moi: "Ta méthode", coach: "Méthode du coach" };
+function CmpResult({ r }) {
+  const gap = r.parts.map((p) => diffDays(p.at, r.at));
+  return html`<div class="hb" data-cmp=${r.id}>
+    ${[...r.parts].sort((a, b) => (a.how === "moi" ? -1 : 1)).map((p) => html`<div key=${p.i} class="hb-r lg">
+      <span class="hb-n"><b>${HOW[p.how]}</b>${p.how === "moi" && r.met ? ` (${metTxt(r.met)})` : ""} · partie ${p.i + 1}</span>
+      <span class="hb-t" aria-hidden="true"><i class=${p.how === "coach" ? "or" : ""} style=${{ width: p.pct + "%" }}></i></span><span class="hb-v">${p.pct} %</span>
+    </div>`)}
+    <p class="sec-meta" style=${{ margin: 0 }}>${r.m}. Note obtenue sur ${r.parts[0].n + r.parts[1].n} questions, ${gap[0] === gap[1] ? `${gap[0]} jours après` : `${Math.min(...gap)} et ${Math.max(...gap)} jours après`}.</p>
+  </div>`;
+}
+function CmpCard({ profile, items, coach, setCoach, setPage }) {
+  usePlan();
+  const x = cmpOf(coach), hist = coach.cmpHist || [], pick = x ? null : cmpPick(profile, items), due = x && cmpDue(x);
+  const left = x ? x.parts.filter((p) => !p.at).length : 0;
+  const stop = () => { if (confirm("Abandonner cette comparaison ? Elle n'aura pas de résultat.")) setCoach(patchCoach(() => ({ cmp: null }))); };
+  return html`<section class="dash-card" aria-labelledby="cmp-h">
+    <p class="cb-label" id="cmp-h">TA MÉTHODE ET CELLE DU COACH</p>
+    ${hist.length ? html`${hist.slice().reverse().map((r) => html`<${CmpResult} key=${r.id} r=${r} />`)}<p class="src" id="cmp-note">${CMP_NOTE}</p>`
+      : html`<p class="cb-h2" id="cmp-vide" style=${{ marginTop: "12px" }}>Pas encore assez de résultats</p>`}
+    ${x ? html`<p class="me-l" id="cmp-etat">${left ? `${left === 2 ? "Deux parties" : "Une partie"} à travailler, ${x.mins} minutes ${left === 2 ? "chacune" : ""}.` : due <= TODAY ? "Le test sur les deux parties est prêt." : `Test sur les deux parties à partir du ${longDate(due)}. D'ici là, ne les révise pas.`}</p>
+        ${(left > 0 || due <= TODAY) && html`<div class="cb-btns one"><button type="button" id="cmp-go" class="cb-btn cb-gold" onClick=${() => setPage("compare")}>${left ? "Continuer la comparaison" : "Passer le test"}</button></div>`}
+        <div><button type="button" id="cmp-stop" class="st-link" onClick=${stop}>Abandonner</button></div>`
+      : html`<p class="me-l">Une partie de ton cours avec ta méthode, une autre avec celle du coach, pendant la même durée. Au moins 2 jours après, un test sur les deux.</p>
+        ${pick.m ? html`<div class="cb-btns one"><button type="button" id="cmp-start" class=${"cb-btn " + (hist.length ? "cb-line" : "cb-gold")} onClick=${() => { setCoach(cmpStart(pick, profile)); setPage("compare"); }}>${hist.length ? "Refaire une comparaison" : "Comparer"}</button></div>`
+          : html`<p class="src" id="cmp-non">${pick.why}</p>`}`}
+  </section>`;
+}
+function CmpPage({ profile, coach, setCoach, setPage }) {
+  usePlan();
+  const [res, setRes] = useState(null);
+  const x = cmpOf(coach), back = () => setPage("methode");
+  if (res) return html`<div class="qz-wrap">
+    <p class="cb-label">RÉSULTAT DE LA COMPARAISON</p>
+    <h1 class="st-h1">Tes deux scores</h1>
+    <${CmpResult} r=${res.r} />
+    <p class="src" style=${{ margin: 0 }}>${CMP_NOTE}</p>
+    <details class="qz-det"><summary>Voir les corrections</summary>${res.rows.map((y, k) => html`<div key=${k} class="qz-c"><p style=${{ margin: 0 }}>${y.q.q}</p>
+      ${y.g.erreurs && html`<p class="tl-m">${y.g.erreurs}</p>`}<p class="tl-m" style=${{ color: "var(--text)" }}>Réponse attendue : ${y.q.attendu}</p></div>`)}</details>
+    <button type="button" id="cmp-end" class="cb-btn cb-gold" onClick=${back}>Terminer</button></div>`;
+  const k = x ? x.parts.findIndex((p) => !p.at) : -1, due = x && cmpDue(x);
+  if (!x || (k < 0 && due > TODAY)) return html`<div class="qz-wrap">
+    <h1 class="st-h1">${x ? "C'est fait pour aujourd'hui." : "Aucune comparaison en cours."}</h1>
+    ${x && html`<p class="st-sub" id="cmp-wait">Test sur les deux parties à partir du ${longDate(due)}. D'ici là, ne les révise pas : elles ne reviendront pas dans ta séance.</p>`}
+    <button type="button" class="cb-btn cb-gold" onClick=${back}>Retour</button></div>`;
+  if (k >= 0) return html`<${CmpStudy} key=${k} x=${x} k=${k} profile=${profile} setCoach=${setCoach} onBack=${back} />`;
+  return html`<${CmpTest} x=${x} setCoach=${setCoach} onBack=${back} onRes=${setRes} />`;
+}
+function CmpStudy({ x, k, profile, setCoach, onBack }) {
+  const now = useNow(1000), part = x.parts[k], moi = part.how === "moi", run = x.run && x.run.k === k && now - x.run.at < x.mins * 60000 + 3600000 ? x.run : null; // oublié plus d'une heure : on recommence le minuteur
+  const total = window.MJ_CMP_MS || x.mins * 60000, el = run ? Math.max(0, now - run.at) : 0, over = el >= total;
+  const [closed, setClosed] = useState(false);
+  const [sheet, setSheet] = useState("");
+  const [fb, setFb] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const texte = blockText(x.m, part.i), points = (planOf(x.m).sec[part.i].p || []).slice(0, 5);
+  const start = () => { setCoach(patchCoach((c) => ({ cmp: { ...c.cmp, run: { k, at: Date.now() } } }))); window.scrollTo(0, 0); };
+  const done = () => {
+    setCoach(patchCoach((c) => {
+      const parts = c.cmp.parts.map((p, j) => j === k ? { ...p, at: TODAY } : p);
+      return { cmp: { ...c.cmp, run: null, parts }, ...(parts.every((p) => p.at) ? { days: { ...(c.days || {}), [TODAY]: 1 } } : {}) };
+    }));
+    window.scrollTo(0, 0);
+  };
+  const grade = async () => {
+    setBusy(true); setErr("");
+    let d = null;
+    try { d = await coachApi({ action: "feuille", course: x.m, coach: coachOf(profile).id, titre: planOf(x.m).sec[part.i].t, points, texte, feuille: sheet }); } catch (e) {}
+    setBusy(false);
+    if (!d || !Array.isArray(d.points)) return setErr(RAPPEL_ERR[(d && (d.limited ? "limit" : d.reason)) || "error"] || RAPPEL_ERR.error);
+    saveSheet(x.m, part.i, points, d, false);
+    setFb(d);
+  };
+  const head = html`<p class="cb-label">COMPARAISON · ${k + 1} SUR 2 · ${HOW[part.how].toUpperCase()}</p>`;
+  const clock = html`<p class="sec-meta" role="timer" aria-live="off">${over ? "Temps écoulé." : `Encore ${mmss(total - el)}`}</p>`;
+  const fin = html`<button type="button" id="cmp-done" class="cb-btn cb-gold" disabled=${!over || busy} onClick=${done}>${over ? (k ? "Terminer" : "Passer à la deuxième partie") : "Disponible à la fin du temps"}</button>`;
+  if (!run) return html`<div class="qz-wrap">${head}
+    <h1 class="st-h1">${cmpTitle(x, part.i)}</h1>
+    <p class="st-sub" style=${{ marginTop: "-8px" }}>${moi ? `${x.mins} minutes avec ta méthode habituelle : ${metTxt(x.met)}. Tes fiches et ton surlignage se font sur papier ou dans ton outil. Ne te teste pas.`
+      : `${x.mins} minutes avec la méthode du coach : tu lis la première moitié du temps, tu fermes le cours, tu écris de mémoire, puis tu corriges.`}</p>
+    <p class="sec-meta">La durée est la même pour les deux parties. L'ordre et la méthode sont tirés au sort.</p>
+    <button type="button" id="cmp-run" class="cb-btn cb-gold" onClick=${start}>Démarrer les ${x.mins} minutes</button>
+    <div><button type="button" class="st-link" onClick=${onBack}>Plus tard</button></div></div>`;
+  const text = html`<div class="av-text" tabIndex="0" aria-label="Texte de la partie">${reflow(texte)}</div>`;
+  if (moi) return html`<div class="qz-wrap">${head}<h1 class="st-h1">${cmpTitle(x, part.i)}</h1>${clock}${text}${fin}</div>`;
+  const lire = !closed && el < total / 2;
+  return html`<div class="qz-wrap">${head}<h1 class="st-h1">${lire ? cmpTitle(x, part.i) : fb ? "Correction" : "Cours fermé : écris ce que tu retiens"}</h1>${clock}
+    ${lire ? html`${text}<button type="button" id="cmp-close" class="cb-btn cb-gold" onClick=${() => { setClosed(true); window.scrollTo(0, 0); }}>Je ferme le cours</button>`
+      : fb ? html`<ul class="av-pts">${points.map((pt, j) => html`<li key=${j} class=${"av-" + fb.points[j]}><span>${FB_MARK[fb.points[j]]}</span>${pt}</li>`)}</ul>
+          ${fb.erreurs && html`<p class="sc-l"><span>Erreurs</span>${fb.erreurs}</p>`}${!over && html`<p class="st-sub">Relis les points manqués jusqu'à la fin du temps.</p>`}${fin}`
+      : html`<label class="fld" htmlFor="cmp-sheet">Ta feuille blanche</label>
+          <textarea id="cmp-sheet" class="st-area" value=${sheet} onInput=${(e) => setSheet(e.target.value)}></textarea>
+          ${err && html`<p class="st-err" role="alert">${err}</p>`}
+          <button type="button" id="cmp-grade" class="cb-btn cb-gold" disabled=${busy || sheet.trim().length < 10} onClick=${grade}>${busy ? "Correction en cours" : "Corriger ma feuille blanche"}</button>`}
+  </div>`;
+}
+function CmpTest({ x, setCoach, onBack, onRes }) {
+  const [qs, setQs] = useState(x.q || null);
+  const [ans, setAns] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const fail = (d) => { setBusy(false); setErr(RAPPEL_ERR[(d && (d.limited ? "limit" : d.reason)) || "error"] || RAPPEL_ERR.error); };
+  // Les deux parties mélangées, sans dire laquelle a été travaillée avec quelle méthode.
+  const rows = qs ? [0, 1, 2, 3].flatMap((n) => x.parts.map((p) => ({ i: p.i, q: (qs[p.i] || [])[n] }))).filter((r) => r.q) : [];
+  const load = async () => {
+    setBusy(true); setErr("");
+    const out = {};
+    for (const p of x.parts) {
+      const sec = planOf(x.m).sec[p.i];
+      let d = null;
+      try { d = await coachApi({ action: "partq", course: x.m, sig: x.sig, i: p.i, titre: sec.t, points: sec.p, texte: blockText(x.m, p.i) }); } catch (e) {}
+      if (!d || !Array.isArray(d.questions) || !d.questions.length) return fail(d);
+      out[p.i] = d.questions;
+    }
+    setCoach(patchCoach((c) => ({ cmp: { ...c.cmp, q: out } })));
+    setQs(out); setBusy(false);
+  };
+  const grade = async () => {
+    const todo = rows.map((_, k) => k).filter((k) => (ans[k] || "").trim().length >= 2), g = rows.map(() => ZERO);
+    if (todo.length) {
+      setBusy(true); setErr("");
+      let d = null;
+      try { d = await coachApi({ action: "rappel", kind: "questions", course: x.m, items: todo.map((k) => ({ titre: rows[k].q.q, fiche: rows[k].q.attendu, reponse: ans[k] })) }); } catch (e) {}
+      // Une seule réponse non corrigée fausserait la comparaison : on redemande la correction.
+      if (!d || !Array.isArray(d.res) || todo.some((_, j) => !d.res[j])) return fail(d);
+      todo.forEach((k, j) => { g[k] = d.res[j]; });
+    }
+    const parts = x.parts.map((p) => {
+      const l = g.filter((_, k) => rows[k].i === p.i);
+      return { ...p, n: l.length, pct: Math.round((100 * l.reduce((t, y) => t + y.niveau, 0)) / (4 * l.length)) };
+    });
+    const r = { id: x.id, m: x.m, met: x.met, at: TODAY, parts };
+    onRes({ r, rows: rows.map((y, k) => ({ q: y.q, g: g[k] })) });
+    setCoach(patchCoach((c) => ({ cmp: null, cmpHist: [...(c.cmpHist || []), r].slice(-5) })));
+    window.scrollTo(0, 0);
+  };
+  return html`<div class="qz-wrap">
+    <p class="cb-label">COMPARAISON · TEST</p>
+    <h1 class="st-h1">${qs ? "Réponds sans le cours" : "Le test est prêt."}</h1>
+    <p class="st-sub" style=${{ marginTop: "-8px" }}>${qs ? "1 à 3 phrases par question. Laisse vide si tu ne sais pas." : "Les mêmes conditions pour les deux parties : jusqu'à 4 questions ouvertes chacune, mélangées, sans le cours."}</p>
+    ${rows.map((r, k) => html`<div key=${k}><label class="fld" htmlFor=${"cmp-q" + k} style=${{ color: "var(--text)", fontSize: "15px" }}>${k + 1}. ${r.q.q}</label>
+      <textarea id=${"cmp-q" + k} class="st-area sm" value=${ans[k] || ""} onInput=${(e) => setAns({ ...ans, [k]: e.target.value })}></textarea></div>`)}
+    ${err && html`<p class="st-err" role="alert">${err}</p>`}
+    <button type="button" id="cmp-test" class="cb-btn cb-gold" disabled=${busy} onClick=${qs ? grade : load}>${busy ? (qs ? "Correction en cours" : "Préparation des questions") : qs ? "Corriger mes réponses" : "Commencer le test"}</button>
+    <div><button type="button" class="st-link" onClick=${onBack}>Plus tard</button></div>
+  </div>`;
+}
+
+function MethodePage({ profile, onProfile, items, coach, setCoach, setPage }) {
+  const p = profilOf(profile.hab), hab = profile.hab || {};
+  const [quiz, setQuiz] = useState(!p);
+  const save = (h) => { const dur = h.dur !== hab.dur; onProfile({ ...profile, hab: h }); if (dur) setCoach(patchCoach((c) => (c.sdj && (c.sdj.fait || []).length ? {} : { sdj: null }))); };
+  if (quiz) return html`<${HabQuiz} hab=${hab} onDone=${(h) => { save(h); setQuiz(!profilOf(h)); }} onBack=${() => (p ? setQuiz(false) : setPage("today"))} />`;
+  const lab = (k) => { const q = HAB_Q.find((y) => y.k === k), o = q.opts.find(([v]) => v === hab[k]); return o ? o[1] : "Pas de réponse"; };
+  return html`<div class="me">
+    <h1 class="dash-h1">Ma méthode</h1>
+    <section class="dash-card"><${ProfilBox} hab=${hab} setHab=${save} /></section>
+    <section class="dash-card" aria-labelledby="car-h"><p class="cb-label" id="car-h">TES RÉGLAGES</p>
+      <p class="me-l"><b>Ton :</b> ${coachOf(profile).ton} (${coachOf(profile).name})</p>
+      <p class="me-l"><b>Cadre :</b> ${lab("cadre")}</p><p class="me-l"><b>Séances :</b> ${lab("dur")}</p><p class="me-l"><b>Décrochage :</b> ${lab("off")}</p>
+      <div><button type="button" id="hab-edit" class="st-link" onClick=${() => setQuiz(true)}>Modifier mes réponses</button></div></section>
+    <${CmpCard} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} />
+    <div><button type="button" id="to-science" class="st-link" onClick=${() => setPage("science")}>Ce que dit la science</button></div>
+  </div>`;
+}
+// Sur l'accueil, seulement quand il y a quelque chose à faire : questions jamais répondues, partie restante ou test prêt.
+function MethodeNudge({ profile, coach, setCoach, setPage }) {
+  const x = cmpOf(coach), due = x && cmpDue(x);
+  const card = (t, d, b, go, later) => html`<section class="dash-card" id="me-nudge"><p class="cb-label">MA MÉTHODE</p><p class="cb-h2" style=${{ marginTop: "8px" }}>${t}</p><p class="sec-meta">${d}</p>
+    <div class=${"cb-btns" + (later ? "" : " one")}><button type="button" class="cb-btn cb-line" id="me-go" onClick=${go}>${b}</button>${later && html`<button type="button" class="cb-btn cb-line" id="me-later" onClick=${later}>Plus tard</button>`}</div></section>`;
+  if (x && !due) return card("Comparaison en cours.", `Il reste ${x.parts.some((p) => p.at) ? "une partie" : "deux parties"} à travailler, ${x.mins} minutes chacune.`, "Continuer", () => setPage("compare"));
+  if (x && due <= TODAY) return card("Ton test est prêt.", "Sans le cours, sur les deux parties comparées.", "Passer le test", () => setPage("compare"));
+  if (!profile.hab && !coach.habLater) return card("Cinq questions sur tes habitudes.", "Elles règlent la durée de tes séances et les relances.", "Répondre", () => setPage("methode"), () => setCoach(patchCoach(() => ({ habLater: TODAY }))));
+  return null;
+}
+
+// Uniquement les trois études et les chiffres validés. N'en ajoute pas sans vérifier l'article.
+const Doi = ({ d, children }) => html`<p class="src">(${children}) <a href=${"https://doi.org/" + d} target="_blank" rel="noopener">doi.org/${d}</a></p>`;
+function SciencePage() {
+  const bars = [["Après 5 minutes", 81, 75], ["Après 1 semaine", 42, 56]];
+  const util = [["Élevée", 3, "Se tester, espacer ses révisions"], ["Moyenne", 2, "S'expliquer le cours, se demander pourquoi, alterner les sujets"], ["Faible", 1, "Relire, surligner, résumer"]];
+  return html`<div class="me">
+    <h1 class="dash-h1">Ce que dit la science</h1>
+    <section class="dash-card" aria-labelledby="sc-1"><h2 class="cb-h2" id="sc-1">Relire aide sur le moment. Se tester aide à retenir.</h2>
+      <p class="sec-meta">Part du texte retenue</p>
+      <div class="hb">${bars.map(([t, a, b]) => html`<div key=${t} class="hb-g"><h3>${t}</h3>
+        ${[["Relire", a, ""], ["Se tester", b, "or"]].map(([l, v, c]) => html`<div key=${l} class="hb-r"><span>${l}</span><span class="hb-t" aria-hidden="true"><i class=${c} style=${{ width: v + "%" }}></i></span><span class="hb-v">${v} %</span></div>`)}</div>`)}</div>
+      <${Doi} d="10.1111/j.1467-9280.2006.01693.x">Roediger et Karpicke, 2006<//>
+      <p class="src" style=${{ marginTop: "6px" }}>Étude sur de courts textes scientifiques, pas sur des examens de droit.</p></section>
+    <section class="dash-card" aria-labelledby="sc-2"><h2 class="cb-h2" id="sc-2">Quelles méthodes sont les plus utiles ?</h2>
+      <ul class="ut">${util.map(([n, k, t]) => html`<li key=${n}><div><b>${n}</b><span class="ut-d" aria-hidden="true">${[1, 2, 3].map((j) => html`<i key=${j} class=${j <= k ? "on" : ""}></i>`)}</span></div><span>${t}</span></li>`)}</ul>
+      <${Doi} d="10.1177/1529100612453266">Dunlosky et al., 2013<//></section>
+    <section class="dash-card" aria-labelledby="sc-3"><h2 class="cb-h2" id="sc-3">Pourquoi pas de profil visuel ou auditif ?</h2>
+      <p class="me-l">Les preuves sont insuffisantes pour adapter les révisions à un style d'apprentissage. Ton profil part donc de tes habitudes.</p>
+      <${Doi} d="10.1111/j.1539-6053.2009.01038.x">Pashler et al., 2008<//></section>
+  </div>`;
+}
+
 const OB_STEPS = 10;
-// Questionnaire d'accueil : coach, prénom, études, niveau, matières, partiels, temps par jour, objectif, crainte, cours. Ensuite : quiz de niveau.
+// Questionnaire d'accueil, 10 questions : coach (le ton), prénom et année, matières, partiels, temps par jour,
+// méthodes, rythme, cadre, durée, décrochage. Ensuite : profil de méthode, cours, quiz de niveau.
 function Onboarding({ onDone, prev }) {
   const p0 = prev || {};
   const oldItems = store.get("mj_items", []);
   const [step, setStep] = useState(0);
   const [err, setErr] = useState("");
   const [prenom, setPrenom] = useState(p0.prenom || "");
-  const [fac, setFac] = useState(p0.fac || "");
   const [niveau, setNiveau] = useState(ANNEES.includes(p0.niveau) ? p0.niveau : "");
-  const [ressenti, setRessenti] = useState(RESSENTIS.includes(p0.ressenti) ? p0.ressenti : "");
-  const [objectif, setObjectif] = useState(OBJECTIFS.includes(p0.objectif) ? p0.objectif : "");
-  const [rythme, setRythme] = useState(RYTHMES.includes(p0.rythme) ? p0.rythme : "");
-  const [crainte, setCrainte] = useState(typeof p0.crainte === "string" ? p0.crainte.slice(0, 120) : "");
+  const [minutes, setMinutes] = useState(getCoach().minutes || 0);
+  const [hab, setHab] = useState(p0.hab || {});
   const [mats, setMats] = useState(Array.isArray(p0.matieres) ? p0.matieres.filter(Boolean).slice(0, COURSE_MAX) : []);
   const [custom, setCustom] = useState("");
   const [dates, setDates] = useState(() => Object.fromEntries((p0.matieres || []).map((m) => [m, (nextPartiel(m, oldItems) || {}).date || ""])));
@@ -4843,9 +5186,9 @@ function Onboarding({ onDone, prev }) {
   const top = useRef(null);
   const go = (n) => { setErr(""); setStep(n); setCi(0); window.scrollTo(0, 0); };
   const sugg = SUGGESTIONS[niveau === "CRFPA" ? "Prépa CRFPA" : niveau] || [];
-  // Étape 1 : le coach. Puis prénom, études, niveau, matières, dates, temps, objectif, crainte, cours (étape 8).
-  const disp = !picked ? 0 : step + 1;
-  const pct = Math.round(100 * (disp + (picked && step === 8 && mats.length ? ci / mats.length : 0)) / OB_STEPS);
+  // step 0 à 3 : prénom et année, matières, dates, temps ; 4 à 8 : habitudes et caractère ; 9 : profil ; 10 : cours.
+  const disp = !picked ? 0 : Math.min(step + 1, OB_STEPS);
+  const pct = Math.round(100 * disp / OB_STEPS);
   useEffect(() => { const f = top.current && top.current.querySelector("input:not([type=date])"); if (f && step === 0) f.focus({ preventScroll: true }); }, [step, picked]);
 
   const toggleMat = (m) => {
@@ -4863,27 +5206,24 @@ function Onboarding({ onDone, prev }) {
 
   const next = () => {
     if (step === 0 && !clean(prenom, 30)) return setErr("Écris ton prénom.");
-    if (step === 1 && !niveau) return setErr("Choisis ton année.");
-    if (step === 2 && !ressenti) return setErr("Choisis ton niveau.");
-    if (step === 3) {
+    if (step === 0 && !niveau) return setErr("Choisis ton année.");
+    if (step === 1) {
       if (custom.trim()) { addCustom(); return; }
       if (!mats.length) return setErr("Choisis au moins une matière.");
     }
-    if (step === 4) {
+    if (step === 2) {
       for (const m of mats) {
         const d = dates[m];
         if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return setErr(`Date du partiel de ${m} invalide.`);
         if (d && d < TODAY) return setErr(`La date du partiel de ${m} est passée.`);
       }
     }
-    go(step + 1);
+    go(step === 8 && !profilOf(hab) ? 10 : step + 1);
   };
-  // Temps et objectif : un toucher enregistre et passe à l'écran suivant.
-  const tap = (set, n) => (v) => { set(v); go(n); };
   const finish = () => {
     const matieres = mats;
     const profile = {
-      prenom: clean(prenom, 30), fac: clean(fac, 80), niveau, ressenti, objectif, rythme, crainte: clean(crainte, 120),
+      ...p0, prenom: clean(prenom, 30), niveau, rythme: minutes ? minutes + " min" : p0.rythme || "", hab,
       matieres, matiere: matieres[0], coach: coachId, createdAt: p0.createdAt || TODAY, v: 3
     };
     const items = oldItems.filter((i) => !(i.type === "partiel" && matieres.includes(i.matiere) && i.date >= TODAY));
@@ -4891,7 +5231,7 @@ function Onboarding({ onDone, prev }) {
     store.set("mj_items", items);
     store.set("mj_mentor", coachId);
     const c = getCoach();
-    store.set("mj_coach", { ...c, start: c.start || TODAY });
+    store.set("mj_coach", { ...c, start: c.start || TODAY, ...(minutes ? { minutes } : {}), sdj: minutes && minutes !== c.minutes ? null : c.sdj });
     store.set("mj_profile", profile);
     onDone(profile);
   };
@@ -4904,7 +5244,7 @@ function Onboarding({ onDone, prev }) {
     </div>
     <div class="ob-bar" role="progressbar" aria-label="Progression du questionnaire" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style=${{ width: Math.max(pct, 3) + "%" }}></i></div>
   </header>`;
-  const prog = html`<p class="ob-prog"><span>Étape ${disp + 1} sur ${OB_STEPS}</span><span>${pct} %</span></p>`;
+  const prog = html`<p class="ob-prog"><span>${step > 8 ? "Questions terminées" : `Question ${disp + 1} sur ${OB_STEPS}`}</span><span>${pct} %</span></p>`;
 
   if (!picked) return html`<div class="min-h-screen">${head}
     <div class="ob-wrap ob-pick" style=${{ maxWidth: "760px" }}>
@@ -4914,7 +5254,7 @@ function Onboarding({ onDone, prev }) {
     </div>
   </div>`;
 
-  if (step === 8) {
+  if (step === 10) {
     const m = mats[ci];
     return html`<div class="min-h-screen">${head}
       <div class="ob-wrap">
@@ -4923,16 +5263,12 @@ function Onboarding({ onDone, prev }) {
           title=${`Ton cours de ${m}.`}
           sub=${`${mats.length > 1 ? `Matière ${ci + 1} sur ${mats.length}. ` : ""}Colle ton cours ou dépose un fichier (PDF, Word, texte). Le quiz de niveau et tes tâches seront tirés de ce texte.`}
           cta=${ci + 1 < mats.length ? "Enregistrer et continuer" : "Terminer"}
-          onSaved=${nextCourse} skip=${nextCourse} onBack=${() => (ci > 0 ? setCi(ci - 1) : go(7))} />
+          onSaved=${nextCourse} skip=${nextCourse} onBack=${() => (ci > 0 ? setCi(ci - 1) : go(profilOf(hab) ? 9 : 8))} />
       </div>
     </div>`;
   }
 
   const onKey = (e) => { if (e.key === "Enter") { e.preventDefault(); next(); } };
-  const chips = (list, val, set, label) => html`<div class="st-chips" role="group" aria-label=${label}>
-    ${list.map((a) => html`<button key=${a} type="button" class="st-chip" aria-pressed=${val === a} onClick=${() => { setErr(""); set(a); }}>${a}</button>`)}
-  </div>`;
-  const quick = step === 5 || step === 6;
   return html`<div class="min-h-screen">${head}
     <div class="ob-wrap" ref=${top}>
       ${prog}
@@ -4940,24 +5276,15 @@ function Onboarding({ onDone, prev }) {
         <div>
           <p class="ob-eye">Bienvenue sur Mentor Juris</p>
           <h1 class="st-h1"><label htmlFor="ob-prenom">Comment dois-je t'appeler ?</label></h1>
-          <p class="st-sub">Moins d'une minute de questions. Ensuite, ton coach prépare ton programme jusqu'au partiel.</p>
+          <p class="st-sub">Dix questions, moins de 3 minutes. Ensuite, ton coach prépare ton programme jusqu'au partiel.</p>
         </div>
         <input id="ob-prenom" class="st-input" autoComplete="given-name" maxlength="30" value=${prenom} onInput=${(e) => { setErr(""); setPrenom(e.target.value); }} onKeyDown=${onKey} placeholder="Ton prénom" />
-      <//>`}
-      ${step === 1 && html`<${React.Fragment}>
-        <h1 class="st-h1">Merci, ${clean(prenom, 30)}. Où en es-tu de tes études ?</h1>
         <div class="ob-grp"><p class="ob-lbl" id="ob-an">Ton année</p>
           <div class="st-chips" role="group" aria-labelledby="ob-an">
             ${ANNEES.map((a) => html`<button key=${a} type="button" class="st-chip" aria-pressed=${niveau === a} onClick=${() => { setErr(""); setNiveau(a); }}>${a}</button>`)}
           </div></div>
-        <div class="ob-grp"><label class="ob-lbl" htmlFor="ob-fac">Ta faculté (facultatif)</label>
-          <input id="ob-fac" class="st-input" autoComplete="organization" value=${fac} onInput=${(e) => setFac(e.target.value)} onKeyDown=${onKey} placeholder="Ex. Université Paris 1" /></div>
       <//>`}
-      ${step === 2 && html`<${React.Fragment}>
-        <h1 class="st-h1">Ton niveau aujourd'hui.</h1>
-        ${chips(RESSENTIS, ressenti, setRessenti, "Ton niveau aujourd'hui")}
-      <//>`}
-      ${step === 3 && html`<${React.Fragment}>
+      ${step === 1 && html`<${React.Fragment}>
         <div>
           <h1 class="st-h1">Tes matières à préparer.</h1>
           <p class="st-sub">${COURSE_MAX} au plus pendant la bêta. ${mats.length ? `Choisies : ${mats.length}/${COURSE_MAX}.` : ""}</p>
@@ -4974,7 +5301,7 @@ function Onboarding({ onDone, prev }) {
             <button type="button" class="cb-btn cb-line" style=${{ width: "auto", padding: "0 18px" }} onClick=${addCustom}>Ajouter</button>
           </div></div>
       <//>`}
-      ${step === 4 && html`<${React.Fragment}>
+      ${step === 2 && html`<${React.Fragment}>
         <div>
           <h1 class="st-h1">Les dates de tes partiels.</h1>
           <p class="st-sub">Laisse vide si tu ne la connais pas encore : tu pourras l'ajouter plus tard.</p>
@@ -4984,35 +5311,22 @@ function Onboarding({ onDone, prev }) {
           <input id=${"ob-d" + i} type="date" min=${TODAY} class="st-input" value=${dates[m] || ""} onInput=${(e) => { setErr(""); setDates({ ...dates, [m]: e.target.value }); }} />
         </div>`)}
       <//>`}
-      ${step === 5 && html`<${React.Fragment}>
+      ${step === 3 && html`<${React.Fragment}>
         <div>
           <h1 class="st-h1">Combien de temps as-tu par jour ?</h1>
-          <p class="st-sub">La consigne du jour tiendra dans ce temps.</p>
+          <p class="st-sub">Ta séance du jour tiendra dans ce temps. Tu pourras le changer.</p>
         </div>
-        ${chips(RYTHMES, rythme, tap(setRythme, 6), "Temps disponible par jour")}
-      <//>`}
-      ${step === 6 && html`<${React.Fragment}>
-        <div>
-          <h1 class="st-h1">Ton objectif au partiel.</h1>
-          <p class="st-sub">Le coach règle son niveau d'exigence dessus.</p>
-        </div>
-        ${chips(OBJECTIFS, objectif, tap(setObjectif, 7), "Ton objectif au partiel")}
-      <//>`}
-      ${step === 7 && html`<${React.Fragment}>
-        <div>
-          <h1 class="st-h1"><label htmlFor="ob-crainte">Ce que tu redoutes le plus.</label></h1>
-          <p class="st-sub">Facultatif. Une phrase suffit.</p>
-        </div>
-        <div class="ob-grp">
-          <input id="ob-crainte" class="st-input" maxlength="120" value=${crainte} onInput=${(e) => setCrainte(e.target.value.slice(0, 120))} onKeyDown=${onKey} placeholder="Ex. le cas pratique en temps limité" aria-describedby="ob-crainte-n" />
-          <p id="ob-crainte-n" class="ob-lbl" style=${{ textAlign: "right" }}>${crainte.length}/120</p>
+        <div class="st-chips" role="group" aria-label="Temps disponible par jour">
+          ${SDJ_TIMES.map((t) => html`<button key=${t} type="button" class="st-chip" aria-pressed=${minutes === t} onClick=${() => setMinutes(t)}>${t === 90 ? "1 h 30 ou plus" : t === 60 ? "1 h" : t + " min"}</button>`)}
         </div>
       <//>`}
+      ${step >= 4 && step <= 8 && html`<${HabQ} key=${step} q=${HAB_Q[step - 4]} hab=${hab} setHab=${setHab} />`}
+      ${step === 9 && html`<${ProfilBox} hab=${hab} setHab=${setHab} first=${true} />`}
       ${err && html`<p class="st-err" role="alert">${err}</p>`}
-      ${!quick && html`<button type="button" id="ob-next" class="cb-btn cb-gold" onClick=${next}>Continuer</button>`}
+      <button type="button" id="ob-next" class="cb-btn cb-gold" onClick=${next}>Continuer</button>
       <div class="flex flex-wrap gap-4">
         <button type="button" class="st-link" onClick=${() => (step > 0 ? go(step - 1) : setPicked(false))}>Retour</button>
-        ${step >= 5 && html`<button type="button" id="ob-skip" class="st-link" onClick=${() => { if (step === 7) setCrainte(""); go(step + 1); }}>Passer</button>`}
+        ${step >= 3 && step <= 8 && html`<button type="button" id="ob-skip" class="st-link" onClick=${() => go(step === 8 && !profilOf(hab) ? 10 : step + 1)}>Passer</button>`}
       </div>
     </div>
   </div>`;
