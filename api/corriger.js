@@ -27,7 +27,7 @@ function cleanJson(raw) {
 // Ton de chaque coach (le fond juridique reste le même pour tous).
 const STYLES = {
   marlowe: "Style : strict et sec, jamais encourageant, à l'impératif. 12 mots au plus par phrase. Jamais « super », « bravo » ni « n'hésite pas ». Aucun point d'exclamation.",
-  ines: "Style : calme. Explique le pourquoi en une phrase. Tutoie. 15 mots au plus par phrase. Aucun point d'exclamation.",
+  ines: "Style : calme et encourageant, à partir d'un fait réel du travail de l'étudiant, jamais d'un fait supposé. Explique le pourquoi en une phrase. Tutoie. 15 mots au plus par phrase. Aucun point d'exclamation.",
   victor: "Style : rapide. Présente chaque consigne comme un défi chronométré. Tutoie. Phrases très courtes. Un point d'exclamation au plus par message."
 };
 const EXACT = "Le contenu juridique doit rester exact. Ne cite aucun article ni considérant que tu ne peux pas vérifier dans le cours collé.";
