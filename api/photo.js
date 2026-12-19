@@ -1,7 +1,7 @@
 // Photo d'une page de cours → texte. Une photo par appel, modèle rapide.
 // L'image n'est jamais enregistrée ni journalisée : seul le texte est renvoyé.
 // Limites de la bêta : 10 photos par jour et par compte, plafond d'API mensuel.
-const { LIMITS, checkUser, parisDay, usageGet, usageSet, callClaude } = require("../lib/beta");
+const { LIMITS, checkUser, parisDay, take, give, callClaude } = require("../lib/beta");
 
 const MODEL = "claude-haiku-5-5";
 const PROMPT = "Transcris fidèlement le texte de cette page de cours, rien d'autre, aucun ajout.";
@@ -19,15 +19,15 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "illisible" });
 
   const day = parisDay();
-  const row = await usageGet(user.id, day, "photo", "");
-  const n = row ? row.n : 0;
-  if (row !== undefined && n >= LIMITS.photosPerDay) return res.status(429).json({ error: "beta_limit" });
+  const pris = await take(user.id, day, "photo", "", LIMITS.photosPerDay);
+  if (!pris.ok) return res.status(pris.panne ? 502 : 429).json({ error: pris.panne ? "illisible" : "beta_limit" });
 
-  const out = await callClaude({ model: MODEL, system: SYSTEM, prompt: PROMPT, images: [image], maxTokens: 2500, fast: true });
+  const out = await callClaude({ uid: user.id, model: MODEL, system: SYSTEM, prompt: PROMPT, images: [image], maxTokens: 2500, fast: true });
+  if (out.error) await give(user.id, day, "photo", "");
+  if (out.error === "limit") return res.status(429).json({ error: "beta_limit" });
   if (out.error === "budget") return res.status(429).json({ error: "budget" });
   // Erreur réseau ou API : rien n'a été facturé, la photo n'est pas comptée.
   if (out.error) return res.status(502).json({ error: "illisible" });
-  if (row !== undefined) await usageSet(user.id, day, "photo", "", n + 1);
 
   const text = String(out.text || "").trim();
   if (text.length < 20 || /^ILLISIBLE\.?$/i.test(text)) return res.status(200).json({ error: "illisible" });
