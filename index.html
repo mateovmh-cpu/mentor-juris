@@ -534,6 +534,16 @@
   .src { margin: 16px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); } .src a, .me-l a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
   .ut { list-style: none; margin: 16px 0 0; padding: 0; } .ut li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
   .ut b { display: block; font-weight: 600; } .ut-d { display: flex; gap: 4px; margin-top: 8px; } .ut-d i { width: 22px; height: 6px; border-radius: 3px; background: var(--panel-2); } .ut-d i.on { background: var(--brass); }
+  .ech { display: inline-flex; gap: 3px; } .ech i { width: 16px; height: 6px; border-radius: 2px; background: var(--line-2); } .ech i.on { background: var(--brass); }
+  .ech i.neuf { animation: ech .5s var(--ease) both .15s; transform-origin: left; } @keyframes ech { from { transform: scaleX(0); } }
+  .pal-up { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); margin-top: -6px; } .pal-up .ech i { width: 40px; height: 8px; }
+  .ma-pal { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; } .ma-pal li { display: grid; grid-template-columns: 92px minmax(0,1fr) 48px; gap: 12px; align-items: center; font-size: 14.5px; } .ma-pal b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .ma-jal { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--line); } .ma-jal li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); } .ma-jal b { display: block; font-weight: 500; font-size: 15px; } .ma-jal span { font-size: 13.5px; color: var(--muted); }
+  .ma-parts { list-style: none; margin: 8px 0 0; padding: 0; } .ma-parts li + li { border-top: 1px solid var(--line); } .ma-parts summary { display: flex; gap: 12px; align-items: center; padding: 14px 0; cursor: pointer; list-style: none; min-height: 60px; } .ma-parts summary::-webkit-details-marker { display: none; }
+  .ma-n { flex: none; width: 22px; color: var(--muted); font-variant-numeric: tabular-nums; } .ma-t { flex: 1; min-width: 0; } .ma-t b { display: block; font-weight: 500; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; } .ma-t span { font-size: 13.5px; color: var(--muted); }
+  .ma-e { flex: none; display: grid; gap: 6px; justify-items: end; font-size: 12.5px; color: var(--muted); } .ma-d { padding: 0 0 18px 34px; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.5; color: var(--muted); } .ma-d p { margin: 0; } .ma-d b { color: var(--text); font-weight: 500; } .ma-d .cb-btn { justify-self: start; margin-top: 6px; }
+  .sdj-push { margin-top: 24px; display: grid; gap: 12px; justify-items: start; } .sdj-push p { margin: 0; } .sdj-push p:not(.cb-label) { font-size: 16px; line-height: 1.4; } .sdj-push p span { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+  @media (prefers-reduced-motion: reduce) { .ech i.neuf { animation: none; } }
   .cp-ton { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
   .cp-hint { margin: 0; padding: 20px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 16px; }
   .cp-mute { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 13.5px; cursor: pointer; }
@@ -1861,7 +1871,7 @@ const NAV = [
   { id: "cours", label: "Mes cours", icon: "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6" },
   { id: "arrets", label: "Jurisprudence", icon: "M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z" },
   { id: "outils", label: "Outils", icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
-  { id: "bilan", label: "Bilan", icon: "M5 20v-8M12 20V5M19 20v-5M3 20h18" },
+  { id: "bilan", label: "Maîtrise", icon: "M5 20v-8M12 20V5M19 20v-5M3 20h18" },
 ];
 const navOf = (page) => page === "avance" || page === "echauffement" ? "today" : NAV.some((n) => n.id === page) ? page : "outils";
 const isGuest = () => /^essai-[0-9a-f]+@example\.com$/.test(((auth.session() || {}).user || {}).email || "");
@@ -2131,7 +2141,7 @@ function Stats({ coach, profile, items, wide }) {
   const cells = [
     ["Série", plural(coachStreak(coach), "jour")],
     ["Cette semaine", `${weekDone(coach)}/7 jours`],
-    ["Parties validées", (() => { let d = 0, n = 0; for (const mt of profile.matieres || []) { const p = planOf(mt); if (planReady(p)) { n += p.blocks.length; d += avDone(mt); } } return n ? `${d} sur ${n}` : "—"; })()],
+    ["Parties comprises", (() => { let d = 0, n = 0; for (const mt of profile.matieres || []) { const p = planOf(mt); if (planReady(p)) { n += p.blocks.length; d += avDone(mt); } } return n ? `${d} sur ${n}` : "—"; })()],
     ["Prochain partiel", nextP ? `J-${diffDays(TODAY, nextP.date)}` : "—"],
   ];
   return html`<dl class=${"stats" + (wide ? " wide" : "")}>
@@ -2140,9 +2150,9 @@ function Stats({ coach, profile, items, wide }) {
 }
 
 // Courbe : part de bonnes réponses par jour de quiz (30 derniers jours), à partir des vrais résultats.
-// Une seule vue de progression : par matière, les parties validées en feuille blanche et les arrêts maîtrisés.
+// Une seule vue de progression : par matière, les parties comprises et les arrêts maîtrisés.
 // Avant/après : le % de la dernière feuille blanche à côté du précédent sur la même partie.
-function ProgressCard({ coach, profile, items, title = "Ta progression", nums = true }) {
+function ProgressCard({ coach, profile, items, title = "Ta progression", nums = true, setPage }) {
   usePlan();
   const mats = (profile.matieres || []).filter((mt) => courseText(mt).trim().length >= 200);
   const nextP = partielsOf(items)[0];
@@ -2162,13 +2172,14 @@ function ProgressCard({ coach, profile, items, title = "Ta progression", nums = 
         const ba = Object.keys(a).map((i) => a[i]).filter((x) => x && x.prev != null && x.pct != null).sort((x, y) => (y.at || "").localeCompare(x.at || ""))[0];
         return html`<li key=${mt}>
           <p class="mt-n">${mt}</p>
-          <div class="pv-row"><span>Parties validées</span><b>${n ? `${d} sur ${n}` : "Découpage en cours"}</b></div>
+          <div class="pv-row"><span>Parties comprises</span><b>${n ? `${d} sur ${n}` : "Découpage en cours"}</b></div>
           ${n > 0 && html`<div class="bar" aria-hidden="true"><i style=${{ width: Math.round((100 * d) / n) + "%" }}></i></div>`}
           ${st && html`<div class="pv-row"><span>Arrêts maîtrisés</span><b>${st.ok} sur ${st.base} · ${st.pct} %</b></div>
             <div class="bar" aria-hidden="true"><i style=${{ width: st.pct + "%" }}></i></div>`}
           ${ba && html`<p class="pv-ba">Dernière reprise : ${ba.prev} % → ${ba.pct} % des points clés retrouvés.</p>`}
         </li>`;
-      })}</ul>`}
+      })}</ul>
+      ${setPage && html`<button type="button" id="pg-go" class="sec-link" style=${{ marginTop: "14px" }} onClick=${() => setPage("bilan")}>Voir mon tableau de maîtrise</button>`}`}
   </section>`;
 }
 
@@ -2237,7 +2248,7 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
       </div>
       <div class="dash-col">
         <div class="dash-card cal-desk"><${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h-d" /></div>
-        <${ProgressCard} coach=${coach} profile=${profile} items=${items} />
+        <${ProgressCard} coach=${coach} profile=${profile} items=${items} setPage=${setPage} />
         <${MatieresCard} profile=${profile} items=${items} coach=${coach} setPage=${setPage} />
       </div>
     </div>
@@ -2715,13 +2726,53 @@ function PinBtn({ m, i, onChange }) {
   const on = pinsOf(m).includes(i);
   return html`<button type="button" class="pin" aria-pressed=${on} aria-label=${`Le prof a dit que la partie ${i + 1} tombe`} title="Le prof a dit que ça tombe" onClick=${() => { togglePin(m, i); if (onChange) onChange(); }}>${on ? "Ça tombe" : "Ça tombe ?"}</button>`;
 }
-const avDone = (m) => { const p = planOf(m), a = avOf(m); return p ? p.blocks.filter((_, i) => a[i] && a[i].st === "ok").length : 0; };
+const avDone = (m) => nbPalier(m, 2); // parties comprises, au moins
+/* ---- Paliers de maîtrise d'une partie : on monte seulement en prouvant qu'on sait ---- */
+// 1 découverte : questions faites sans le cours. 2 comprise : feuille blanche à 70 %. 3 retenue : encore 70 % sans relire,
+// 3 jours après au moins. 4 ancrée : encore 70 %, 7 jours plus tard au moins, et arrêts essentiels de la partie sus.
+// Rappel raté : un palier de moins, jamais zéro. Rappel fait trop tôt : il compte comme travail, pas comme preuve.
+const PAL_MAX = 4, PAL_NOM = ["Pas commencée", "Découverte", "Comprise", "Retenue", "Ancrée"];
+const PAL_PREUVE = ["", "Lis la partie, puis réponds aux questions sans le cours.", `Écris-la de mémoire : ${AV_PASS} % des points clés.`, `Au moins 3 jours après, encore ${AV_PASS} % sans relire.`, `Au moins 7 jours plus tard, encore ${AV_PASS} %, et les arrêts essentiels sus.`];
+const palBrut = (x) => !x ? 0 : x.p != null ? x.p : !x.st ? 0 : x.st === "redo" ? 1 : Math.min(PAL_MAX, 2 + (x.k || 0));
+function palierSuivant(c, ok, froid, day) {
+  const p0 = palBrut(c), last = c.oa || (c.st === "ok" ? c.at : null), need = p0 >= 2 ? AV_GAPS[Math.min(p0 >= PAL_MAX ? Math.max(2, c.k || 2) : p0 - 2, 3)] : 0;
+  if (!ok) return { p: Math.max(1, froid ? p0 - 1 : p0), k: 0, oa: null, nx: isoAfter(day, 1), early: false };
+  const early = !!froid && (!last || diffDays(last, day) < need);
+  const p = froid && !early ? Math.min(PAL_MAX, Math.max(2, p0 + 1)) : Math.max(2, p0);
+  const k = p >= PAL_MAX ? (p0 >= PAL_MAX ? Math.min(3, Math.max(2, c.k || 2) + (froid && !early ? 1 : 0)) : 2) : p - 2;
+  return { p, k, early, oa: early ? last : day, nx: early && c.nx > day ? c.nx : isoAfter(day, AV_GAPS[k]) };
+}
+// Arrêts essentiels de chaque partie pas encore sus (jamais faits ou ratés la dernière fois).
+function arretsManquants(m) {
+  const hist = getJP()[m] || {}, out = {};
+  arretsOf(m).filter((a) => a.essentiel && ["new", "fail"].includes(jpState(hist[a.key]).st)).forEach((a) => a.secs.forEach((i) => { (out[i] = out[i] || []).push(a); }));
+  return out;
+}
+function paliersOf(m) {
+  const p = planOf(m), a = avOf(m), am = arretsManquants(m);
+  return planReady(p) ? p.blocks.map((_, i) => { const b = palBrut(a[i]); return b >= PAL_MAX && am[i] ? PAL_MAX - 1 : b; }) : [];
+}
+const palierOf = (m, i) => paliersOf(m)[i] || 0;
+const nbPalier = (m, min) => paliersOf(m).filter((x) => x >= min).length;
+function Echelle({ n, from }) {
+  return html`<span class="ech" role="img" aria-label=${`Palier ${n} sur ${PAL_MAX} : ${PAL_NOM[n]}`}>${[1, 2, 3, 4].map((k) => html`<i key=${k} class=${(k <= n ? "on" : "") + (from != null && k > from && k <= n ? " neuf" : "")}></i>`)}</span>`;
+}
 // Prochaine étape : une partie due (à refaire ou rappel à froid), sinon la première partie pas encore validée.
+// Date réelle du prochain rappel. S'il tombe le jour du partiel ou après, il est remplacé par un dernier rappel
+// 3 jours avant (2 ou 1 si la partie vient d'être revue : jamais moins de 3 jours entre deux). null : plus de place avant le partiel.
+const RAPPEL_FIN = 3;
+const dernierRappel = (x, px) => x.st === "ok" && !!px && x.nx >= px.date;
+function rappelLe(x, px) {
+  if (!dernierRappel(x, px)) return x.nx;
+  const j3 = isoAfter(px.date, -RAPPEL_FIN), repos = isoAfter(x.at, 3), d = j3 > repos ? j3 : repos;
+  return d < px.date ? d : null;
+}
+const partielDe = (m) => nextPartiel(m, store.get("mj_items", []));
 function avNext(m) {
   const p = planOf(m);
   if (!planReady(p)) return null;
-  const a = avOf(m);
-  const due = p.blocks.map((_, i) => i).filter((i) => a[i] && a[i].nx && a[i].nx <= TODAY && a[i].at !== TODAY && !isReserved(m, i)).sort((x, y) => a[x].nx.localeCompare(a[y].nx) || x - y);
+  const a = avOf(m), px = partielDe(m), le = (i) => rappelLe(a[i], px);
+  const due = p.blocks.map((_, i) => i).filter((i) => a[i] && a[i].nx && le(i) && le(i) <= TODAY && a[i].at !== TODAY && !isReserved(m, i)).sort((x, y) => le(x).localeCompare(le(y)) || x - y);
   if (due.length) return { i: due[0], mode: a[due[0]].st === "ok" ? "froid" : "redo" };
   const i = p.blocks.findIndex((_, k) => !isReserved(m, k) && (!a[k] || (a[k].st !== "ok" && a[k].at !== TODAY)));
   return i >= 0 ? { i, mode: a[i] && a[i].st ? "redo" : "new" } : null;
@@ -2734,13 +2785,14 @@ const reflow = (t) => String(t || "").replace(/\r/g, "").replace(/([^\n.:;!?»])
 // Feuille blanche corrigée : enregistre le % de points retrouvés et la date du prochain passage.
 function saveSheet(m, i, points, d, froid) {
   const pct = Math.round((100 * d.points.reduce((t, x) => t + (x === "oui" ? 1 : x === "partiel" ? 0.5 : 0), 0)) / d.points.length);
-  const ok = pct >= AV_PASS;
-  const miss = points.filter((_, k) => d.points[k] !== "oui");
+  const ok = pct >= AV_PASS, miss = points.filter((_, k) => d.points[k] !== "oui"), from = palierOf(m, i);
+  let early = false;
   patchAv(m, i, (c) => {
-    const k = ok ? (froid ? (c.k || 0) + 1 : 0) : 0;
-    return { g: (c.g || 0) + 1, st: ok ? "ok" : "redo", pct, prev: c.pct != null && c.at !== TODAY ? c.pct : c.prev, at: TODAY, k, miss, nx: isoAfter(TODAY, ok ? AV_GAPS[Math.min(k, AV_GAPS.length - 1)] : 1) };
+    const u = palierSuivant(c, ok, froid, TODAY);
+    early = u.early;
+    return { g: (c.g || 0) + 1, st: ok ? "ok" : "redo", pct, prev: c.pct != null && c.at !== TODAY ? c.pct : c.prev, at: TODAY, miss, p: u.p, k: u.k, oa: u.oa, nx: u.nx };
   });
-  return { pct, ok };
+  return { pct, ok, early, from, to: palierOf(m, i) };
 }
 function CoursFlow({ m, profile, setCoach, onDone }) {
   usePlan();
@@ -2765,8 +2817,8 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
   };
   useEffect(() => { if (S.phase === "lire" && !fiche) loadFiche(); }, [S.phase]);
   if (!p || !start) return html`<div class="qz-wrap"><p class="cb-label">COURS · ${m.toUpperCase()}</p>
-    <h1 class="st-h1">${p ? "Toutes les parties sont validées." : "Ton cours n'est pas encore découpé."}</h1>
-    <p class="st-sub">${p ? "Les rappels à froid reviendront ici à leur date." : "Ajoute ton cours dans Mes cours : il sera découpé en parties."}</p>
+    <h1 class="st-h1">${p ? "Rien à travailler dans ce cours aujourd'hui." : "Ton cours n'est pas encore découpé."}</h1>
+    <p class="st-sub">${p ? "Les rappels et les parties à reprendre reviendront à leur date." : "Ajoute ton cours dans Mes cours : il sera découpé en parties."}</p>
     <button type="button" class="cb-btn cb-gold" onClick=${onDone}>Retour</button></div>`;
   const i = start.i, n = p.blocks.length, sec = p.sec[i] || { t: `Partie ${i + 1}`, p: [] }, texte = blockText(m, i);
   const froid = start.mode === "froid";
@@ -2800,6 +2852,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
       if (!d || !Array.isArray(d.res)) return fail(d);
       todo.forEach((k, j) => { res[k] = d.res[j] || ZERO; });
     }
+    patchAv(m, i, (c) => c.st || c.p != null ? {} : { p: 1 });
     up({ phase: "qres", qres: res });
   };
   const allPoints = (sec.p && sec.p.length >= 2 ? sec.p : (S.qs || (avOf(m)[i] || {}).q || []).map((x) => x.attendu)).slice(0, 5);
@@ -2810,10 +2863,10 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     try { d = await coachApi({ action: "feuille", course: m, coach: coach.id, titre: sec.t, points, texte, feuille: S.sheet }); } catch (e) {}
     setBusy(false);
     if (!d || !Array.isArray(d.points)) return fail(d);
-    const { pct, ok } = saveSheet(m, i, points, d, froid);
+    const { pct, ok, early, from, to } = saveSheet(m, i, points, d, froid);
     setCoachDays();
     track("partie_feuille", `${pct}`);
-    up({ phase: "fres", fres: { ...d, pct, ok, pts: points } });
+    up({ phase: "fres", fres: { ...d, pct, ok, early, from, to, pts: points } });
   };
   // Une feuille blanche corrigée compte comme travail du jour dans le calendrier.
   const setCoachDays = () => { const c = patchCoach((x) => ({ days: { ...(x.days || {}), [TODAY]: 1 } })); if (setCoach) setCoach(c); };
@@ -2863,7 +2916,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
   if (S.phase === "feuille") return html`<div class="qz-wrap">${head}
     ${H(froid ? `Rappel à froid : ${sec.t}` : `Feuille blanche : ${sec.t}`)}
     ${redoMode && html`<div class="sc-l"><span>Ce que tu dois retrouver cette fois</span>${points.length} points manqués la dernière fois. Écris tout ce que tu sais de la partie : seuls ces points sont notés.</div>`}
-    <p class="st-sub" style=${{ marginTop: "-8px" }}>${froid ? "Sans relire. Écris tout ce que tu retiens de cette partie : règles, conditions, exceptions, arrêts." : "Le cours est fermé. Écris tout ce que tu retiens de cette partie : règles, conditions, exceptions, arrêts."} Elle est validée à ${AV_PASS} % des points clés.</p>
+    <p class="st-sub" style=${{ marginTop: "-8px" }}>${froid ? "Sans relire. Écris tout ce que tu retiens de cette partie : règles, conditions, exceptions, arrêts." : "Le cours est fermé. Écris tout ce que tu retiens de cette partie : règles, conditions, exceptions, arrêts."} Elle est réussie à ${AV_PASS} % des points clés.</p>
     <label class="fld" htmlFor="av-sheet">Ta feuille blanche</label>
     <textarea id="av-sheet" class="st-area" style=${{ minHeight: "300px" }} value=${S.sheet} onInput=${(e) => up({ sheet: e.target.value })}></textarea>
     ${err && html`<p class="st-err" role="alert">${err}</p>`}
@@ -2871,14 +2924,18 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     ${froid && html`<div><button type="button" class="st-link" onClick=${onDone}>Plus tard</button></div>`}
   </div>`;
   const r = S.fres, nxt = avNext(m);
+  const av = avOf(m)[i] || {}, px = partielDe(m), le = av.nx ? rappelLe(av, px) : null;
+  const finTxt = !le ? "Le partiel est trop proche pour un autre rappel de cette partie." : dernierRappel(av, px) ? `Dernier rappel de cette partie le ${longDate(le)}, avant le partiel, sans relire.` : `Rappel à froid de cette partie le ${longDate(le)}, sans relire.`;
   return html`<div class="qz-wrap">${head}
-    ${H(r.ok ? "Partie validée." : "Partie à refaire demain.")}
+    ${H(r.to > r.from ? `${PAL_NOM[r.to]}.` : r.to < r.from ? `Elle redescend à « ${PAL_NOM[r.to]} ».` : r.ok ? "C'est encore là." : "Partie à reprendre demain.")}
+    <div class="pal-up"><${Echelle} n=${r.to} from=${r.from} /><span>Palier ${r.to} sur ${PAL_MAX}</span></div>
     <p class="qz-score">${r.pct} %</p>
     <p class="sec-meta" style=${{ marginTop: "-4px" }}>des points clés retrouvés · seuil : ${AV_PASS} %</p>
     <ul class="av-pts">${points.map((pt, k) => html`<li key=${k} class=${"av-" + r.points[k]}><span>${FB_MARK[r.points[k]]}</span>${pt}</li>`)}</ul>
     ${r.erreurs && html`<p class="sc-l"><span>Erreurs</span>${r.erreurs}</p>`}
-    <p class="st-sub">${r.ok ? `Rappel à froid de cette partie le ${longDate((avOf(m)[i] || {}).nx || TODAY)}, sans relire.` : "Demain, tu la relis en commençant par les points manqués, puis nouvelle feuille blanche."}</p>
-    <p class="sec-meta">${avDone(m)} ${avDone(m) > 1 ? "parties validées" : "partie validée"} sur ${n}.</p>
+    <p class="st-sub">${r.ok ? finTxt : "Demain, tu la relis en commençant par les points manqués, puis nouvelle feuille blanche."}</p>
+    ${r.early && html`<p class="sec-meta">Trop tôt pour compter comme preuve : ce rappel t'entraîne, mais il ne fait pas monter de palier.</p>`}
+    ${r.ok && r.to < PAL_MAX && html`<p class="sec-meta">Pour « ${PAL_NOM[r.to + 1]} » : ${PAL_PREUVE[r.to + 1].charAt(0).toLowerCase() + PAL_PREUVE[r.to + 1].slice(1)}</p>`}
     ${SDJ.from
       ? html`<button type="button" id="av-back" class="cb-btn cb-gold" onClick=${() => onDone(false)}>Retour à la séance du jour</button>`
       : nxt && nxt.i !== i
@@ -2902,7 +2959,7 @@ function AvanceCard({ m, setPage, compact }) {
   const n = p ? p.blocks.length : 0, d = avDone(m), nx = avNext(m);
   const body = !planReady(p)
     ? html`<div style=${{ marginTop: "12px" }}><${PlanProgress} m=${m} /></div>`
-    : html`<p class="sec-meta">${d} ${d > 1 ? "parties validées" : "partie validée"} sur ${n} · validée à ${AV_PASS} % des points clés en feuille blanche.</p>
+    : html`<p class="sec-meta">${d} ${d > 1 ? "parties comprises" : "partie comprise"} sur ${n} · comprise à ${AV_PASS} % des points clés en feuille blanche.</p>
       <div class="bar" aria-hidden="true" style=${{ marginTop: "10px" }}><i style=${{ width: (n ? Math.round((100 * d) / n) : 0) + "%" }}></i></div>
       ${nx ? html`<p class="av-next">${nx.mode === "froid" ? "Rappel à froid · " : nx.mode === "redo" ? "À refaire · " : ""}Partie ${nx.i + 1} : ${(p.sec[nx.i] || {}).t || ""}</p>
         <div class="cb-btns one"><button type="button" class=${"cb-btn " + (compact ? "cb-line" : "cb-gold")} onClick=${() => { AV.m = m; setPage("avance"); }}>${nx.mode === "froid" ? "Faire le rappel à froid" : d || nx.mode === "redo" ? "Continuer" : "Commencer la partie 1"}</button></div>`
@@ -2911,7 +2968,7 @@ function AvanceCard({ m, setPage, compact }) {
   if (compact) return html`<div class="av-in"><p class="cb-label">AVANCÉE DANS LE COURS</p>${body}
     ${planReady(p) && html`<details class="qz-det" style=${{ marginTop: "12px" }}><summary>Les ${n} parties · épingle celles que ton prof a annoncées</summary>
       <ul class="pl-list">${p.blocks.map((_, i) => { const x = avOf(m)[i]; return html`<li key=${i}>
-        <div class="t">${i + 1}. ${(p.sec[i] || {}).t || "Partie " + (i + 1)}<span>${!x ? "Pas commencée" : !x.st ? "Commencée, pas terminée" : x.st === "ok" ? `Validée · ${x.pct} %` : `À refaire · ${x.pct} %`}</span></div>
+        <div class="t">${i + 1}. ${(p.sec[i] || {}).t || "Partie " + (i + 1)}<span>${PAL_NOM[palierOf(m, i)]}${x && x.st ? ` · ${x.pct} %${x.st === "ok" ? "" : ", à refaire"}` : ""}</span></div>
         <${PinBtn} m=${m} i=${i} onChange=${() => setTick((t) => t + 1)} />
       </li>`; })}</ul>
     </details>`}</div>`;
@@ -2951,7 +3008,8 @@ function composeSeance(m, partiel, day, assumeDone, minutes) {
   for (let i = 0; i < n; i++) {
     const x = a[i];
     if (!x || !x.nx || doneToday(i) || isHeld(m, { i }, day)) continue;
-    if (x.nx <= day && x.at !== day) (x.st === "ok" ? froid : redo).push(i);
+    const le = rappelLe(x, partiel);
+    if (le && le <= day && x.at !== day) (x.st === "ok" ? froid : redo).push(i);
   }
   redo.sort((x, y) => a[x].nx.localeCompare(a[y].nx) || x - y);
   // Rappels : d'abord ceux à 16 et 30 jours (k ≥ 2), puis les parties lourdes, puis les plus anciens.
@@ -2965,8 +3023,8 @@ function composeSeance(m, partiel, day, assumeDone, minutes) {
   const B = [];
   const add = (b) => { if (B.length < sdjMax() && !isHeld(m, b, day)) B.push(b); };
   const bRedo = (i) => ({ kind: "redo", i, titre: `Reprends la partie ${i + 1} : les points manqués`, sub: title(i), why: `Ta feuille blanche du ${dayNum(a[i].at)} : ${a[i].pct} % des points clés. On ne reprend que ce qui manquait.` });
-  const bFroid = (i) => ({ kind: "froid", i, titre: `Rappel à froid de la partie ${i + 1}, sans relire`, sub: title(i), why: `Validée le ${dayNum(a[i].at)}. ${["3", "7", "16", "30"][Math.min(a[i].k || 0, 3)]} jours plus tard, on vérifie que c'est resté.` });
-  const bNeuf = (i) => ({ kind: "neuf", i, titre: `Partie ${i + 1} : lis, réponds, puis feuille blanche`, sub: title(i), why: pins.includes(i) ? "Ton prof a dit que ça tombe : on la passe devant." : i === 0 ? "Première partie de ton cours." : `${avDone(m)} ${avDone(m) > 1 ? "parties validées" : "partie validée"} sur ${n}. On avance.` });
+  const bFroid = (i) => ({ kind: "froid", i, titre: `Rappel à froid de la partie ${i + 1}, sans relire`, sub: title(i), why: dernierRappel(a[i], partiel) ? "Dernier rappel avant le partiel : on vérifie qu'elle tient." : `Réussie le ${dayNum(a[i].oa || a[i].at)}. ${["3", "7", "16", "30"][Math.min(a[i].k || 0, 3)]} jours plus tard, on vérifie que c'est resté.` });
+  const bNeuf = (i) => ({ kind: "neuf", i, titre: `Partie ${i + 1} : lis, réponds, puis feuille blanche`, sub: title(i), why: pins.includes(i) ? "Ton prof a dit que ça tombe : on la passe devant." : i === 0 ? "Première partie de ton cours." : `${avDone(m)} ${avDone(m) > 1 ? "parties comprises" : "partie comprise"} sur ${n}. On avance.` });
   const bArr = () => ({ kind: "arrets", titre: `Écris de mémoire ${nArr > 1 ? `${nArr} arrêts` : "un arrêt"}`, sub: "Jurisprudence", why: "Les arrêts ratés ou dont la révision tombe aujourd'hui." });
   let regime = "normal";
   if (J != null && J <= 3) {
@@ -3074,7 +3132,7 @@ function AfterPartiel({ items }) {
     const ko = p.blocks.map((_, i) => i).filter((i) => !(a[i] && a[i].st === "ok"));
     return html`<section key=${x.id} class="dash-card" aria-labelledby=${"ap-" + x.id}>
       <p class="cb-label" id=${"ap-" + x.id}>PARTIEL PASSÉ · ${x.matiere.toUpperCase()}</p>
-      <p class="cb-h2" style=${{ marginTop: "8px" }}>${ko.length ? `${plural(ko.length, "partie")} non ${ko.length > 1 ? "validées" : "validée"} sur ${p.blocks.length}.` : `Les ${p.blocks.length} parties étaient validées.`}</p>
+      <p class="cb-h2" style=${{ marginTop: "8px" }}>${ko.length ? `${plural(ko.length, "partie")} ${ko.length > 1 ? "restaient" : "restait"} à travailler sur ${p.blocks.length}.` : `Les ${p.blocks.length} parties étaient comprises.`}</p>
       ${ko.length > 0 && html`<ul class="pl-list">${ko.map((i) => html`<li key=${i}><div class="t">${i + 1}. ${(p.sec[i] || {}).t || "Partie " + (i + 1)}<span>${a[i] && a[i].st ? `À refaire · ${a[i].pct} %` : a[i] ? "Commencée, pas terminée" : "Jamais travaillée"}</span></div></li>`)}</ul>
         <p class="sec-meta">Garde cette liste : c'est ce qu'il faudra reprendre en premier si tu passes le rattrapage.</p>`}
     </section>`;
@@ -3115,6 +3173,23 @@ function blockDone(s, b) {
   if (b.kind === "echauf") return getDaily().done >= (b.n || 1) || !dueQuestions().length;
   return false;
 }
+// « Continuer » après la séance : l'étape suivante la plus utile, sans limite. Une partie déjà faite aujourd'hui ne revient pas.
+function nextPush(active, items) {
+  const s = sdjToday(), skip = (s && s.skip) || [];
+  const over = (x) => !nextPartiel(x, items) && items.some((i) => i.type === "partiel" && i.matiere === x && i.date < TODAY);
+  const ms = [active, ...coachCourses().filter((x) => x !== active && !over(x))].filter((x) => x && planReady(planOf(x)));
+  const blocked = (m, b) => s && s.blocks.some((y) => skip.includes(y.id) && (y.m || s.m) === m && (b.i != null ? y.i === b.i : y.kind === b.kind));
+  for (const m of ms) {
+    const o = composeSeance(m, nextPartiel(m, items), TODAY, null, 600);
+    const b = o && o.blocks.find((y) => y.kind !== "examen" && !blocked(m, y));
+    if (b) return { ...b, m };
+  }
+  for (const m of ms) {
+    const px = nextPartiel(m, items), a = avOf(m), i = planOf(m).blocks.findIndex((_, k) => !(a[k] || {}).st && !isHeld(m, { i: k }, TODAY) && !blocked(m, { i: k }));
+    if (i >= 0 && (!px || diffDays(TODAY, px.date) > 3)) return { kind: "neuf", i, m, duree: SDJ_MIN.neuf, titre: `Partie ${i + 1} : lis, réponds, puis feuille blanche`, sub: (planOf(m).sec[i] || {}).t || "" };
+  }
+  return null;
+}
 const SDJ_REGIME = { j3: "Dernière ligne droite : rappels et épreuve, rien de nouveau.", j10: "Moins de 10 jours : on consolide, plus de partie nouvelle.", conso: "Rien de dû aujourd'hui : consolidation.", normal: "" };
 const SDJ = { from: false };
 
@@ -3153,12 +3228,15 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
   const when = partiel ? `Partiel ${jLabel(diffDays(TODAY, partiel.date))}` : "Date du partiel à indiquer";
   const next = allDone ? composeSeance(s.m, partiel, isoAfter(TODAY, 1), blocks.filter((b) => b.i != null).map((b) => b.i)) : null;
   const b0 = cur >= 0 ? blocks[cur] : null;
+  const push = allDone || !blocks.length ? nextPush(s.m, items) : null;
+  const plusFait = allDone ? coachCourses().reduce((t, m) => t + Object.entries(avOf(m)).filter(([i, x]) => x.at === TODAY && !blocks.some((b) => (b.m || s.m) === m && b.i === Number(i))).length, 0) : 0;
   return html`<section class="cb-card" aria-labelledby="sdj-l">
     <div class="pr-head"><${CoachAv} m=${mt} /><p id="sdj-l" class="cb-label">SÉANCE DU JOUR${allDone ? " · TERMINÉE" : ""}</p></div>
     <p class="pr-course">${s.m} · ${when}${!partiel ? html` · <button type="button" class="st-link" style=${{ padding: 0, minHeight: 0 }} onClick=${() => setPage("cours")}>l'indiquer</button>` : ""}</p>
     ${!blocks.length ? html`<p class="cb-order">${legerOf(TODAY) === 2 ? "Pas de séance aujourd'hui." : "Rien de dû aujourd'hui. Repos."}</p>
         <p class="cb-detail">${legerOf(TODAY) === 2 ? "Fais le minimum du jour. La suite reprend demain." : "Aucune étape prévue aujourd'hui. Il reste le minimum du jour."}</p>`
-      : allDone ? html`<p class="cb-order">C'est fait pour aujourd'hui.</p>
+      : allDone ? html`<p class="cb-order">Ton minimum est fait.</p>
+        <p class="cb-detail">La journée compte dans ta série.${plusFait ? ` Tu as déjà fait ${plural(plusFait, "partie")} en plus.` : ""}</p>
         ${next && next.blocks.length > 0
           ? html`<div class="sdj-next"><p class="cb-label">DEMAIN</p><p>${next.blocks.map((b, k) => { const t = b.titre.replace(/ :.*$/, ""); return k ? t.charAt(0).toLowerCase() + t.slice(1) : t; }).join(", puis ")}. ${next.blocks.reduce((t, b) => t + b.duree, 0)} min.</p></div>`
           : html`<p class="cb-detail">Demain : rien de dû pour l'instant.</p>`}`
@@ -3179,6 +3257,10 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
       ${SDJ_TIMES.map((t) => html`<button key=${t} type="button" class="st-chip" aria-pressed=${coach.minutes === t}
         onClick=${() => { track("sdj_minutes", t); setCoach(patchCoach(() => ({ minutes: t, sdj: null }))); }}>${t === 90 ? "1 h 30" : t === 60 ? "1 h" : t + " min"}</button>`)}
     </div>`}
+    ${push && legerOf(TODAY) !== 2 && html`<div class="sdj-push"><p class="cb-label">SI TU VEUX CONTINUER</p>
+        <p>${push.titre.replace(/\.$/, "")}<span>${[push.m, push.sub, `${push.duree} min`].filter(Boolean).join(" · ")}</span></p>
+        <button type="button" id="sdj-push" class="cb-btn cb-line" onClick=${() => go(push)}>Continuer</button></div>`}
+    ${allDone && !push && html`<p class="cb-note" id="sdj-stop">Plus rien d'utile aujourd'hui : refaire la même partie maintenant ne prouverait rien. Reviens demain.</p>`}
     ${b0 && html`<p class="cb-meta">${cur === 0 ? `Durée estimée : ${total} min` : `Reste ${left} min`}</p>
       <div class="cb-btns">
         <button type="button" id="sdj-go" class="cb-btn cb-gold" onClick=${() => go(b0)}>${cur === 0 && !st.includes("done") ? "Commencer" : "Continuer"}</button>
@@ -3285,7 +3367,7 @@ function changeContext(items, profile, avant) {
   const parties = reg("P", [...ps].sort((x, y) => prio(y) - prio(x)).slice(0, 60), (x) => {
     const st = x.a && x.a.st;
     return { matiere: x.m, titre: `Partie ${x.i + 1} : ${x.t}`, prio: prio(x), duree: SDJ_MIN[!st ? "neuf" : st === "ok" ? "froid" : "redo"],
-      etat: (prio(x) === 2 ? "annoncée par le prof, " : "") + (!st ? "pas commencée" : `${st === "ok" ? "validée" : "à refaire"}, ${x.a.pct} %`), target: { m: x.m, i: x.i } };
+      etat: (prio(x) === 2 ? "annoncée par le prof, " : "") + (!st ? "pas commencée" : `${PAL_NOM[palierOf(x.m, x.i)].toLowerCase()}${st === "ok" ? "" : ", à refaire"}, ${x.a.pct} %`), target: { m: x.m, i: x.i } };
   });
   const arrets = reg("A", ready.filter((m) => arretsOf(m).length >= 4), (m) => ({ matiere: m, titre: "Arrêts de " + m, duree: SDJ_MIN.arrets, target: { m, arrets: true } }));
   const faits = reg("F", doneToday(items), (x) => ({ titre: x.titre, etat: x.etat, target: { undo: x.id } }));
@@ -3462,11 +3544,15 @@ function DayCard({ profile, items, setItems, coach, setCoach }) {
   // Le coach a remis le minimum à faire pendant les 10 secondes : on oublie ce « Fait », sans le compter.
   useEffect(() => { if (just === "min" && mn.st !== "done") { if (ref.current) { clearTimeout(ref.current.t); ref.current = null; } setJust(null); } }, [just, mn.st]);
   const itemDone = (i) => { setItems((xs) => xs.map((x) => x.id === i.id ? { ...x, done: true, doneAt: TODAY } : x)); fait("t:" + i.id, null); };
-  return html`<section class="dash-card dy" aria-labelledby="min-l">
-    <p class="cb-label" id="min-l">MINIMUM DU JOUR${mn.st === "done" ? " · FAIT" : ""}</p>
+  // Séance finie : la version courte ne sert plus, sauf si c'est elle qui a été faite.
+  const sj = sdjToday(), finie = !!sj && sj.blocks.length > 0 && sj.blocks.every((b) => blockDone(sj, b) || (sj.skip || []).includes(b.id)) && sj.blocks.some((b) => blockDone(sj, b));
+  const court = !finie || mn.st === "done";
+  if (!court && !just && !now.length && !later.length && !lg.length && !prom.length && !hist.length) return null;
+  return html`<section class="dash-card dy" aria-labelledby=${court ? "min-l" : undefined} aria-label=${court ? undefined : "Ta journée"}>
+    ${court && html`<p class="cb-label" id="min-l">PAS LE TEMPS POUR LA SÉANCE ?${mn.st === "done" ? " · FAIT" : ""}</p>
     <p class="dy-t" id="min-t">${mn.titre}.</p>
-    <p class="sec-meta">${mn.sub} · ${mn.duree} min${mn.st === "ignore" ? " · passé" : mn.st === "todo" ? " · suffit à garder ta série" : ""}</p>
-    ${mn.st !== "done" && html`${pts.length > 0 && html`<details class="qz-det"><summary>Voir les points clés</summary><ul class="chg-l">${pts.map((x, k) => html`<li key=${k}>${x}</li>`)}</ul></details>`}
+    <p class="sec-meta">${mn.sub} · ${mn.duree} min${mn.st === "ignore" ? " · passé" : mn.st === "todo" ? " · suffit à garder ta série" : ""}</p>`}
+    ${court && mn.st !== "done" && html`${pts.length > 0 && html`<details class="qz-det"><summary>Voir les points clés</summary><ul class="chg-l">${pts.map((x, k) => html`<li key=${k}>${x}</li>`)}</ul></details>`}
       <div class="chg-f"><button type="button" id="min-done" class="cb-btn cb-line" onClick=${minDone}>Fait</button>
       ${mn.st === "todo" && html`<button type="button" id="min-skip" class="st-link" onClick=${minSkip}>Pas aujourd'hui</button>`}</div>`}
     ${just && html`<p class="sec-meta" role="status" id="dy-undo">Fait. <button type="button" class="ask-link tap" onClick=${() => undo(just)}>Annuler</button> Possible aussi plus tard, dans « Fait aujourd'hui ».</p>`}
@@ -3575,17 +3661,52 @@ function OutilsPage({ setPage }) {
 }
 
 /* ---- Bilan ---- */
+// Le palier qu'il reste le temps de prouver avant le partiel, pour une partie comprise aujourd'hui.
+const palierPossible = (J) => J == null || J >= 10 ? 4 : J >= 3 ? 3 : 2;
+function partWhen(m, i, x, am, px) {
+  if (isReserved(m, i)) return { t: "En comparaison de méthodes" };
+  if (!x || !x.st) return { t: x ? "Feuille blanche à faire" : "À commencer", go: "new" };
+  const le = rappelLe(x, px), mot = dernierRappel(x, px) ? "Dernier rappel" : "Rappel";
+  if (!le) return { t: "Revue juste avant le partiel" };
+  if (x.at === TODAY && le > TODAY) return { t: `Faite aujourd'hui. ${x.st === "ok" ? mot : "Reprise"} ${le === isoIn(1) ? "demain" : "le " + longDate(le)}` };
+  if (x.st !== "ok") return x.nx <= TODAY ? { t: "À reprendre aujourd'hui", go: "redo" } : { t: "À reprendre demain" };
+  if (le <= TODAY) return { t: `${mot} à faire aujourd'hui`, go: "froid" };
+  return { t: `${mot} ${le === isoIn(1) ? "demain" : "le " + longDate(le)}${am ? ` · ${plural(am.length, "arrêt")} à revoir` : ""}` };
+}
+function MaitriseCard({ m, items, setPage }) {
+  usePlan();
+  const p = planOf(m), a = avOf(m), am = arretsManquants(m), pal = paliersOf(m), n = pal.length, px = nextPartiel(m, items), J = px ? diffDays(TODAY, px.date) : null;
+  const nb = (k) => pal.filter((x) => x >= k).length, seuil = Math.ceil(0.7 * n), vise = palierPossible(J);
+  const jalons = [["Examen blanc d'une heure", 3, "retenues"], ["Examen blanc de trois heures", 4, "ancrées"]];
+  const go = (i, mode) => { SDJ.from = false; AV.m = m; AV.force = { i, mode }; setPage("avance"); };
+  return html`<section class="dash-card ma" aria-labelledby=${"ma-" + m}>
+    <div class="sec-head"><h2 class="cb-h2" id=${"ma-" + m}>${m}</h2><span class="sec-meta" style=${{ margin: 0 }}>${J == null ? "Date du partiel à indiquer" : `Partiel ${jLabel(J)}`}</span></div>
+    <ol class="ma-pal" aria-label="Parties par palier">${[4, 3, 2, 1].map((k) => html`<li key=${k}><span>${PAL_NOM[k]}</span><span class="bar" aria-hidden="true"><i style=${{ width: Math.round((100 * nb(k)) / n) + "%" }}></i></span><b>${nb(k)}/${n}</b></li>`)}</ol>
+    ${vise < PAL_MAX && html`<p class="sec-meta" data-vise=${vise}>D'ici au partiel, vise « ${PAL_NOM[vise]} » pour tes parties : il n'y a plus assez de jours pour prouver plus.</p>`}
+    <ul class="ma-jal">${jalons.map(([t, k, l]) => { const ok = nb(k) >= seuil; return html`<li key=${k} class=${ok ? "ok" : ""}><div><b>${t}</b><span>${ok ? "Tu es prêt à le passer." : `Conseillé à ${seuil} parties ${l} sur ${n}. Tu en as ${nb(k)}.`}</span></div>
+      ${ok && html`<button type="button" class="pin" onClick=${() => setPage("examen")}>Ouvrir</button>`}</li>`; })}</ul>
+    <ul class="ma-parts">${p.blocks.map((_, i) => { const x = a[i], w = partWhen(m, i, x, am[i], px); return html`<li key=${i}><details>
+      <summary><span class="ma-n">${i + 1}</span><span class="ma-t"><b>${(p.sec[i] || {}).t || "Partie " + (i + 1)}</b><span>${w.t}</span></span><span class="ma-e"><${Echelle} n=${pal[i]} /><span>${PAL_NOM[pal[i]]}</span></span></summary>
+      <div class="ma-d">
+        ${x && x.pct != null && html`<p>Dernière feuille blanche : ${x.pct} % des points clés, le ${dayNum(x.at)}.</p>`}
+        ${pal[i] < PAL_MAX ? html`<p><b>Pour « ${PAL_NOM[pal[i] + 1]} » :</b> ${PAL_PREUVE[pal[i] + 1]}</p>` : html`<p>Palier le plus haut. Un rappel de temps en temps vérifie qu'elle tient.</p>`}
+        ${x && x.miss && x.miss.length > 0 && html`<p><b>Manqué la dernière fois :</b> ${x.miss.join(" ; ")}</p>`}
+        ${am[i] && pal[i] >= 2 && html`<p><b>Arrêts à savoir :</b> ${am[i].map((y) => y.titre).join(" ; ")}</p>`}
+        ${w.go && html`<button type="button" class="cb-btn cb-line" data-go=${i} onClick=${() => go(i, w.go)}>${w.go === "froid" ? "Faire le rappel" : w.go === "redo" ? "Reprendre" : "Travailler cette partie"}</button>`}
+      </div></details></li>`; })}</ul>
+  </section>`;
+}
 function BilanPage({ profile, coach, items, setPage, onAgain }) {
   const mats = profile.matieres || [];
   return html`<main class="dash" id="main">
     <div>
-      <h1 class="dash-h1">Bilan</h1>
-      <p class="dash-sub">Ce que tu as fait, et ce qu'il reste à revoir avant le partiel.</p>
+      <h1 class="dash-h1">Maîtrise</h1>
+      <p class="dash-sub">Une partie monte quand tu prouves que tu la sais. Le temps passé ne compte pas.</p>
     </div>
     <${Stats} coach=${coach} profile=${profile} items=${items} wide=${true} />
     <div class="dash-grid">
       <div class="dash-col">
-        <${ProgressCard} coach=${coach} profile=${profile} items=${items} title="Par matière" nums=${false} />
+        ${mats.filter((m) => planReady(planOf(m))).length ? mats.filter((m) => planReady(planOf(m))).map((m) => html`<${MaitriseCard} key=${m} m=${m} items=${items} setPage=${setPage} />`) : html`<${ProgressCard} coach=${coach} profile=${profile} items=${items} title="Par matière" nums=${false} />`}
       </div>
       <div class="dash-col"><div class="dash-card"><${CoachCalendar} coach=${coach} exams=${partielsOf(items).map((p) => p.date)} /></div></div>
     </div>
@@ -4868,7 +4989,7 @@ const MET_NOM = { relire: "relire", surligner: "surligner", ficher: "faire des f
 const metTxt = (met) => { const l = (met || []).map((x) => MET_NOM[x]).filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0] || ""; };
 const PROFILS = {
   relecteur: { nom: "Relecteur", plan: "Chaque partie se termine par une feuille blanche : tu écris de mémoire avant de rouvrir le cours." },
-  derniere: { nom: "Dernière minute", plan: "Une séance par jour dès maintenant. Les parties validées reviennent après 3, 7, 16 et 30 jours." },
+  derniere: { nom: "Dernière minute", plan: "Une séance par jour dès maintenant. Les parties comprises reviennent après 3, 7, 16 et 30 jours." },
   ficheur: { nom: "Ficheur sans test", plan: "Garde tes fiches, mais ferme-les d'abord : tu écris de mémoire, puis tu corriges." },
   irregulier: { nom: "Irrégulier", plan: "Une séance par jour. Les jours difficiles, le minimum de 5 à 10 minutes garde ta série." },
   equilibre: { nom: "Équilibré", plan: "On garde ta base : séance du jour, correction, puis rappels espacés." },
