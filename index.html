@@ -746,7 +746,7 @@
   /* Carte de la salle : le couloir est la progression */
   .sl { position: relative; overflow: hidden; border-radius: 24px; background: #06080b; border: 1px solid rgba(210,173,99,.3); min-height: 300px; display: flex; align-items: center; } .sl canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .sl-b { position: relative; padding: 30px 32px; max-width: 400px; }
   .sl h1, .sl h2 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.35rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 650; text-wrap: balance; } .sl p { margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: #c3c9d4; } .sl .sl-k { margin: 0 0 8px; font-size: 14px; color: #a9b1c0; } .sl .sl-n { font-size: 14px; color: var(--brass); font-variant-numeric: tabular-nums; } .sl .cb-btn { margin-top: 20px; background: rgba(11,15,21,.7); }
-  .ex-a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; } .ex-fer .cb-order { margin: 0; } .ex-set .ex-fer .sc-go { margin-top: 24px; }
+  .ex-a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; } .ex-fer .cb-order { margin: 0; } .ex-ph { margin-top: 10px; } .ex-ph label { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; } .ex-ph label:focus-within { outline: 2px solid var(--brass); outline-offset: 2px; } .ex-ph + p, .exa .ph-rev { margin-top: 12px; } @media (min-width: 560px) { .ex-ch.n4 { grid-template-columns: 1fr 1fr; } } .ex-set .ex-fer .sc-go { margin-top: 24px; }
   @media (min-width: 640px) { .sl::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,8,11,.94) 0, rgba(6,8,11,.86) 34%, rgba(6,8,11,0) 62%); } .sl-b { z-index: 1; } }
   @media (max-width: 639px) { .sl { min-height: 0; align-items: flex-end; } .sl-b { width: 100%; max-width: none; padding: 196px 20px 22px; background: linear-gradient(180deg, rgba(6,8,11,0) 160px, rgba(6,8,11,.88) 220px); } .sl .cb-btn { width: 100%; } }
   /* Préparation et correction */
@@ -3650,8 +3650,10 @@ function CoachDock({ page, profile, items, setItems, setCoach }) {
    mj_exam, dans ce navigateur seulement (les copies ne sont pas envoyées sur le compte) :
    cur { id, m, type, h, sujet, propre, criteres, parts, debut, fin, copie, sorties, rendu, duree, mots, res } et hist [derniers examens rendus]. */
 const EX_KEY = "mj_exam";
-const EX_TYPES = { cas: "Cas pratique", dissertation: "Dissertation", commentaire: "Commentaire d'arrêt" };
-const EX_DEBUT = { cas: "Commence par les faits.", dissertation: "Commence par définir les termes du sujet.", commentaire: "Commence par présenter l'arrêt." };
+const EX_TYPES = { cas: "Cas pratique", dissertation: "Dissertation", commentaire: "Commentaire d'arrêt", texte: "Commentaire de texte" };
+const EX_DEBUT = { cas: "Commence par les faits.", dissertation: "Commence par définir les termes du sujet.", commentaire: "Commence par présenter l'arrêt.", texte: "Commence par présenter le texte et son auteur." };
+// Ces épreuves partent toujours d'un vrai document : l'IA n'en invente pas.
+const EX_DOC = { commentaire: { min: 200, lab: "Le texte de l'arrêt", err: "Colle le texte de l'arrêt en entier." }, texte: { min: 80, lab: "Le texte à commenter", err: "Colle le texte à commenter en entier." } };
 const EXO = { m: null };
 const getEx = () => { const x = store.get(EX_KEY, null); return x && typeof x === "object" ? x : {}; };
 const setEx = (o) => { const x = { ...getEx(), ...o }; store.set(EX_KEY, x); return x; };
@@ -3863,16 +3865,16 @@ function ExamenPage({ profile, items, setCoach, setPage }) {
   const [ex, setE] = useState(getEx);
   const [room, setRoom] = useState(() => exOuvert() ? "reprise" : null);
   const [m, setM] = useState(() => { const x = EXO.m; EXO.m = null; return mats.includes(x) ? x : mats.length ? pickActive(mats, items, profile) : null; });
-  const [type, setType] = useState("cas"), [h, setH] = useState(1), [propre, setPropre] = useState(false), [sujet, setSujet] = useState(""), [force, setForce] = useState(null);
+  const [type, setType] = useState(() => ((getEx().cur || (getEx().hist || [])[0]) || {}).type || "cas"), [h, setH] = useState(1), [propre, setPropre] = useState(false), [sujet, setSujet] = useState(""), [force, setForce] = useState(null);
   const [busy, setBusy] = useState(""), [err, setErr] = useState(""), [vue, setVue] = useState(null);
   const vif = useRef(true); useEffect(() => { vif.current = true; return () => { vif.current = false; }; }, []);
-  // Le commentaire part toujours d'un vrai arrêt : l'IA n'en invente pas.
-  const perso = propre || type === "commentaire", sl = m ? salleDe(m, items) : null, ferme = sl && !sl.ouvert && force !== m;
+  const doc = EX_DOC[type], perso = propre || !!doc, sl = m ? salleDe(m, items) : null, ferme = sl && !sl.ouvert && force !== m;
+  const photo = usePhoto("examen", (t) => { setErr(""); setSujet((x) => ((x ? x + "\n\n" : "") + t).slice(0, 20000)); }, "ton sujet");
   const cur = ex.cur, reload = () => { if (vif.current) setE(getEx()); };
   const MSG = { limit: "Limite du jour atteinte. Reviens demain.", budget: "Le coach a atteint son plafond du mois.", error: "Le coach n'a pas pu répondre. Réessaie.", invalid: "Réponse incomplète. Réessaie." };
   const prepare = async () => {
     const s = sujet.trim();
-    if (perso && s.length < (type === "commentaire" ? 200 : 10)) return setErr(type === "commentaire" ? "Colle le texte de l'arrêt en entier." : "Colle d'abord ton sujet.");
+    if (perso && s.length < (doc ? doc.min : 10)) return setErr(doc ? doc.err : "Colle d'abord ton sujet.");
     setBusy("sujet"); setErr("");
     const parts = perso ? exPartsPour(m, s, h) : exParts(m, h);
     try {
@@ -3908,7 +3910,7 @@ function ExamenPage({ profile, items, setCoach, setPage }) {
   const vu = vue && (ex.hist || []).find((x) => x.id === vue);
   if (vu) return html`<div class="ac exa"><${ExCorrection} x=${vu} mentor=${mentor} setPage=${setPage} onRetry=${() => { setEx({ cur: vu, hist: ex.hist.filter((y) => y.id !== vu.id) }); setVue(null); reload(); corrige(); }} onNew=${() => { setVue(null); window.scrollTo(0, 0); }} /></div>`;
   if (cur && cur.rendu) return html`<div class="ac exa"><${ExCorrection} x=${cur} mentor=${mentor} setPage=${setPage} busy=${busy === "copie"} err=${err} onRetry=${corrige} onNew=${range} /></div>`;
-  const choix = (v, set, l) => html`<div class="ex-ch">${l.map(([k, t, d]) => html`<button type="button" key=${k} aria-pressed=${v === k} disabled=${!!busy} onClick=${() => { set(k); setErr(""); }}><b>${t}</b>${d && html`<span>${d}</span>`}</button>`)}</div>`;
+  const choix = (v, set, l) => html`<div class=${"ex-ch" + (l.length === 4 ? " n4" : "")}>${l.map(([k, t, d]) => html`<button type="button" key=${k} aria-pressed=${v === k} disabled=${!!busy} onClick=${() => { set(k); setErr(""); }}><b>${t}</b>${d && html`<span>${d}</span>`}</button>`)}</div>`;
   const pret = cur && !cur.debut && cur.sujet;
   return html`<div class="ac exa">
     <header class="sl sl-hero"><${Galerie} m=${m || "-"} av=${sl ? sl.av : 0} /><div class="sl-b"><h1>Salle d'examen</h1><p>${!sl || pret ? "Un sujet, du temps, aucune aide." : salleMots(sl)[1]}</p>
@@ -3921,13 +3923,15 @@ function ExamenPage({ profile, items, setCoach, setPage }) {
       ${ferme ? html`<div class="ex-fer"><p class="cb-order">${plural(sl.reste, "partie")} encore à retenir.</p>
         <p class="cb-detail">Une partie est retenue quand tu la retrouves de mémoire plusieurs jours après l'avoir apprise. La salle s'ouvre aussi à dix jours du partiel.</p>
         <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-cont" onClick=${() => setPage("today")}>Continuer mes parties</button><button type="button" class="st-link" id="ex-force" onClick=${() => setForce(m)}>M'entraîner quand même</button></div></div>` : html`<${React.Fragment}>
-      <div role="group" aria-labelledby="ex-l3"><p class="ex-l" id="ex-l3">Épreuve</p>${choix(type, setType, [["cas", "Cas pratique"], ["commentaire", "Commentaire d'arrêt"], ["dissertation", "Dissertation"]])}</div>
-      ${type !== "commentaire" && html`<div role="group" aria-labelledby="ex-l2"><p class="ex-l" id="ex-l2">Sujet</p>${choix(propre, setPropre, [[false, "Écris-moi un sujet", "Tiré des parties que tu as travaillées"], [true, "J'ai un sujet", "Une annale ou un sujet de TD"]])}</div>`}
+      <div role="group" aria-labelledby="ex-l3"><p class="ex-l" id="ex-l3">Épreuve</p>${choix(type, setType, ["cas", "commentaire", "texte", "dissertation"].map((k) => [k, EX_TYPES[k]]))}</div>
+      ${!doc && html`<div role="group" aria-labelledby="ex-l2"><p class="ex-l" id="ex-l2">Sujet</p>${choix(propre, setPropre, [[false, "Écris-moi un sujet", "Tiré des parties que tu as travaillées"], [true, "J'ai un sujet", "Une annale ou un sujet de TD"]])}</div>`}
       ${type === "commentaire" && html`<p class="cb-detail" style=${{ margin: 0 }}>Colle le texte intégral d'un arrêt. Tu le trouves sur <a class="ex-a" href="https://www.legifrance.gouv.fr/search/juri" target="_blank" rel="noopener noreferrer">Légifrance</a> ou sur le site de la <a class="ex-a" href="https://www.courdecassation.fr/recherche-judilibre" target="_blank" rel="noopener noreferrer">Cour de cassation</a>.${arretsOf(m).length > 0 ? html` Dans ton cours : ${arretsOf(m).slice(0, 4).map((x) => x.cites[0]).join(" ; ")}.` : ""}</p>`}
-      ${perso && html`<div><label class="ex-l" htmlFor="ex-suj">${type === "commentaire" ? "Le texte de l'arrêt" : "Ton sujet"}</label><textarea id="ex-suj" class="ask-input" rows=${type === "commentaire" ? 9 : 5} maxlength="20000" value=${sujet} onInput=${(e) => { setSujet(e.target.value); setErr(""); }}></textarea></div>`}
+      ${type === "texte" && html`<p class="cb-detail" style=${{ margin: 0 }}>Loi, doctrine, texte historique ou politique : colle celui de ton TD, ou prends-le en photo. Garde l'auteur, la date et la source.</p>`}
+      ${perso && html`<div><label class="ex-l" htmlFor="ex-suj">${doc ? doc.lab : "Ton sujet"}</label><textarea id="ex-suj" class="ask-input" rows=${doc ? 9 : 5} maxlength="20000" value=${sujet} onInput=${(e) => { setSujet(e.target.value); setErr(""); }}></textarea>
+        <div class="ex-ph">${photo.button("cb-btn cb-line", null, "Lire une photo")}</div>${photo.panel}</div>`}
       <div role="group" aria-labelledby="ex-l4"><p class="ex-l" id="ex-l4">Durée</p>${choix(h, setH, [[1, "1 heure", sl && sl.ok1 ? "Tu es prêt" : ""], [3, "3 heures", !sl ? "" : sl.ok3 ? "Tu es prêt" : `Conseillé à ${plural(sl.seuil, "partie")} ancrée${sl.seuil > 1 ? "s" : ""}`]])}</div>
       ${err && html`<p class="ask-err" role="alert" id="ex-err">${err}</p>`}
-      <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-prep" disabled=${!!busy} onClick=${prepare}>${busy ? "Je prépare ton épreuve" : "Préparer mon épreuve"}</button>${busy && html`<span class="sec-meta" style=${{ margin: 0 }} role="status">Ça peut prendre une minute.</span>`}</div>
+      <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-prep" disabled=${!!busy || !!photo.busy} onClick=${prepare}>${busy ? "Je prépare ton épreuve" : "Préparer mon épreuve"}</button>${busy && html`<span class="sec-meta" style=${{ margin: 0 }} role="status">Ça peut prendre une minute.</span>`}</div>
       <p class="cb-note">Ta copie reste dans ce navigateur. Elle est envoyée à une IA (Anthropic) pour la correction, sans être enregistrée sur ton compte.</p><//>`}</section>`}
     ${(ex.hist || []).length > 0 && html`<section class="dash-card ac-mat"><h2 class="cb-h2">Tes dernières copies</h2><ul>${ex.hist.map((x) => html`<li key=${x.id}><button type="button" class="ac-m" onClick=${() => { setVue(x.id); window.scrollTo(0, 0); }}><span class="ac-m1"><b>${x.m}, ${EX_TYPES[x.type].toLowerCase()}</b><span>${shortDate(toIso(new Date(x.rendu)))}</span></span>
       <span class="ac-m2">${x.res ? `${x.res.criteres.filter((c) => c.n === "oui").length} critères acquis sur ${x.res.criteres.length}` : "Pas corrigée"} · ${plural(x.mots, "mot")}</span></button></li>`)}</ul></section>`}
@@ -4263,27 +4267,28 @@ async function readPhoto(image) {
   return d.text.trim();
 }
 // Bouton « Photo » et zone de vérification du texte lu. onText reçoit le texte validé.
-function usePhoto(matiere, onText) {
+function usePhoto(matiere, onText, sujet) {   // sujet : lecture d'un sujet d'examen, sans la limite de 5 photos par cours
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [draft, setDraft] = useState(null);
-  const used = () => (store.get("mj_photos", {}) || {})[matiere] || 0;
+  const used = () => sujet ? 0 : (store.get("mj_photos", {}) || {})[matiere] || 0;
   const take = async (files) => {
     let list = Array.from(files || []);
     if (!list.length || busy) return;
     setErr("");
     const left = PHOTO_MAX - used();
+    const par = sujet ? "à la fois" : "par cours", quoi = sujet || "ton cours";
     if (left <= 0) return setErr(`${PHOTO_MAX} photos au plus par cours.`);
     const msgs = [];
-    if (list.length > left) { list = list.slice(0, left); msgs.push(`${PHOTO_MAX} photos au plus par cours : seules les ${left} premières sont lues.`); }
+    if (list.length > left) { list = list.slice(0, left); msgs.push(`${PHOTO_MAX} photos au plus ${par} : seules les ${left} premières sont lues.`); }
     const parts = [];
     let bad = 0, stop = "";
     for (let i = 0; i < list.length; i++) {
       setBusy(list.length > 1 ? `Lecture de la photo ${i + 1} sur ${list.length}.` : "Lecture de la photo.");
       try {
         parts.push(await readPhoto(await compressPhoto(list[i])));
-        const all = store.get("mj_photos", {}) || {};
-        store.set("mj_photos", { ...all, [matiere]: (all[matiere] || 0) + 1 });
+        if (!sujet) { const all = store.get("mj_photos", {}) || {};
+        store.set("mj_photos", { ...all, [matiere]: (all[matiere] || 0) + 1 }); }
       } catch (e) {
         const c = (e && e.code) || "";
         if (c === "beta_limit" || c === "budget" || c === "auth") { stop = c; break; }
@@ -4293,13 +4298,13 @@ function usePhoto(matiere, onText) {
     setBusy("");
     if (parts.length) setDraft((d) => (d ? d + "\n\n" : "") + parts.join("\n\n"));
     if (bad) msgs.push(PHOTO_ILLISIBLE);
-    if (stop === "beta_limit") msgs.push(`${PHOTO_DAY} photos par jour pendant la bêta. Reprends demain, ou colle ton cours.`);
-    if (stop === "budget") msgs.push("La lecture des photos est en pause. Colle ton cours ou dépose un fichier.");
+    if (stop === "beta_limit") msgs.push(`${PHOTO_DAY} photos par jour pendant la bêta. Reprends demain, ou colle ${quoi}.`);
+    if (stop === "budget") msgs.push(sujet ? `La lecture des photos est en pause. Colle ${quoi}.` : "La lecture des photos est en pause. Colle ton cours ou dépose un fichier.");
     if (stop === "auth") msgs.push(SYNC_LABEL.auth);
     setErr(msgs.join(" "));
   };
   const id = "ph-" + String(matiere).replace(/[^a-z0-9]+/gi, "-");
-  const button = (cls, style) => html`<label class=${cls} style=${style} aria-disabled=${!!busy}>Photo
+  const button = (cls, style, txt) => html`<label class=${cls} style=${style} aria-disabled=${!!busy}>${txt || "Photo"}
     <input type="file" accept="image/*" multiple class="sr-only" disabled=${!!busy} onChange=${(e) => { take(e.target.files); e.target.value = ""; }} /></label>`;
   const panel = html`<${React.Fragment}>
     ${busy && html`<p class="st-sub" role="status">${busy}</p>`}

@@ -883,12 +883,54 @@ async function handleChat(user, b, res) {
 // ===== Salle d'examen : un sujet tiré du cours, puis une correction critère par critère (jamais de note sur 20) =====
 const EXAM_MODEL = "claude-sonnet-5-5";
 const SUJETS_PER_DAY = 3, COPIES_PER_DAY = 2;
-const EXAM_TYPES = { cas: "cas pratique", dissertation: "dissertation", commentaire: "commentaire d'arrêt" };
+const EXAM_TYPES = { cas: "cas pratique", dissertation: "dissertation", commentaire: "commentaire d'arrêt", texte: "commentaire de texte" };
+const EXAM_SOURCE = ["commentaire", "texte"];   // épreuves qui partent d'un vrai document fourni par l'étudiant, jamais inventé
 // Critères de méthode : les mêmes pour tous, écrits ici et jamais par l'IA.
 const METHODE = {
-  cas: ["Les faits utiles sont résumés et qualifiés juridiquement.", "Le problème de droit est posé sous forme de question précise et générale.", "La règle est énoncée complètement, avec ses conditions, avant d'être appliquée.", "Chaque condition est confrontée aux faits du sujet.", "La conclusion répond à la question posée, avec ses conséquences."],
-  dissertation: ["Les termes du sujet sont définis et délimités.", "Une problématique est posée, qui ne reformule pas seulement le sujet.", "Le plan est annoncé et répond à la problématique.", "Le plan est en deux parties équilibrées, avec des titres qui prennent position.", "Chaque partie argumente avec des règles, des exemples ou des arrêts, sans réciter le cours."],
-  commentaire: ["La fiche de l'arrêt est juste : faits, procédure, prétentions, question, solution.", "Le sens de la solution est expliqué à partir des mots de l'arrêt.", "La valeur de la solution est discutée.", "La portée de l'arrêt est appréciée, avant et après la décision.", "Le plan est en deux parties et suit l'arrêt, pas le cours."]
+  cas: [
+    "L'introduction situe le thème et traduit les faits utiles en termes juridiques, sans recopier l'énoncé.",
+    "Chaque question de droit est posée clairement, même quand l'énoncé ne la formule pas.",
+    "La règle est donnée avec sa source, ses définitions et toutes ses conditions.",
+    "Chaque condition est confrontée aux faits, en expliquant pourquoi elle est remplie ou non.",
+    "La réponse prend position et règle le problème concret, sans digression."
+  ],
+  commentaire: [
+    "L'introduction présente la décision, les faits qualifiés et la procédure, et dit ce que la juridiction décide.",
+    "Les deux thèses qui s'opposent devant le juge sont identifiées et résumées.",
+    "Le problème de droit est formulé de façon générale, sans les faits, et la solution y répond.",
+    "Le plan découle de la solution, avec des titres précis qui s'enchaînent.",
+    "L'analyse s'appuie sur les mots de l'arrêt, sans le paraphraser ni réciter le cours.",
+    "La solution est comparée à l'état du droit au moment de la décision, puis discutée.",
+    "La portée est appréciée : ce que l'arrêt confirme, change ou annonce."
+  ],
+  texte: [
+    "L'introduction présente le texte : sa nature, son auteur, sa date et le contexte utile, sans notice biographique.",
+    "L'objet du texte et son intérêt juridique sont dégagés.",
+    "La problématique est une question juridique, et la thèse du texte y répond.",
+    "Le plan vient des idées du texte et la critique est menée dans les deux parties, pas réservée à la seconde.",
+    "Les mots du texte sont cités puis expliqués, sans paraphrase ni dissertation générale.",
+    "Les idées sont qualifiées et discutées : fondements, justesse, oublis, sans anachronisme.",
+    "La portée du texte est appréciée : son influence, ses ruptures ou ses continuités."
+  ],
+  dissertation: [
+    "L'introduction amène le sujet, le définit, le délimite et montre son intérêt juridique.",
+    "La problématique est une vraie question de droit, pas le sujet tourné en question.",
+    "Le plan est annoncé et répond à la problématique.",
+    "Les deux parties s'enchaînent, avec des titres courts et juridiques.",
+    "Chaque partie démontre une idée avec des règles, des exemples ou des arrêts, sans réciter le cours."
+  ]
+};
+// Consignes propres à chaque épreuve, données au correcteur.
+const CORRECTION = {
+  cas: "Le raisonnement compte plus que la réponse : une réponse exacte mais affirmée sans raisonnement n'est jamais \"oui\". Une affirmation sans justification ne vaut rien. Une seconde solution est admise si elle est justifiée.",
+  commentaire: "Devant la Cour de cassation, les deux thèses sont celle du pourvoi et celle de la Cour en cas de rejet ; celle de la décision attaquée et celle de la Cour en cas de cassation. Devant une autre juridiction, ce sont celles des parties. Une partie entière de cours sans lien avec l'arrêt est un défaut, même exacte.",
+  texte: "Le commentaire traite tout le texte et seulement le texte. Un plan « le texte, puis la critique » est un défaut. Une citation ne remplace pas une explication. Juger le texte avec des événements ou des idées postérieurs est un anachronisme, sauf pour apprécier sa portée.",
+  dissertation: "Réciter le cours sans démontrer n'est jamais \"oui\" pour les critères d'argumentation."
+};
+// Ce que les critères de fond doivent viser quand le sujet est un document.
+const FOND = {
+  commentaire: "Vise ce que le cours permet de dire de cet arrêt : notions en cause, règle appliquée, jurisprudence ou textes avant et après.",
+  texte: "Vise ce que le cours permet de dire de ce texte : notions à définir, contexte, auteur ou courant, débats, évolution du droit avant et après."
 };
 const examCours = (b) => (Array.isArray(b.cours) ? b.cours : []).filter((x) => x && typeof x === "object").slice(0, 4).map((x) => ({ titre: str(x.titre, 120), texte: String(x.texte || "").slice(0, 5000) })).filter((x) => x.texte.trim().length >= 40);
 const examExtraits = (l) => l.map((x, k) => `<partie numero="${k + 1}" titre="${x.titre.replace(/["<>]/g, "")}">\n${x.texte.replace(/<\/?partie/gi, "")}\n</partie>`).join("\n");
@@ -913,7 +955,7 @@ ${consigne}
 - Un critère = une seule règle, condition, exception, distinction ou application aux faits, vérifiable dans la copie, en 25 mots au plus.
 - Chaque critère vient du COURS ci-dessous et sert vraiment à traiter ce sujet. "p" = numéro de la partie d'où il vient.
 - Pas de critère de méthode, de style ou de plan : ils existent déjà.
-- Si le cours ne permet pas de traiter le sujet, mets "criteres" à [].
+${FOND[type] ? "- " + FOND[type] + "\n" : ""}- Si le cours ne permet pas de traiter le sujet, mets "criteres" à [].
 - Ne cite aucun article, arrêt ou date absent du cours.
 
 Réponds en JSON : {"sujet":"...","criteres":[{"t":"...","p":1}]}
@@ -924,7 +966,7 @@ ${examExtraits(cours)}`;
 }
 async function handleSujet(user, b, course, res) {
   const type = EXAM_TYPES[b.type] ? b.type : "cas", heures = Number(b.heures) === 3 ? 3 : 1, cours = examCours(b), propre = paras(b.sujet, 20000);
-  if (!cours.length || (propre && propre.length < 10) || (type === "commentaire" && !propre)) return res.status(400).json({ error: "bad_request" });
+  if (!cours.length || (propre && propre.length < 10) || (EXAM_SOURCE.includes(type) && !propre)) return res.status(400).json({ error: "bad_request" });
   const day = parisDay(), row = await usageGet(user.id, day, "sujet", ""), n = row ? row.n : 0;
   if (n >= SUJETS_PER_DAY) return res.status(200).json({ fallback: true, reason: "limit" });
   const out = await callClaude({ model: EXAM_MODEL, system: NEUTRAL + "\nTu conçois des sujets d'examen. Les personnages et les faits d'un cas pratique sont les seules choses que tu inventes.", maxTokens: 8000, effort: "medium", prompt: sujetPrompt(course, type, heures, cours, propre) });
@@ -951,6 +993,8 @@ Pour chaque CRITÈRE numéroté, dans l'ordre :
 "priorites" : 2 ou 3 actions concrètes pour la prochaine copie, 20 mots au plus chacune.
 
 Juge le droit d'après le COURS. Si la copie avance une règle qui n'y figure pas, n'affirme pas qu'elle est fausse : écris dans "manque" qu'elle est à vérifier.
+${CORRECTION[type]}
+Les habitudes varient d'une faculté à l'autre : ne pénalise ni l'absence de conclusion, ni un plan classique, ni des titres sans verbe ou en forme de question. Un plan en trois parties est admis si le sujet le justifie.
 Ne donne aucune note chiffrée. Ne corrige pas l'orthographe. Ne cite aucun article ni arrêt absent du cours, du sujet ou de la copie.
 Réponds en JSON : {"criteres":[{"niveau":"oui|partiel|non","extrait":"...","manque":"..."}],"erreurs":[{"extrait":"...","correction":"..."}],"avis":"...","priorites":["..."]}
 
@@ -970,11 +1014,11 @@ ${copie}
 }
 async function handleCopie(user, b, course, res) {
   const type = EXAM_TYPES[b.type] ? b.type : "cas", sujet = paras(b.sujet, 20000), copie = paras(b.copie, 30000), cours = examCours(b);
-  const criteres = (Array.isArray(b.criteres) ? b.criteres : []).slice(0, 11).map((c) => ({ t: str(c && c.t, 260) })).filter((c) => c.t);
+  const criteres = (Array.isArray(b.criteres) ? b.criteres : []).slice(0, 14).map((c) => ({ t: str(c && c.t, 260) })).filter((c) => c.t);
   if (!sujet || copie.split(/\s+/).length < 40 || !cours.length || criteres.length < 3) return res.status(400).json({ error: "bad_request" });
   const day = parisDay(), row = await usageGet(user.id, day, "copie", ""), n = row ? row.n : 0;
   if (n >= COPIES_PER_DAY) return res.status(200).json({ fallback: true, reason: "limit" });
-  const out = await callClaude({ model: EXAM_MODEL, system: system(str(b.coach, 20)), maxTokens: 12000, effort: "medium", prompt: copiePrompt(course, type, sujet, criteres, cours, copie) });
+  const out = await callClaude({ model: EXAM_MODEL, system: system(str(b.coach, 20)), maxTokens: 14000, effort: "medium", prompt: copiePrompt(course, type, sujet, criteres, cours, copie) });
   if (out.error) return res.status(200).json({ fallback: true, reason: out.error === "budget" ? "budget" : "error" });
   const raw = parseJson(out.text), arr = raw && Array.isArray(raw.criteres) ? raw.criteres : [];
   if (arr.length !== criteres.length || arr.some((x) => !x || !["oui", "partiel", "non"].includes(x.niveau))) {
