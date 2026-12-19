@@ -81,8 +81,6 @@
     .cc-head { padding:16px 32px; } .cc-body { padding:40px 32px 36px; } .cc-order { font-size:2.2rem; } .cc-foot { padding:16px 32px; }
     .sem-card { padding:24px 32px; } .sem-grid { gap:8px; } .sem-cell { height:56px; } .more-sum { padding:0 32px; }
   }
-  .ask-open { display:flex; flex-direction:column; gap:2px; text-align:left; padding:16px 20px; min-height:56px; border:1px dashed var(--line-2); border-radius:16px; background:transparent; color:var(--text); cursor:pointer; transition:border-color .15s; }
-  .ask-open:hover { border-color:var(--muted); }
   .ask-t { font-size:15px; font-weight:500; } .ask-s { font-size:13px; color:var(--muted); }
   .ask-card { border:1px solid var(--line); background:var(--panel); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; }
   .ask-head { display:flex; align-items:baseline; gap:12px; } .ask-h { font-size:1.15rem; margin:0; line-height:1.2; min-width:0; } .ask-head .ask-s { margin-left:auto; }
@@ -339,8 +337,7 @@
   .dash-sub { color: var(--muted); margin: 8px 0 0; font-size: 15px; max-width: 62ch; }
   .dash-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
   .dash-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-  @media (min-width: 980px) { .dash-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } .cal-mob { display: none; } }
-  @media (max-width: 979px) { .cal-desk { display: none; } }
+  @media (min-width: 980px) { .dash-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
   .dash-card { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 20px; min-width: 0; }
   .dash-card .cb-cal-sec { margin-top: 0; }
   .dash-sec { padding-top: 8px; }
@@ -375,13 +372,7 @@
   .stat { background: var(--panel); padding: 16px; min-width: 0; }
   .stat dt { font-size: 12.5px; color: var(--muted); }
   .stat dd { margin: 4px 0 0; font: 400 1.45rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mt-list { list-style: none; margin: 8px 0 0; padding: 0; }
-  .mt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-  .mt-row:first-child { border-top: 0; }
   .mt-n { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
-  .mt-m { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-  .mt-s { font-size: 13px; color: var(--brass); white-space: nowrap; flex: none; }
-  .mt-s.off { color: var(--muted); }
   .fld { display: block; font-size: 14px; color: var(--muted); margin: 16px 0 6px; }
   .row { display: flex; gap: 8px; }
   .row > .st-input { flex: 1; min-width: 0; }
@@ -578,6 +569,189 @@
     .border-t { border-top-width: .5px !important; }
     .border-y { border-top-width: .5px !important; border-bottom-width: .5px !important; }
   }
+  /* Le coach vivant */
+  .mf { display: block; width: 100%; height: 100%; overflow: hidden; --ex: 0px; --ey: 0px; }
+  .mf-av { overflow: hidden; background: radial-gradient(circle at 50% 30%, #2a3042, #141a26); }
+  .mf g { transform-box: view-box; }
+  .mf-iris { transform: translate(var(--ex), var(--ey)); transition: transform .18s var(--ease); }
+  .mf-head { transform-origin: 60px 88px; animation: mfTete 9s ease-in-out infinite; }
+  .mf-eye { animation: mfCil 5.2s linear infinite; }
+  .mf-body { transform-origin: 60px 120px; animation: mfSouffle 4.6s ease-in-out infinite; }
+  .mf-lid, .mf-brow, .mf-mouth, .mf-lun { transition: transform .25s var(--ease), opacity .15s; }
+  .mf-open { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .mf-hand { transform: translate(6px, 64px) rotate(14deg); transform-origin: 92px 120px; transition: transform .45s var(--ease); }
+  @keyframes mfTete { 0%, 22%, 100% { transform: rotate(0); } 28%, 46% { transform: rotate(-3.5deg) translateY(.6px); } 54%, 74% { transform: rotate(0); } 80%, 92% { transform: rotate(3deg); } }
+  @keyframes mfCil { 0%, 94.5%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.06); } 98% { transform: scaleY(1); } }
+  @keyframes mfSouffle { 50% { transform: scaleY(1.018); } }
+  .mf[data-st="ecoute"] .mf-brow, .dk:hover .mf-brow, .dk:focus-visible .mf-brow { transform: translateY(-2.6px); }
+  .mf[data-st="ecoute"] .mf-lid, .mf[data-st="pense"] .mf-lid, .dk:hover .mf-lid { transform: translateY(-2.4px); }
+  .mf[data-st="pense"] .mf-hand { transform: none; animation: mfLunettes 1.8s var(--ease) infinite .45s; }
+  .mf[data-st="pense"] .mf-head { animation: none; transform: rotate(-4deg); transition: transform .3s var(--ease); }
+  .mf[data-st="pense"] .mf-iris { transform: translate(-2px, -2.6px); }
+  .mf[data-st="pense"] .mf-brow { transform: translateY(-1.6px); }
+  .mf[data-st="pense"] .mf-lun { animation: mfRemonte 1.8s var(--ease) infinite .45s; }
+  @keyframes mfLunettes { 0%, 55%, 100% { transform: none; } 18%, 34% { transform: translate(-1.5px, -3px) rotate(-2deg); } }
+  @keyframes mfRemonte { 0%, 55%, 100% { transform: translateY(.8px); } 18%, 34% { transform: translateY(-1.6px); } }
+  .mf[data-st="parle"] .mf-mouth { opacity: 0; }
+  .mf[data-st="parle"] .mf-open { opacity: 1; animation: mfParle .34s ease-in-out infinite alternate; }
+  .mf[data-st="parle"] .mf-head { animation: mfDit 1.5s ease-in-out infinite; }
+  @keyframes mfParle { from { transform: scale(.8, .35); } to { transform: scale(1, 1); } }
+  @keyframes mfDit { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.8deg) translateY(.8px); } }
+  /* La barre */
+  .dk { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 25; width: min(520px, calc(100vw - 32px)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 10px 6px 8px; border-radius: 999px; border: 1px solid rgba(232,200,122,.38); background: #161c27; color: var(--text); text-align: left; cursor: pointer; box-shadow: 0 12px 32px -8px rgba(0,0,0,.7), 0 0 44px -14px rgba(232,200,122,.45); transition: transform .16s var(--ease), border-color .2s, box-shadow .2s; }
+  .dk:active { transform: translateX(-50%) scale(.98); }
+  .dk-f, .ck-f { flex: none; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 30%, #38415a, #1a2130); }
+  .dk-t { flex: 1; min-width: 0; display: grid; } .dk-t b { font-size: 15.5px; font-weight: 600; } .dk-t span { color: #a3abba; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dk-a { flex: none; width: 40px; height: 40px; padding: 10px; border-radius: 50%; background: var(--brass); color: #14110a; transition: transform .2s var(--ease); }
+  @media (hover: hover) and (pointer: fine) { .dk:hover { border-color: var(--brass); box-shadow: 0 14px 36px -8px rgba(0,0,0,.7), 0 0 60px -12px rgba(232,200,122,.6); } .dk:hover .dk-a { transform: translateY(-2px); } }
+  .app-body:has(.dk) { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  /* La conversation */
+  .ck-back { position: fixed; inset: 0; z-index: 64; background: rgba(5,7,10,.62); animation: ckFond .2s ease; }
+  .ck { position: fixed; z-index: 65; left: 50%; bottom: 16px; width: min(560px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 32px)); margin-left: calc(min(560px, 100vw - 32px) / -2); display: flex; flex-direction: column; background: #121823; border: 1px solid var(--line-2); border-radius: 24px; overflow: hidden; outline: none; box-shadow: 0 30px 80px -20px rgba(0,0,0,.85), 0 0 90px -30px rgba(232,200,122,.4); transform-origin: 50% 100%; animation: ckOuvre .26s var(--ease); }
+  @keyframes ckFond { from { opacity: 0; } }
+  @keyframes ckOuvre { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+  @media (max-width: 640px) { .ck { left: 0; bottom: var(--kb, 0px); margin-left: 0; width: 100%; height: calc(min(88dvh, 100dvh - var(--kb, 0px) - 12px)); border-radius: 24px 24px 0 0; border-width: 1px 0 0; animation-name: ckMonte; } @keyframes ckMonte { from { transform: translateY(40%); opacity: 0; } } }
+  .ck-h { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; } .ck-h p { flex: 1; min-width: 0; margin: 0; display: grid; line-height: 1.35; } .ck-h b { font-size: 15.5px; font-weight: 600; } .ck-h p span { color: #9aa3b3; font-size: 13px; }
+  .ck-x { flex: none; width: 44px; height: 44px; padding: 12px; border: 0; border-radius: 50%; background: transparent; color: #a3abba; cursor: pointer; transition: transform .16s var(--ease), background-color .15s; } .ck-x:active { transform: scale(.92); }
+  @media (hover: hover) and (pointer: fine) { .ck-x:hover { background: var(--panel-2); color: var(--text); } .ck-p:hover { border-color: var(--brass); } }
+  .ck-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 18px; } .ck-log > :first-child { margin-top: auto; }
+  .ck-log p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 16px; line-height: 1.6; }
+  .ck-e { align-self: flex-end; max-width: 84%; padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: #263048; animation: ckMot .2s var(--ease); }
+  .ck-c { align-self: stretch; } .ck-log .ck-c .sec-meta { font-size: 14px; }
+  @keyframes ckMot { from { opacity: 0; transform: translateY(8px); } }
+  .ck-cur { display: inline-block; width: 8px; height: 8px; margin-left: 5px; border-radius: 50%; background: var(--brass); }
+  .ck-dots { display: flex; gap: 6px; padding: 8px 0; } .ck-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--brass); animation: ckPoint 1s ease-in-out infinite; } .ck-dots i:nth-child(2) { animation-delay: .14s; } .ck-dots i:nth-child(3) { animation-delay: .28s; }
+  @keyframes ckPoint { 0%, 70%, 100% { opacity: .3; transform: none; } 35% { opacity: 1; transform: translateY(-4px); } }
+  .ck-act { margin-top: 14px; padding: 16px; border-radius: 16px; border: 1px solid rgba(232,200,122,.3); background: rgba(232,200,122,.06); display: grid; gap: 14px; animation: ckMot .26s var(--ease); } .ck-b { display: flex; flex-wrap: wrap; gap: 10px; } .ck-b .cb-btn { flex: 1 1 130px; }
+  .ck-0 { margin: auto; display: grid; justify-items: center; gap: 18px; } .ck-big { width: min(190px, 24dvh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 28%, #414b68, #1b2233 72%); box-shadow: 0 0 80px -18px rgba(232,200,122,.5); } .ck-log .ck-0t { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .ck-bas { flex: none; display: grid; gap: 12px; padding: 4px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .ck-i { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .ck-p { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: #1a2231; color: var(--text); font-size: 14.5px; cursor: pointer; transition: transform .16s var(--ease), border-color .15s; } .ck-p:active { transform: scale(.96); }
+  .ck-form { display: flex; align-items: flex-end; gap: 8px; padding: 6px; border-radius: 28px; border: 1px solid var(--line-2); background: #1a2231; transition: border-color .15s; } .ck-form:focus-within { border-color: var(--brass); }
+  .ck-form textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 140px; resize: none; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; line-height: 1.4; padding: 11px 6px 11px 14px; } .ck-form textarea::placeholder { color: #98a1b1; }
+  .ck-s { flex: none; width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; background: var(--brass); color: #14110a; cursor: pointer; transition: transform .16s var(--ease), background-color .2s, color .2s; } .ck-s:active:not(:disabled) { transform: scale(.9); } .ck-s:disabled { background: #2a3344; color: #8e97a7; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .mf *, .ck, .ck-back, .ck-e, .ck-act, .ck-dots i { animation: none !important; } .mf-hand { transition: none; } .dk, .dk-a, .ck-s, .ck-p { transition: none; } }
+  /* Accueil */
+  .ac { gap: 28px; }
+  .ac-top { display: flex; align-items: center; gap: 18px; }
+  .ac-f { flex: none; width: 92px; height: 92px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; background: radial-gradient(circle at 50% 28%, #414b68, #1b2233 72%); box-shadow: 0 0 60px -14px rgba(232,200,122,.55); transition: transform .2s var(--ease); } .ac-f:active { transform: scale(.95); }
+  .ac-b { min-width: 0; } .ac .dash-h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 650; } .ac .dash-sub { margin-top: 4px; font-size: 16px; line-height: 1.5; color: #a9b1c0; }
+  .ac-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; } .ac-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  @media (min-width: 640px) { .ac-f { width: 124px; height: 124px; } .ac-top { gap: 24px; } .ac-grid, .ac-main { gap: 20px; } }
+  @media (min-width: 980px) { .ac-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: auto 1fr; } .ac-main { grid-column: 1; grid-row: 1 / span 2; } .ac-sem { grid-column: 2; grid-row: 1; } .ac-mat { grid-column: 2; grid-row: 2; } }
+  .ac .dash-card, .ac .cb-card { border-radius: 22px; } .ac .dash-card { padding: 20px; } @media (min-width: 640px) { .ac .dash-card { padding: 24px; } }
+  .ac .cb-h2 { font-size: 1.1rem; font-weight: 600; }
+  .ac-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; } .ac-sem .cb-cal-sec > h2 { font-size: 14px; color: #a9b1c0; font-weight: 500; }
+  .ac-j { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .ac-j li { display: grid; align-content: start; justify-items: center; gap: 8px; font-size: 12.5px; color: #9aa3b3; } .ac-j i { width: min(40px, 100% - 4px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 14px; font-variant-numeric: tabular-nums; background: #1c2535; color: #a9b1c0; } .ac-j svg { width: 18px; height: 18px; } .ac-j em { font-style: normal; font-size: 11.5px; color: #ff8a95; margin-top: -4px; }
+  .ac-j .off i { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); } .ac-j .miss i { background: rgba(255,90,106,.14); color: #f59aa3; } .ac-j .ok i { background: #6cc193; color: #07140d; } .ac-j .now span { color: var(--text); font-weight: 600; } .ac-j .now i { outline: 2px solid var(--brass); outline-offset: 2px; } .ac-j .exam i { background: #e5484d; color: #fff; font-weight: 600; } .ac-j .fete i { animation: acFete .6s var(--ease) .25s both; }
+  @keyframes acFete { 0% { transform: scale(.7); } 55% { transform: scale(1.18); } 100% { transform: none; } }
+  .ac-mat ul { list-style: none; margin: 10px -12px -10px; padding: 0; } .ac-m { width: 100%; display: grid; gap: 8px; padding: 12px; border: 0; border-radius: 14px; background: transparent; color: var(--text); text-align: left; cursor: pointer; transition: background-color .15s, transform .16s var(--ease); } .ac-m:active { transform: scale(.985); }
+  .ac-m1 { display: flex; justify-content: space-between; gap: 12px; font-size: 15.5px; } .ac-m1 b { font-weight: 550; min-width: 0; overflow-wrap: anywhere; } .ac-m1 span { flex: none; color: var(--brass); font-size: 14px; } .ac-m2 { font-size: 13.5px; color: #9aa3b3; } .ac-m .bar { display: block; height: 8px; background: #1f293b; } .ac-m .bar i { display: block; height: 100%; border-radius: 99px; background: var(--brass); }
+  .dk-nu { min-height: 56px; padding: 6px 8px 6px 22px; } .dk-nu .dk-t b { font-weight: 400; font-size: 16px; color: #a9b1c0; }
+  @media (max-width: 639px) { .ac.dash { padding-top: 18px; gap: 18px; } .ac-f { width: 80px; height: 80px; } .ac-top { gap: 14px; } .ac .dash-sub { font-size: 15px; line-height: 1.45; } .ac .ac-sem { padding: 14px 16px 18px; } .ac .pr-course { margin-top: 18px; } .sc-go { margin-top: 20px; } }
+  /* La séance : la seule carte qui appelle */
+  .ac .cb-card { background: #161f31; border-color: rgba(210,173,99,.42); padding: 22px 20px; } .ac .cb-card > :not(.pr-head) { margin-left: 0; margin-right: 0; } .ac .cb-card .pr-head { margin: -22px -20px 18px; }
+  @media (min-width: 640px) { .ac .cb-card { padding: 30px 32px; } .ac .cb-card .pr-head { margin: -30px -32px 24px; } }
+  .sc-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .sc-h .cb-label, .sc-n { color: #a9b1c0; } .sc-n { font-size: 14px; }
+  .sc-seg { display: flex; gap: 6px; margin-top: 12px; } .sc-seg i { flex: 1; height: 8px; border-radius: 99px; background: #2a3650; transition: background-color .3s; } .sc-seg .is-done { background: #6cc193; } .sc-seg .is-skip { background: #56617a; } .sc-seg .is-cur { background: var(--brass); }
+  .ac .pr-course, .ac .cb-detail, .ac .cb-note { color: #a9b1c0; } .ac .pr-course { margin-top: 24px; } .ac .sc-c .cb-order { font-size: clamp(1.6rem, 4.6vw, 2.15rem); font-weight: 650; line-height: 1.18; }
+  .sc-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; } .sc-go .cb-gold { flex: 1 1 220px; max-width: 380px; min-height: 58px; font-size: 17px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; } .sc-go .cb-gold span { font-weight: 500; font-size: 15px; } .sc-go .cb-gold span::before { content: "·"; margin-right: 10px; }
+  .sc-go .st-link, .ac .st-link { color: #a9b1c0; }
+  .sc-det { margin-top: 18px; } .ac .qz-det > summary { color: #a9b1c0; } .sc-det .sdj { margin-top: 8px; border-top: 0; } .sc-det .sdj-b:last-child { border-bottom: 0; } .ac .tl-m, .ac .sec-meta { color: #9aa3b3; }
+  .ac .sdj-push { background: rgba(232,200,122,.07); }
+  .dy-m { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .dy-m > div { min-width: 0; } .dy-k { margin: 0 0 2px; font-size: 14px; color: #a9b1c0; } .dy-m .cb-btn { flex: none; width: auto; min-width: 84px; }
+  /* Bouton principal : il s'enfonce sous le doigt */
+  .cb-gold:not(:disabled), .dk-a, .ck-s:not(:disabled) { box-shadow: 0 4px 0 #94743a; } .cb-gold { transition: transform .09s ease-out, box-shadow .09s ease-out, filter .15s; } .cb-gold:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #94743a; }
+  .dk-a { box-shadow: 0 3px 0 #94743a; } .ck-s:not(:disabled) { box-shadow: 0 3px 0 #94743a; } .ck-s:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+  .mf[data-st="content"] .mf-head { animation: mfOui 1.1s var(--ease) .3s 1 both, mfTete 9s ease-in-out 1.6s infinite; } .mf[data-st="content"] .mf-brow { transform: translateY(-1.4px); }
+  @keyframes mfOui { 0%, 100% { transform: none; } 25%, 65% { transform: translateY(3px) rotate(1deg); } 45% { transform: translateY(-.5px); } }
+  @media (hover: hover) and (pointer: fine) { .ac-m:hover { background: #1a2333; } .ac-f:hover { transform: scale(1.03); } .ac-f:hover .mf-brow { transform: translateY(-2.6px); } }
+  @media (prefers-reduced-motion: reduce) { .ac-j .fete i { animation: none; } .ac-f, .ac-m, .sc-seg i { transition: none; } }
+  /* Salle d'examen (prototype validé), tout est limité à .xs */
+  .xs { position: fixed; inset: 0; z-index: 80; background: #06080b; color: #e9e6de; font-size: 17px; line-height: 1.5; letter-spacing: 0; overflow: hidden; --gold: #d2ad63; --light: #f5f2ea; --ink: #14171c; --text: #e9e6de; --muted: #98a0af; --line: rgba(255,255,255,.12); --red: #ff7a86; --out: cubic-bezier(.23,1,.32,1); }
+  .xs h1, .xs h2, .xs p, .xs dl, .xs dd, .xs ul { margin: 0; padding: 0; } .xs ul { list-style: none; } .xs button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .xs canvas { position:fixed;inset:0;width:100%;height:100%;transition:opacity .3s ease }
+  .xs.away canvas { opacity:0 }
+  .xs .v { position:fixed;inset:0;visibility:hidden;opacity:0;transition:opacity .25s var(--out),visibility 0s .25s }
+  .xs[data-s=seuil] .v-seuil, .xs[data-s=salle] .v-salle, .xs[data-s=rendu] .v-rendu { visibility:visible;opacity:1;transition:opacity .5s var(--out) }
+  .xs .btn { min-height:54px;padding:0 28px;border:0;border-radius:12px;background:var(--gold);color:#14110a;font-weight:600;transition:transform .16s var(--out),background-color .16s ease }
+  .xs .btn:active, .xs .ln:active { transform:scale(.97) }
+  .xs .ln { min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:none;transition:transform .16s var(--out),border-color .16s ease }
+  @media(hover:hover) and (pointer:fine) {
+    .xs .btn:hover { background:#dfbd78 }
+    .xs .ln:hover { border-color:rgba(255,255,255,.3) }
+  }
+  .xs :focus-visible { outline:2px solid var(--gold);outline-offset:3px }
+  .xs .bas { position:absolute;left:max(24px,6vw);bottom:max(32px,7vh);width:min(500px,calc(100vw - 48px)) }
+  .xs .meta { color:var(--muted) }
+  .xs h1 { font-weight:600;font-size:clamp(44px,6.4vw,84px);line-height:1;letter-spacing:-.035em;margin:12px 0 20px;text-wrap:balance }
+  .xs .reg { display:grid;gap:8px;margin:0 0 30px;color:#c6c9d0 }
+  .xs .v-salle { display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:32px clamp(24px,4vw,64px) 64px }
+  .xs .min { position:absolute;top:0;left:0;right:0;display:flex;gap:2px;height:6px }
+  .xs .min i { flex:1;background:var(--gold);transition:opacity .6s ease }
+  .xs .min i.off { opacity:.14 }
+  .xs aside { display:flex;flex-direction:column;min-height:0;padding-top:12px }
+  .xs .t { font-size:clamp(56px,6.2vw,84px);line-height:1;font-weight:500;letter-spacing:-.045em;font-variant-numeric:tabular-nums;transition:color .3s ease }
+  .xs .t.fin { color:var(--red) }
+  .xs .suj { margin-top:28px;overflow:auto;min-height:0;flex:1;color:#cfd1d6 }
+  .xs .suj h2 { font-size:17px;font-weight:600;color:var(--text);margin-bottom:10px }
+  .xs .suj p+p { margin-top:12px }
+  .xs .suj summary { display:none }
+  .xs .etat { display:flex;gap:20px;margin:20px 0;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums }
+  .xs .etat b { color:var(--text);font-weight:500 }
+  .xs .conf { display:flex;gap:10px;flex-wrap:wrap }
+  .xs .conf p { width:100% }
+  .xs .feuille { position:relative;background:var(--light);min-height:0;max-width:680px;width:100%;justify-self:center;box-shadow:0 0 120px rgba(245,220,160,.16);transition:background-color .35s ease,box-shadow .35s ease }
+  .xs .feuille textarea { position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;background:none;color:var(--ink);font:19px/1.75 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:clamp(24px,5vw,64px);caret-color:#9a7530;outline:0;transition:opacity .25s ease }
+  .xs .feuille:focus-within { box-shadow:0 0 150px rgba(245,220,160,.24) }
+  .xs .feuille textarea::placeholder { color:#6b6f78 }
+  .xs .sortie { position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px;visibility:hidden;opacity:0 }
+  .xs .sortie h2 { font-size:clamp(36px,6vw,68px);line-height:1.05;letter-spacing:-.03em;font-weight:600 }
+  .xs .sortie p { color:#c6c9d0;max-width:40ch }
+  .xs .sortie .btn { margin-top:16px }
+  .xs.away .sortie { visibility:visible;opacity:1;transition:opacity .3s .1s var(--out) }
+  .xs.away .v-salle { pointer-events:none }
+  .xs.away .v-salle>* { opacity:.06 }
+  .xs.away .feuille { opacity:.5!important;background:#12161d;box-shadow:none }
+  .xs.away .feuille textarea { opacity:0 }
+  .xs .bord { position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px var(--red);opacity:0;transition:opacity .2s ease }
+  .xs .bord.on { opacity:1 }
+  .xs dl { display:flex;flex-wrap:wrap;gap:14px 36px;margin:0 0 28px }
+  .xs dt { color:var(--muted);font-size:15px }
+  .xs dd { font-size:30px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums }
+  @media(max-width:860px) {
+    .xs .v-salle { grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:14px;padding:22px 12px calc(58px + env(safe-area-inset-bottom)) }
+    .xs aside { display:grid;grid-template-columns:1fr auto;align-items:center;padding:0 6px;gap:8px 12px }
+    .xs .t { font-size:44px }
+    .xs .suj { grid-column:1/-1;margin:0;max-height:34vh;order:3 }
+    .xs .suj summary { display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--text) }
+    .xs .suj summary { color:var(--gold) }
+    .xs details[open] .f, .xs details:not([open]) .o { display:none }
+    .xs .suj h2 { display:none }
+    .xs .etat { grid-column:1/-1;order:4;margin:0 }
+    .xs .conf { justify-content:flex-end }
+    .xs .conf.ask { grid-column:1/-1;justify-content:flex-start;order:2 }
+    .xs .bas { bottom:max(64px,9vh) }
+  }
+  @media(min-width:861px) {
+    .xs .suj details>div { display:block }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .xs * { transition-duration:.01s!important }
+  }
+  .xs .btn { color: #14110a; font-weight: 600; box-shadow: 0 4px 0 #94743a; } .xs .btn:active { transform: translateY(4px); box-shadow: none; } .xs .ln { color: var(--text); background: rgba(11,15,21,.6); }
+  .xs .deux { display: flex; flex-wrap: wrap; gap: 14px; } .xs .deux .ln { min-height: 54px; } .xs .t.long { font-size: clamp(44px, 4.8vw, 62px); } .xs .etat { flex-wrap: wrap; gap: 6px 20px; }
+  .xs .bas { max-height: calc(100dvh - 48px); overflow-y: auto; padding: 4px 4px 8px; } .xs .bas h1:focus { outline: 0; }
+  @media (max-width: 860px) { .xs .v-salle { padding-bottom: max(14px, var(--kb, 0px), env(safe-area-inset-bottom, 0px)); } .xs .bas { bottom: max(32px, 5vh); } .xs .t.long { font-size: 38px; } .xs .feuille textarea { font-size: 17px; } }
+  /* Préparation et correction */
+  .ac.exa { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 760px; margin: 0 auto; } .exa .cb-btns { margin-top: 0; }
+  .ex-set { display: grid; gap: 24px; } .ex-l { display: block; margin: 0 0 10px; font-size: 14.5px; font-weight: 600; color: var(--text); } .ex-set .sc-go { margin-top: 0; } .ex-set .cb-note { margin: 0; }
+  .ex-ch { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; } .ex-ch button { min-height: 54px; padding: 12px 16px; display: grid; align-content: center; gap: 2px; text-align: left; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: #1d2840; color: var(--text); cursor: pointer; transition: transform .16s var(--ease), border-color .15s, background-color .15s; } .ex-ch button:active:not(:disabled) { transform: scale(.975); } .ex-ch b { font-weight: 550; font-size: 15.5px; } .ex-ch span { font-size: 13.5px; color: #a9b1c0; } .ex-ch button[aria-pressed="true"] { border-color: var(--brass); background: #2c2c30; box-shadow: inset 0 0 0 1px var(--brass); }
+  .xr-h { display: flex; align-items: center; gap: 18px; } .xr-h p { margin: 0; font-size: 17px; line-height: 1.5; } .xr-f { width: 84px; height: 84px; } .xr-n { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .xr-n li { padding: 14px 10px; border-radius: 16px; text-align: center; background: #1d2840; } .xr-n b { display: block; font-size: 30px; line-height: 1.1; font-weight: 650; font-variant-numeric: tabular-nums; } .xr-n span { font-size: 14px; color: #b4bccb; } .xr-n .is-oui b { color: #6cc193; } .xr-n .is-partiel b { color: var(--brass); } .xr-n .is-non b { color: #ff8a95; }
+  .xr-p { margin-top: 24px; } .xr-p ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15.5px; list-style: decimal; }
+  .xc { list-style: none; margin: 8px 0 0; padding: 0; } .xc li { display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); } .xc li:first-child { border-top: 0; } .xc li > div { min-width: 0; flex: 1; } .xc i { flex: none; width: 28px; height: 28px; padding: 6px; border-radius: 50%; } .xc svg { display: block; width: 16px; height: 16px; } .xc .is-oui i { background: #6cc193; color: #07140d; } .xc .is-partiel i { background: var(--brass); color: #14110a; } .xc .is-non i { background: rgba(255,90,106,.18); color: #ff8a95; }
+  .xc p { margin: 0; overflow-wrap: anywhere; } .xc-t { font-size: 15.5px; line-height: 1.45; } .xc-n { font-size: 13.5px; color: #9aa3b3; } .xc-m { margin-top: 8px !important; font-size: 15px; color: #c3c9d4; } .xc blockquote { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: #1a2333; font-size: 14.5px; overflow-wrap: anywhere; } .xc blockquote::before { content: "« "; } .xc blockquote::after { content: " »"; }
+  .xd-t { white-space: pre-line; overflow-wrap: anywhere; font-size: 15.5px; line-height: 1.65; margin: 12px 0; }
 </style>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
@@ -700,7 +874,8 @@ const auth = {
 };
 function wipeLocal() {
   sync.ready = false; sync.last = {}; sync.dirty.clear();
-  for (const k of [...SYNC_KEYS, SESSION_KEY, "mj_code"]) { try { localStorage.removeItem(k); } catch {} }
+  for (const k of [...SYNC_KEYS, SESSION_KEY, "mj_code", "mj_exam"]) { try { localStorage.removeItem(k); } catch {} }
+  try { sessionStorage.removeItem("mj_fil"); } catch {}
 }
 
 const v_null = (raw) => raw === null || raw === undefined || raw === "null";
@@ -877,11 +1052,6 @@ function CopyButton({ text, targetRef }) {
   return html`<button onClick=${onClick} disabled=${!text}
     class="mono text-xs px-2.5 py-1.5 rounded-[10px] border border-line hover:border-line2 hover:text-txt text-muted disabled:opacity-40">
     ${{ idle: "Copier", done: "✓ Copié", select: "Sélectionné · ⌘C" }[state]}</button>`;
-}
-
-function MentorNote({ text }) {
-  return html`<div class="rounded-xl p-4 border border-line bg-panel flex flex-col gap-1">
-    <div class="eyebrow">${MENTOR_SHORT}</div><p class="display text-[1.05rem]">${text}</p></div>`;
 }
 
 function PageHead({ cmd, title, sub }) {
@@ -1135,87 +1305,6 @@ Réponds uniquement en JSON : {"matiere":"string","echeance":{"date":"YYYY-MM-DD
   </section>`;
 }
 
-const ASK_LIMIT = 5;
-function AskMentor({ items, setItems, mentor, startOpen }) {
-  const [open, setOpen] = useState(!!startOpen);
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const [reply, setReply] = useState(null);
-  const [applied, setApplied] = useState(null);
-  const [used, setUsed] = useState(() => { const a = store.get("mj_ask", null); return a && a.date === TODAY ? a.n : 0; });
-  const left = Math.max(0, ASK_LIMIT - used);
-  const okDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "") && d >= TODAY && d <= isoIn(90);
-
-  const send = async () => {
-    setErr(""); setApplied(null);
-    const q = clean(text, 400);
-    if (!q) return setErr("Écris ta question au coach.");
-    if (left <= 0) return setErr(ERRORS.beta_limit);
-    setBusy(true);
-    try {
-      const prof = store.get("mj_profile", null) || {};
-      const tasks = items.filter((i) => !i.done && (isDeadline(i) ? i.date >= TODAY : true)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 40)
-        .map((i) => `${i.id} | ${i.date} | ${TYPES[i.type]?.label || i.type} | ${i.matiere || "—"} | ${i.title}`).join("\n") || "aucune";
-      const data = await askJson(null, `${MENTOR}
-Aujourd'hui : ${fmtDay(TODAY)} (${TODAY}). L'étudiant te pose une question sur ses révisions. Réponds en 1 à 3 phrases, dans ton rôle, sans rien inventer.
-MATIÈRES : ${(prof.matieres || []).join(", ") || "non précisées"}
-TÂCHES NON FAITES ET ÉCHÉANCES (id | date | type | matière | titre) :
-${tasks}
-QUESTION DE L'ÉTUDIANT : « ${q} »
-Règles :
-- Si l'étudiant demande de réorganiser, d'ajouter ou de décaler quelque chose, propose-le dans "changes" (6 au plus). Sinon "changes" est vide.
-- "add" crée une séance de révision (date entre aujourd'hui et dans 90 jours, titre de 60 caractères max). "move" change la date d'une tâche existante avec son id. Ne touche jamais à une échéance (partiel, contrôle, TD).
-- Tu ne cites un arrêt ou un numéro d'article que si tu en es certain. Sinon, dis-le clairement et renvoie au cours.
-- Tu n'inventes ni règle de droit, ni date d'examen, ni information absente de la liste ci-dessus. Si tu ne sais pas, dis-le et demande la précision.
-- Réponds uniquement en JSON : {"message":"string","changes":[{"op":"add","date":"YYYY-MM-DD","titre":"string","matiere":"string"},{"op":"move","id":"string","date":"YYYY-MM-DD"}]}`, undefined, "claude-haiku-5-5", "ask");
-      const msg = clean(data && data.message, 500);
-      if (!msg) throw { code: "failed" };
-      const ids = new Set(items.filter((i) => !i.done && !isDeadline(i)).map((i) => i.id));
-      const changes = (Array.isArray(data.changes) ? data.changes : []).slice(0, 6).map((c) =>
-        c && c.op === "add" && okDate(c.date) && clean(c.titre) ? { op: "add", date: c.date, titre: clean(c.titre, 60), matiere: clean(c.matiere, 50) }
-        : c && c.op === "move" && ids.has(c.id) && okDate(c.date) ? { op: "move", id: c.id, date: c.date } : null).filter(Boolean);
-      const n = used + 1; setUsed(n); store.set("mj_ask", { date: TODAY, n });
-      setReply({ q, msg, changes }); setText("");
-    } catch (e) {
-      if (e && e.code === "beta_limit") { setUsed(ASK_LIMIT); store.set("mj_ask", { date: TODAY, n: ASK_LIMIT }); }
-      setErr(e && e.code ? errorText(e) : "Le coach n'a pas pu répondre. Réessaie dans un instant.");
-    } finally { setBusy(false); }
-  };
-  const titleOf = (id) => (items.find((i) => i.id === id) || {}).title || "tâche";
-  const apply = () => {
-    const before = items;
-    setItems((xs) => [...xs.map((i) => { const m = reply.changes.find((c) => c.op === "move" && c.id === i.id); return m ? { ...i, date: m.date } : i; }),
-      ...reply.changes.filter((c) => c.op === "add").map((c) => ({ id: uid(), date: c.date, title: c.titre, type: "revision", matiere: c.matiere, done: false }))]);
-    setApplied({ before, n: reply.changes.length });
-    setReply((r) => ({ ...r, changes: [] }));
-  };
-  const undo = () => { if (applied) setItems(applied.before); setApplied(null); };
-
-  if (!open) return html`<button type="button" id="ask-open" onClick=${() => setOpen(true)} class="ask-open">
-    <span class="ask-t">Une question au coach ?</span><span class="ask-s">Réorganiser tes révisions, ajouter une info. ${left} question${left > 1 ? "s" : ""} aujourd'hui.</span></button>`;
-
-  return html`<section class="ask-card" aria-labelledby="ask-h">
-    <div class="ask-head"><h2 id="ask-h" class="display ask-h">Question au coach</h2>
-      <span class="ask-s" style=${{ whiteSpace: "nowrap" }}>${left} restante${left > 1 ? "s" : ""}</span>
-      <button type="button" onClick=${() => setOpen(false)} aria-label="Fermer" class="ask-x">×</button></div>
-    ${reply && html`<div class="ask-reply" role="status">
-      <p class="ask-q">${reply.q}</p>
-      <p class="ask-a"><strong>${mentor.name}.</strong> ${reply.msg}</p>
-      ${reply.changes.length > 0 && html`<div class="ask-changes"><p class="ask-s">Changements proposés</p>
-        <ul>${reply.changes.map((c, i) => html`<li key=${i}>${c.op === "add" ? `Ajouter « ${c.titre} », ${fmtDay(c.date)}` : `Déplacer « ${titleOf(c.id)} » au ${fmtDay(c.date)}`}</li>`)}</ul>
-        <div class="cc-act"><button type="button" id="ask-apply" onClick=${apply} class="btn-main">Appliquer</button>
-          <button type="button" onClick=${() => setReply((r) => ({ ...r, changes: [] }))} class="btn-ghost">Ignorer</button></div></div>`}
-      ${applied && html`<p class="ask-s" id="ask-applied">${plural(applied.n, "changement")} appliqué${applied.n > 1 ? "s" : ""}. <button type="button" id="ask-undo" onClick=${undo} class="ask-link">Annuler</button></p>`}
-    </div>`}
-    <label class="sr-only" htmlFor="ask-text">Ta question</label>
-    <textarea id="ask-text" rows="2" maxlength="400" value=${text} onInput=${(e) => setText(e.target.value)} disabled=${left <= 0}
-      placeholder=${left > 0 ? "Ex. : décale mes séances de droit pénal après mon partiel de contrats." : "Reviens demain pour de nouvelles questions."} class="ask-input"></textarea>
-    ${err && html`<p class="ask-err">${err}</p>`}
-    <div class="cc-act"><button type="button" id="ask-send" onClick=${send} disabled=${busy || left <= 0} class="btn-main">${busy && html`<${Spinner} />`} ${busy ? "Le coach réfléchit…" : "Demander"}</button></div>
-  </section>`;
-}
-
 function FichesArrêt({ sample }) {
   const [text, setText] = useState(EXAMPLE_NOTES);
   const [loading, setLoading] = useState(false);
@@ -1417,204 +1506,6 @@ Réponds uniquement en JSON valide :
               <ul class="list-disc pl-4 space-y-1 text-red">${synthesis.pieges.map((p, i) => html`<li key=${i}>${p}</li>`)}</ul>
             </div>
           </div>`}
-    </div>
-  </div>`;
-}
-
-function CelluleEntrainement({ sample }) {
-  const [epreuve, setEpreuve] = useState("dissertation");
-  const [dureeMin, setDureeMin] = useState(180);
-  const [sujetType, setSujetType] = useState("contrats");
-  const [sujetCustom, setSujetCustom] = useState("");
-  const [locked, setLocked] = useState(true);
-
-  const [active, setActive] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(180 * 60);
-  const [copyText, setCopyText] = useState("");
-  const [exits, setExits] = useState(0);
-  const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState(null);
-
-  const SUJETS = {
-    contrats: "La force obligatoire du contrat.",
-    administratif: "Le juge administratif et la loi.",
-    constitutionnel: "Le Conseil constitutionnel, juge des droits et libertés.",
-  };
-
-  useEffect(() => {
-    if (!active) return;
-    const t = setInterval(() => {
-      setTimeLeft((s) => {
-        if (s <= 1) { clearInterval(t); return 0; }
-        return s - 1;
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [active]);
-
-  useEffect(() => {
-    if (!active || !locked) return;
-    const handleVis = () => { if (document.hidden) setExits((n) => n + 1); };
-    document.addEventListener("visibilitychange", handleVis);
-    return () => document.removeEventListener("visibilitychange", handleVis);
-  }, [active, locked]);
-
-  const startExam = () => {
-    setTimeLeft(dureeMin * 60);
-    setExits(0);
-    setCopyText("");
-    setResult(null);
-    setActive(true);
-  };
-
-  const submitExam = async () => {
-    setActive(false);
-    setSubmitting(true);
-    const sujet = sujetType === "libre" ? (sujetCustom || "Sujet libre") : SUJETS[sujetType];
-    const words = copyText.trim().split(/\s+/).filter(Boolean).length;
-    try {
-      const data = await askJson(sample, `${MENTOR}
-Corrige cette copie d'examen de droit français (${epreuve}) sur le sujet : "${sujet}".
-COPIE :
-${copyText}
-STATISTIQUES : ${words} mots, ${exits} sorties de page détectées.
-Réponds uniquement en JSON valide :
-{"note":15.5,"appreciation":"string","points_forts":["string"],"points_a_corriger":["string"]}`);
-      setResult({ ...data, words, exits });
-    } catch (e) {
-      setActive(true);
-      window.alert(errorText(e) + " Votre copie est conservée : cliquez de nouveau sur « Rendre la copie ».");
-      return;
-      setResult({
-        note: 11.0,
-        appreciation: "Copie honorable mais la structure de l'introduction pèche par manque de précision sur la qualification juridique.",
-        points_forts: ["Bonne connaissance globale de la matière", "Style juridique correct"],
-        points_a_corriger: ["Problème de droit manquant de généralité", "Développement en deux parties trop déséquilibré"],
-        words,
-        exits
-      });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const fmtTime = (s) => `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
-  const sujetActif = sujetType === "libre" ? (sujetCustom || "Sujet libre à définir") : SUJETS[sujetType];
-
-  if (active) {
-    return html`<div class="fixed inset-0 z-50 flex flex-col bg-ink text-txt select-none" style=${{ background: "var(--exam)" }}>
-      <header class="flex items-center justify-between px-6 py-4 border-b border-line bg-panel">
-        <div class="flex items-center gap-4">
-          <span class="eyebrow text-red">● Session sous tension</span>
-          <span class="text-sm font-medium capitalize">${epreuve} · ${sujetActif}</span>
-        </div>
-        <div class="flex items-center gap-6">
-          <div class="mono text-lg font-medium text-brass">${fmtTime(timeLeft)}</div>
-          ${locked && exits > 0 && html`<span class="mono text-xs px-2.5 py-1 rounded bg-red-soft text-red">Avertissement : ${exits} sortie(s)</span>`}
-          <button onClick=${() => { if (confirm("Abandonner l'épreuve ? Votre copie sera notée comme inachevée.")) { setActive(false); } }}
-            class="mono text-xs px-3 py-1.5 rounded-lg border border-line text-muted hover:text-red">Abandonner</button>
-        </div>
-      </header>
-      <div class="flex-1 grid lg:grid-cols-[300px_1fr] overflow-hidden">
-        <aside class="hidden lg:flex flex-col gap-4 p-5 border-r border-line bg-panel overflow-y-auto text-xs text-muted">
-          <div class="eyebrow text-txt">Sujet de l'épreuve</div>
-          <p class="text-sm text-txt font-medium leading-relaxed">${sujetActif}</p>
-          <hr class="border-line" />
-          <div class="eyebrow text-txt">Règles de rigueur</div>
-          <p>• Intitulés apparents obligatoires (pas de points d'interrogation dans les titres).</p>
-          <p>• 15 minutes de relecture impératives avant de rendre la copie.</p>
-          <p>• Zéro tolérance pour les citations approximatives.</p>
-        </aside>
-        <main class="flex flex-col p-6 overflow-y-auto">
-          <textarea value=${copyText} onInput=${(e) => setCopyText(e.target.value)}
-            placeholder="Rédigez votre composition ici (introduction, I, II avec chapitres et transitions)…"
-            class="flex-1 w-full bg-transparent text-txt text-base leading-relaxed outline-none resize-none font-mono"></textarea>
-          <div class="flex items-center justify-between pt-4 border-t border-line mt-4">
-            <span class="mono text-xs text-dim">${copyText.trim().split(/\s+/).filter(Boolean).length} mots rédigés</span>
-            <button onClick=${submitExam}
-              class="mono text-xs px-5 py-2.5 rounded-xl text-ink font-medium hover:brightness-110" style=${{ background: "var(--brass)" }}>Rendre la copie</button>
-          </div>
-        </main>
-      </div>
-    </div>`;
-  }
-
-  return html`<div class="grid gap-6 lg:grid-cols-[1fr_360px] items-start">
-    <div class="flex flex-col gap-4">
-      <${PageHead} title="Cellule d'entraînement" sub="Conditions réelles : sujet imposé, temps limité, aucune aide extérieure. Votre copie est corrigée à la fin par le mentor." />
-      ${submitting ? html`<div class="rounded-2xl border border-line bg-panel p-12 text-center flex flex-col items-center gap-3">
-        <${Spinner} />
-        <p class="text-sm text-muted">Correction de la copie selon le barème officiel…</p>
-      </div>` : result ? html`<div class="rounded-2xl border border-line bg-panel p-6 flex flex-col gap-5">
-        <div class="flex items-center justify-between pb-4 border-b border-line">
-          <div><span class="eyebrow">Bilan de l'épreuve</span><h2 class="display text-2xl font-medium">Note : ${result.note} / 20</h2></div>
-          <span class="mono text-xs text-dim">${result.words} mots · ${result.exits} sorties</span>
-        </div>
-        <p class="text-sm leading-relaxed">${result.appreciation}</p>
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-panel2 border border-line flex flex-col gap-2">
-            <span class="eyebrow text-ok">Points forts</span>
-            <ul class="list-disc pl-4 text-xs space-y-1">${result.points_forts.map((p, i) => html`<li key=${i}>${p}</li>`)}</ul>
-          </div>
-          <div class="p-4 rounded-xl bg-panel2 border border-line flex flex-col gap-2">
-            <span class="eyebrow text-red">À corriger</span>
-            <ul class="list-disc pl-4 text-xs space-y-1 text-red">${result.points_a_corriger.map((p, i) => html`<li key=${i}>${p}</li>`)}</ul>
-          </div>
-        </div>
-        <button onClick=${() => setResult(null)} class="mono text-xs py-2 px-4 rounded-lg border border-line w-fit">Relancer une épreuve</button>
-      </div>` : html`<div class="rounded-2xl border border-line bg-panel p-6 flex flex-col gap-5">
-        <div class="flex flex-col gap-2">
-          <span class="eyebrow">1. Type d'épreuve</span>
-          <div class="grid grid-cols-3 gap-2">
-            ${[["dissertation", "Dissertation"], ["cas pratique", "Cas pratique"], ["commentaire", "Commentaire d'arrêt"]].map(([k, l]) => html`
-              <button key=${k} onClick=${() => setEpreuve(k)}
-                class=${`py-2.5 px-3 rounded-xl border text-xs font-medium text-left ${epreuve === k ? "border-brass bg-brass-soft text-txt" : "border-line text-muted"}`}>${l}</button>
-            `)}
-          </div>
-        </div>
-        <div class="flex flex-col gap-2">
-          <span class="eyebrow">2. Durée</span>
-          <div class="grid grid-cols-3 gap-2">
-            ${[[60, "1 h"], [90, "1 h 30"], [180, "3 h"]].map(([m, l]) => html`
-              <button key=${m} onClick=${() => setDureeMin(m)}
-                class=${`py-2 px-3 rounded-xl border text-xs font-medium ${dureeMin === m ? "border-brass bg-brass-soft text-txt" : "border-line text-muted"}`}>${l}</button>
-            `)}
-          </div>
-        </div>
-        <div class="flex flex-col gap-2">
-          <span class="eyebrow">3. Sujet</span>
-          <div class="flex flex-col gap-2">
-            ${Object.entries(SUJETS).map(([k, s]) => html`
-              <label key=${k} class=${`flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${sujetType === k ? "border-brass bg-brass-soft text-txt" : "border-line text-muted"}`}>
-                <input type="radio" name="sujet" checked=${sujetType === k} onChange=${() => setSujetType(k)} class="mt-0.5" />
-                <div class="flex flex-col"><span class="text-xs text-dim">${k}</span><span class="text-sm font-medium">${s}</span></div>
-              </label>
-            `)}
-            <label class=${`flex flex-col gap-2 p-3 rounded-xl border cursor-pointer ${sujetType === "libre" ? "border-brass bg-brass-soft text-txt" : "border-line text-muted"}`}>
-              <div class="flex items-center gap-3">
-                <input type="radio" name="sujet" checked=${sujetType === "libre"} onChange=${() => setSujetType("libre")} />
-                <span class="text-xs font-medium">Sujet libre (collé)</span>
-              </div>
-              ${sujetType === "libre" && html`
-                <textarea value=${sujetCustom} onInput=${(e) => setSujetCustom(e.target.value)} placeholder="Collez votre sujet de TD ici…"
-                  rows="3" class="bg-panel2 border border-line rounded-lg p-2 text-sm outline-none font-mono"></textarea>
-              `}
-            </label>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-4 border-t border-line">
-          <label class="flex items-center gap-2 cursor-pointer text-xs">
-            <input type="checkbox" checked=${locked} onChange=${(e) => setLocked(e.target.checked)} class="rounded" />
-            <span>Mode examen bloqué (comptage des sorties de page)</span>
-          </label>
-          <button onClick=${startExam}
-            class="mono text-xs px-5 py-2.5 rounded-xl text-ink font-medium hover:brightness-110" style=${{ background: "var(--brass)" }}>Entrer en salle d'examen · ${dureeMin >= 60 ? `${dureeMin/60} h` : `${dureeMin} min`}</button>
-        </div>
-      </div>`}
-    </div>
-
-    <div class="flex flex-col gap-4">
-      <${MentorNote} text="« La note en droit se gagne dans les vingt premières minutes : posez un plan irréprochable et un problème de droit chirurgical. »" />
     </div>
   </div>`;
 }
@@ -1835,7 +1726,82 @@ function levelPct(coach, mats) {
 const upFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function CoachAv({ m, size }) {
-  return html`<span class="cb-av" style=${size ? { width: size + "px", height: size + "px", fontSize: Math.round(size * 0.46) + "px" } : null} aria-hidden="true">${m.initial}</span>`;
+  return html`<span class="cb-av mf-av" style=${size ? { width: size + "px", height: size + "px" } : null}><${CoachFace} id=${m.id} /></span>`;
+}
+// Le coach, dessiné et vivant : ses yeux suivent la souris, il cligne, penche la tête, et remonte ses lunettes quand il réfléchit.
+// st : "repos", "pense", "parle", "ecoute".
+const REGARD = { els: new Set(), last: 0, on: false };
+function regarder(x, y) {
+  REGARD.els.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
+    el.style.setProperty("--ex", (2.6 * k * dx / d).toFixed(2) + "px");
+    el.style.setProperty("--ey", (2 * k * dy / d).toFixed(2) + "px");
+  });
+}
+function initRegard() {
+  if (REGARD.on || reducedMotion()) return;
+  REGARD.on = true;
+  let raf = 0;
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; REGARD.last = Date.now(); regarder(e.clientX, e.clientY); });
+  }, { passive: true });
+  // Sans souris, ou souris immobile : de temps en temps, un coup d'œil ailleurs puis retour.
+  setInterval(() => {
+    if (document.hidden || !REGARD.els.size || Date.now() - REGARD.last < 4000) return;
+    const a = Math.random() * 6.28, x = (2.4 * Math.cos(a)).toFixed(2), y = (1.2 * Math.sin(a)).toFixed(2);
+    const put = (p, q) => REGARD.els.forEach((el) => { el.style.setProperty("--ex", p + "px"); el.style.setProperty("--ey", q + "px"); });
+    put(x, y); setTimeout(() => put(0, 0), 1100);
+  }, 4200);
+}
+const FACES = {
+  marlowe: {
+    skin: "#E3B08A", dark: "#CB9470", brow: "#5E636E", iris: "#2B2320",
+    back: html`<path d="M33 58C28 30 42 15 62 15c20 0 31 14 26 43l-6 6H39z" fill="#8D939E"/>`,
+    body: html`<path d="M10 122c1-19 13-27 31-31h38c18 4 30 12 31 31z" fill="#26324E"/><path d="M45 90l15 32 15-32-6-5H51z" fill="#F3EFE6"/><path d="M45 89L33 98l15 24h12zM75 89l12 9-15 24H60z" fill="#1B2439"/>
+      <path d="M60 98l-12-6.5c-1.5-.8-3 .2-3 1.8v9.4c0 1.6 1.5 2.6 3 1.8zM60 98l12-6.5c1.5-.8 3 .2 3 1.8v9.4c0 1.6-1.5 2.6-3 1.8z" fill="#E8C87A"/><rect x="57" y="94.5" width="6" height="7" rx="2" fill="#C79F4F"/>`,
+    hair: html`<path d="M37 50c-2-9 1-15 8-18 9 4 22 2 30-3 6 4 9 11 8 21 5-10 4-22-4-29C71 13 50 11 41 21c-8 6-9 19-4 29z" fill="#B4BAC4"/><path d="M47 21c8-6 21-5 28 2M42 27c9-5 20-3 30-1M41 34c3-3 7-4 11-4" fill="none" stroke="#D3D8DF" stroke-width="2.2" stroke-linecap="round"/>`,
+    front: html`<g class="mf-lun" fill="none" stroke="#1C1A1A" stroke-width="2.2"><circle cx="49.5" cy="57" r="9.2" fill="rgba(255,255,255,.16)"/><circle cx="70.5" cy="57" r="9.2" fill="rgba(255,255,255,.16)"/><path d="M58.7 56c1-1.4 1.6-1.4 2.6 0M40.3 55l-4-1.5M79.7 55l4-1.5"/></g>`,
+    mouth: "M53 77c4 .9 9.5 .6 14-1.8", sleeve: "#26324E", cuff: "#F3EFE6"
+  },
+  ines: {
+    skin: "#F0BE97", dark: "#DDA37B", brow: "#6B4630", iris: "#3A2418",
+    back: html`<circle cx="60" cy="16" r="11" fill="#7A5138"/><path d="M34 66C27 36 40 20 60 20s33 16 26 46z" fill="#6A4530"/>`,
+    body: html`<path d="M14 122c1-19 12-26 29-30h34c17 4 28 11 29 30z" fill="#D9C6AC"/><path d="M47 90l13 18 13-18 3 3-7 29H51l-7-29z" fill="#FBF6EC"/>`,
+    hair: html`<path d="M36 56c-1-19 9-29 24-29 4 8-9 18-24 29zM84 56c1-19-9-29-24-29 2 9 12 18 24 29z" fill="#8A5D41"/><path d="M52 13c5-4 12-4 16 1" fill="none" stroke="#976A4C" stroke-width="2.5" stroke-linecap="round"/>`,
+    front: html`<g fill="#F6EFE2"><circle cx="36" cy="69" r="2.2"/><circle cx="84" cy="69" r="2.2"/></g><g fill="#E9987C" opacity=".35"><ellipse cx="44" cy="68" rx="4.5" ry="2.6"/><ellipse cx="76" cy="68" rx="4.5" ry="2.6"/></g>`,
+    mouth: "M52 75c4 4.2 12 4.2 16 0", sleeve: "#D9C6AC", cuff: "#C7B294"
+  },
+  victor: {
+    skin: "#D9A077", dark: "#BF845C", brow: "#241A17", iris: "#241A17",
+    back: html`<path d="M33 54c-5-22 8-38 27-38s32 16 27 38l-5 8H38z" fill="#2A1F1C"/>`,
+    body: html`<path d="M12 122c1-19 13-27 31-30h34c18 3 30 11 31 30z" fill="#33496F"/><path d="M44 91c4 10 28 10 32 0l3 2c-4 14-34 14-38 0z" fill="#26385A"/>`,
+    hair: html`<g fill="#3A2C27"><circle cx="39" cy="36" r="8"/><circle cx="46" cy="26" r="9"/><circle cx="58" cy="22" r="9.5"/><circle cx="71" cy="25" r="9"/><circle cx="80" cy="35" r="8"/><circle cx="53" cy="32" r="7"/><circle cx="67" cy="32" r="7"/></g>`,
+    front: html`<path d="M38 64c1 17 11 23 22 23s21-6 22-23c-3 6-8 7-11 6-5-2-17-2-22 0-3 1-8 0-11-6z" fill="#8B5B40" opacity=".45"/>`,
+    mouth: "M52 74c4 4.5 12 4.5 16 0", sleeve: "#33496F", cuff: "#26385A"
+  }
+};
+function CoachFace({ id, st = "repos" }) {
+  const ref = useRef(null), f = FACES[id] || FACES.marlowe;
+  useEffect(() => { const el = ref.current; initRegard(); REGARD.els.add(el); return () => { REGARD.els.delete(el); }; }, []);
+  const eye = (cx) => html`<g class="mf-eye" style=${{ transformOrigin: cx + "px 57px" }}><ellipse cx=${cx} cy="57" rx="5.6" ry="6" fill="#FFFDF8"/><g class="mf-iris"><circle cx=${cx} cy="57" r="3.5" fill=${f.iris}/><circle cx=${cx + 1.2} cy="55.6" r="1.1" fill="#fff"/></g><path class="mf-lid" d=${`M${cx - 6.4} ${id === "marlowe" ? 55.4 : 53.4}v-5h12.8v5q-6.4 -3 -12.8 0z`} fill=${f.skin}/><path class="mf-lid" d=${`M${cx - 5.8} ${id === "marlowe" ? 55.2 : 53.2}q5.8 -2.9 11.6 0`} fill="none" stroke=${f.dark} stroke-width="1.5" stroke-linecap="round"/></g>`;
+  return html`<svg ref=${ref} class="mf" data-st=${st} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <g class="mf-body">${f.body}<path d="M50 78h20v12c-3 8-17 8-20 0z" fill=${f.dark}/></g>
+    <g class="mf-head">${f.back}
+      <ellipse cx="36.5" cy="60" rx="4.5" ry="6.5" fill=${f.dark}/><ellipse cx="83.5" cy="60" rx="4.5" ry="6.5" fill=${f.dark}/>
+      <path d="M37 50c0-16 9-23 23-23s23 7 23 23v13c0 15-11 25-23 25S37 78 37 63z" fill=${f.skin}/>
+      ${f.hair}${id === "victor" ? f.front : null}
+      ${eye(49.5)}${eye(70.5)}
+      <g class="mf-brow" fill="none" stroke=${f.brow} stroke-width="3" stroke-linecap="round"><path d=${id === "marlowe" ? "M41.5 43.8c4-2 9-1 13 2.2" : "M43 45.5c3-3 8.5-3.2 12-.6"}/><path d=${id === "marlowe" ? "M78.5 43.8c-4-2-9-1-13 2.2" : "M77 45.5c-3-3-8.5-3.2-12-.6"}/></g>
+      <path d="M59 63c-1.5 3-2.2 5 .8 5.4" fill="none" stroke=${f.dark} stroke-width="2.2" stroke-linecap="round"/>
+      <path class="mf-mouth" d=${f.mouth} fill="none" stroke=${id === "victor" ? "#FFF6EC" : "#8C4B3B"} stroke-width="2.8" stroke-linecap="round"/>
+      <ellipse class="mf-open" cx="60" cy="77" rx="5" ry="3.4" fill="#6E2F28"/>
+      ${id === "victor" ? null : f.front}
+    </g>
+    <g class="mf-hand"><path d="M80 130l3-28 15 2 4 26z" fill=${f.sleeve}/><path d="M82 105l1-7 16 2-1 7z" fill=${f.cuff}/><path d="M82 98c-1-9 1-14 6-15 7-1 12 3 11 10l-1 7z" fill=${f.skin}/><path d="M84 90c-2-7-4-14-5-19-.5-3 4-4.5 5-1.5l6 17z" fill=${f.skin}/><path d="M89 88c3 0 6 1 9 3M88 92.5c3 0 6 1 9 3" fill="none" stroke=${f.dark} stroke-width="1.6" stroke-linecap="round"/></g>
+  </svg>`;
 }
 
 function CoachCalendar({ coach, exams, hid = "cb-cal-h" }) {
@@ -2183,19 +2149,43 @@ function ProgressCard({ coach, profile, items, title = "Ta progression", nums = 
   </section>`;
 }
 
-function MatieresCard({ profile, items, coach, setPage }) {
+function MatieresCard({ profile, items, setPage }) {
+  usePlan();
   const mats = profile.matieres || [];
-  return html`<section class="dash-card" aria-labelledby="mt-h">
-    <div class="sec-head"><h2 id="mt-h" class="cb-h2">Tes matières</h2><button type="button" class="sec-link" onClick=${() => setPage("cours")}>Gérer</button></div>
-    <ul class="mt-list">
-      ${mats.map((mt) => {
-        const p = nextPartiel(mt, items);
-        return html`<li key=${mt} class="mt-row">
-          <div style=${{ minWidth: 0 }}><p class="mt-n">${mt}</p><p class="mt-m">${p ? `Partiel le ${shortDate(p.date)} · ${jLabel(diffDays(TODAY, p.date))}` : "Date du partiel à indiquer"}</p></div>
-          ${(() => { const pl = planOf(mt), ok = planReady(pl); return html`<span class=${"mt-s" + (ok ? "" : " off")}>${ok ? `${avDone(mt)}/${pl.blocks.length} parties` : hasNotes(mt) ? "Découpage en cours" : "Cours à ajouter"}</span>`; })()}
-        </li>`;
-      })}
-    </ul>
+  if (!mats.length) return null;
+  return html`<section class="dash-card ac-mat" aria-labelledby="mt-h">
+    <h2 id="mt-h" class="cb-h2">Tes matières</h2>
+    <ul>${mats.map((mt) => {
+      const pl = planOf(mt), ok = planReady(pl), n = ok ? pl.blocks.length : 0, d = ok ? avDone(mt) : 0, px = nextPartiel(mt, items);
+      const etat = ok ? `${d} ${d > 1 ? "parties comprises" : "partie comprise"} sur ${n}` : hasNotes(mt) ? "Découpage en cours" : "Cours à ajouter";
+      return html`<li key=${mt}><button type="button" class="ac-m" data-mt=${mt} onClick=${() => setPage(ok ? "bilan" : "cours")}>
+        <span class="ac-m1"><b>${mt}</b><span>${px ? jLabel(diffDays(TODAY, px.date)) : "Date à indiquer"}</span></span>
+        ${ok && html`<span class="bar" aria-hidden="true"><i style=${{ width: Math.round((100 * d) / n) + "%" }}></i></span>`}
+        <span class="ac-m2">${etat}</span></button></li>`;
+    })}</ul>
+  </section>`;
+}
+/* La semaine en une ligne ; les cinq semaines se déplient. */
+function SemaineCard({ coach, exams }) {
+  const [mois, setMois] = useState(false);
+  const d0 = fromIso(TODAY); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setDate(d0.getDate() + i); return toIso(d); });
+  const done = coach.days || {}, begin = coach.start || TODAY, set = new Set(exams || []), fini = !!done[TODAY];
+  // La case du jour s'anime une seule fois, au moment où la journée est gagnée.
+  const [fete] = useState(() => { try { return sessionStorage.getItem("mj_fete") !== TODAY; } catch { return false; } });
+  useEffect(() => { if (fini) try { sessionStorage.setItem("mj_fete", TODAY); } catch {} }, [fini]);
+  const LBL = { ok: "validé", miss: "manqué", todo: "à venir", off: "avant le début du suivi" };
+  return html`<section class="dash-card ac-sem" aria-labelledby="sem-h">
+    <div class="ac-sh"><h2 id="sem-h" class="cb-h2">Ta semaine</h2>
+      <button type="button" id="sem-mois" class="sec-link" aria-expanded=${mois} onClick=${() => setMois(!mois)}>${mois ? "Replier" : "Voir le mois"}</button></div>
+    ${mois ? html`<${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h" />`
+    : html`<ol class="ac-j" aria-label="Ta semaine, jour par jour">${days.map((iso, k) => {
+      const st = done[iso] ? "ok" : iso < begin ? "off" : iso < TODAY ? "miss" : "todo", ex = set.has(iso);
+      return html`<li key=${iso} class=${st + (iso === TODAY ? " now" : "") + (ex ? " exam" : "") + (fete && fini && iso === TODAY ? " fete" : "")} aria-label=${`${longDate(iso)} : ${LBL[st]}${ex ? ", partiel" : ""}${iso === TODAY ? ", aujourd'hui" : ""}`}>
+        <span aria-hidden="true">${["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"][k]}</span>
+        <i aria-hidden="true">${st === "ok" ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>` : st === "miss" ? html`<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>` : fromIso(iso).getDate()}</i>
+        ${ex && html`<em aria-hidden="true">Partiel</em>`}</li>`;
+    })}</ol>`}
   </section>`;
 }
 
@@ -2204,8 +2194,10 @@ function coachLine(m, active, partiel, missed) {
   const due = partiel ? `Partiel de ${active} ${jLabel(diffDays(TODAY, partiel.date))}. ` : "";
   const h = habOf();
   if (missed > 0 && h.cadre === "souple") return due + "On reprend aujourd'hui, sans tout rattraper.";
+  if ((getCoach().days || {})[TODAY]) return due + say(m, "Ta journée compte déjà. Continue si tu peux.", "Votre journée compte déjà. Continuez si vous pouvez.");
   if (m.id === "ines" && !missed && coachStreak(getCoach()) >= 2) return due + `${coachStreak(getCoach())} jours de suite : ta régularité tient. Continue avec la séance du jour.`;
-  if (missed > 0) return due + say(m, `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} cette semaine. Rattrape aujourd'hui.`, `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} cette semaine. Rattrapez aujourd'hui.`);
+  if (missed > 0) return due + `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} en une semaine. ` + say(m, "Rattrape aujourd'hui.", "Rattrapez aujourd'hui.");
+  if (planReady(planOf(active))) return due + say(m, "Ta journée est prête.", "Votre journée est prête.");
   return due + say(m, "Commence par la priorité.", "Commencez par la priorité.");
 }
 
@@ -2220,18 +2212,21 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
   SDJ.from = false;
   const sdj = !!(active && planReady(planOf(active)));
   const cutting = !!(active && !sdj && courseText(active).trim().length >= 200);
-  return html`<main class="dash" id="main">
-    <div>
-      <p class="dash-date">${upFirst(longDate(TODAY))}</p>
-      <h1 class="dash-h1">${h >= 18 ? "Bonsoir" : "Bonjour"}${profile.prenom ? " " + profile.prenom : ""}.</h1>
-      <p class="dash-sub">${coachLine(m, active, partiel, missedRecent(coach))}</p>
-    </div>
-    <div class="dash-card cal-mob"><${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h-m" /></div>
-    <div class="dash-grid">
-      <div class="dash-col">
+  const s0 = sdjToday(), fini = !!s0 && s0.blocks.length > 0 && s0.blocks.every((b) => blockDone(s0, b) || (s0.skip || []).includes(b.id)) && s0.blocks.some((b) => blockDone(s0, b));
+  return html`<main class="dash ac" id="main">
+    <header class="ac-top">
+      <button type="button" class="ac-f" id="ac-face" aria-label=${"Parler à " + m.name} onClick=${() => DOCK.open()}><${CoachFace} id=${m.id} st=${fini ? "content" : "repos"} /></button>
+      <div class="ac-b">
+        <h1 class="dash-h1">${h >= 18 ? "Bonsoir" : "Bonjour"}${profile.prenom ? " " + profile.prenom : ""}.</h1>
+        <p class="dash-sub">${fini ? say(m, "Séance faite. Repose-toi, ou continue.", "Séance faite. Reposez-vous, ou continuez.") : coachLine(m, active, partiel, missedRecent(coach))}</p>
+      </div>
+    </header>
+    <div class="ac-grid">
+      <${SemaineCard} coach=${coach} exams=${exams} />
+      <div class="ac-main">
         ${cutting
           ? html`<section class="cb-card" aria-labelledby="cut-l">
-              <div class="pr-head"><${CoachAv} m=${m} /><p id="cut-l" class="cb-label">SÉANCE DU JOUR · EN PRÉPARATION</p></div>
+              <p id="cut-l" class="cb-label">SÉANCE DU JOUR · EN PRÉPARATION</p>
               <p class="cb-order">Je découpe ton cours en parties.</p>
               <p class="cb-detail">Ta première séance apparaît ici dès que c'est fini, en général en moins d'une minute.</p>
               <div style=${{ marginTop: "16px" }}><${PlanProgress} m=${active} /></div>
@@ -2242,15 +2237,10 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
             ${active && html`<${AvanceCard} m=${active} setPage=${setPage} />`}
             <${TaskList} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} active=${active} />`}
         <${DayCard} profile=${profile} items=${items} setItems=${setItems} coach=${coach} setCoach=${setCoach} />
-        <${ChangeCard} items=${items} setItems=${setItems} profile=${profile} mentor=${m} coach=${coach} setCoach=${setCoach} active=${active} partiel=${partiel} />
         <${MethodeNudge} profile=${profile} coach=${coach} setCoach=${setCoach} setPage=${setPage} />
         <${AfterPartiel} items=${items} />
       </div>
-      <div class="dash-col">
-        <div class="dash-card cal-desk"><${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h-d" /></div>
-        <${ProgressCard} coach=${coach} profile=${profile} items=${items} setPage=${setPage} />
-        <${MatieresCard} profile=${profile} items=${items} coach=${coach} setPage=${setPage} />
-      </div>
+      <${MatieresCard} profile=${profile} items=${items} setPage=${setPage} />
     </div>
   </main>`;
 }
@@ -2806,6 +2796,9 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
   const now = useNow(1000);
   const top = useRef(null);
   useEffect(() => { window.scrollTo(0, 0); if (top.current) top.current.focus(); }, [S.phase]);
+  // Le coach aide pendant la lecture, jamais pendant les questions ni la feuille blanche.
+  useEffect(() => { DOCK.set({ closed: S.phase === "questions" || S.phase === "feuille", part: start ? { m, i: start.i } : null }); }, [S.phase]);
+  useEffect(() => () => DOCK.set({ closed: false, part: null }), []);
   // Fiche de lecture de la partie (créée une fois côté serveur, puis servie depuis le cache).
   const [fiche, setFiche] = useState(null);
   const loadFiche = () => {
@@ -3031,7 +3024,7 @@ function composeSeance(m, partiel, day, assumeDone, minutes) {
     regime = "j3";
     const heavy = [...new Set([...froid, ...redo])].sort((x, y) => partWeight(p, y, m) - partWeight(p, x, m));
     heavy.slice(0, 2).forEach((i) => add(redo.includes(i) ? bRedo(i) : bFroid(i)));
-    add({ kind: "examen", titre: "Épreuve blanche chronométrée", sub: "Cellule d'examen", why: `Partiel ${jLabel(J)} : on s'entraîne dans les conditions de l'épreuve.` });
+    add({ kind: "examen", titre: "Épreuve blanche chronométrée", sub: "Salle d'examen", why: `Partiel ${jLabel(J)} : on s'entraîne dans les conditions de l'épreuve.` });
   } else if (J != null && J <= 10) {
     regime = "j10";
     redo.forEach((i) => add(bRedo(i)));
@@ -3221,7 +3214,7 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
     if (b.i != null) { AV.m = b.m || s.m; AV.force = { i: b.i, mode: b.kind === "neuf" ? "new" : b.kind }; return setPage("avance"); }
     if (b.kind === "arrets") { JPX.open = "seance"; JPX.m = b.m || s.m; return setPage("arrets"); }
     if (b.kind === "echauf") return setPage("echauffement");
-    if (b.kind === "examen") return setPage("examen");
+    if (b.kind === "examen") { EXO.m = b.m || s.m; return setPage("examen"); }
   };
   const mark = (b, key) => { setCoach(patchCoach((c) => ({ sdj: { ...c.sdj, [key]: [...((c.sdj || {})[key] || []), b.id] } }))); setJust({ id: b.id, key }); };
   const unmark = () => { setCoach({ ...undoDone("b:" + just.id, () => {}) }); setJust(null); };
@@ -3230,8 +3223,17 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
   const b0 = cur >= 0 ? blocks[cur] : null;
   const push = allDone || !blocks.length ? nextPush(s.m, items) : null;
   const plusFait = allDone ? coachCourses().reduce((t, m) => t + Object.entries(avOf(m)).filter(([i, x]) => x.at === TODAY && !blocks.some((b) => (b.m || s.m) === m && b.i === Number(i))).length, 0) : 0;
-  return html`<section class="cb-card" aria-labelledby="sdj-l">
-    <div class="pr-head"><${CoachAv} m=${mt} /><p id="sdj-l" class="cb-label">SÉANCE DU JOUR${allDone ? " · TERMINÉE" : ""}</p></div>
+  const faits = st.filter((x) => x !== "todo").length, debut = !blocks.some((b, k) => st[k] === "done" && b.kind !== "echauf") && !allDone;
+  const notes = [SDJ_REGIME[s.regime] && !allDone && SDJ_REGIME[s.regime], cur === 0 && OFF_TIP[habOf().off]].filter(Boolean);
+  const temps = () => html`<div class="sdj-time" role="group" aria-label="Ton temps aujourd'hui">
+      <span>${coach.minutes ? "Ton temps par jour" : "Combien de temps as-tu par jour ?"}</span>
+      ${SDJ_TIMES.map((t) => html`<button key=${t} type="button" class="st-chip" aria-pressed=${coach.minutes === t}
+        onClick=${() => { track("sdj_minutes", t); setCoach(patchCoach(() => ({ minutes: t, sdj: null }))); }}>${t === 90 ? "1 h 30" : t === 60 ? "1 h" : t + " min"}</button>`)}
+    </div>`;
+  return html`<section class=${"cb-card sc-c" + (allDone ? " is-fini" : "")} aria-labelledby="sdj-l">
+    <div class="sc-h"><p id="sdj-l" class="cb-label">SÉANCE DU JOUR</p>
+      ${blocks.length > 0 && html`<span class="sc-n">${allDone ? "Terminée" : `Étape ${cur + 1} sur ${blocks.length}`}</span>`}</div>
+    ${blocks.length > 0 && html`<div class="sc-seg" aria-hidden="true">${blocks.map((b, k) => html`<i key=${b.id} class=${"is-" + st[k] + (k === cur ? " is-cur" : "")}></i>`)}</div>`}
     <p class="pr-course">${s.m} · ${when}${!partiel ? html` · <button type="button" class="st-link" style=${{ padding: 0, minHeight: 0 }} onClick=${() => setPage("cours")}>l'indiquer</button>` : ""}</p>
     ${!blocks.length ? html`<p class="cb-order">${legerOf(TODAY) === 2 ? "Pas de séance aujourd'hui." : "Rien de dû aujourd'hui. Repos."}</p>
         <p class="cb-detail">${legerOf(TODAY) === 2 ? "Fais le minimum du jour. La suite reprend demain." : "Aucune étape prévue aujourd'hui. Il reste le minimum du jour."}</p>`
@@ -3242,39 +3244,34 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
           : html`<p class="cb-detail">Demain : rien de dû pour l'instant.</p>`}`
       : html`<p class="cb-order" id="cb-order">${b0.titre}.</p>
         <p class="cb-detail">${b0.why}</p>`}
-    ${SDJ_REGIME[s.regime] && !allDone && html`<p class="cb-note">${SDJ_REGIME[s.regime]}</p>`}
-    ${cur === 0 && OFF_TIP[habOf().off] && html`<p class="cb-note" id="sdj-tip">${OFF_TIP[habOf().off]}</p>`}
     ${legerOf(TODAY) === 1 && !allDone && html`<p class="cb-note">Séance allégée : l'essentiel, rien de plus.</p>`}
     ${s.reprise && !legerOf(TODAY) && !allDone && html`<p class="cb-note">Séance de reprise : deux étapes au plus, on repart de l'essentiel.</p>`}
-    ${coach.shortened === TODAY && html`<p class="cb-note">Trois fois « pas eu le temps » : je passe ta séance à ${coach.minutes} min par jour. Tu peux la remonter en dessous.</p>`}
-    ${blocks.length > 0 && html`<ol class="sdj">${blocks.map((b, k) => html`<li key=${b.id} class=${"sdj-b is-" + st[k] + (k === cur ? " is-cur" : "")}>
-      <span class="sdj-n" aria-hidden="true">${st[k] === "done" ? html`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>` : k + 1}</span>
-      <div class="sdj-t"><p>${b.titre}</p><p class="tl-m">${b.sub} · ${b.duree} min${st[k] === "done" ? " · fait" : st[k] === "skip" ? " · bloqué, reporté" : ""}</p></div>
-    </li>`)}</ol>`}
+    ${coach.shortened === TODAY && html`<p class="cb-note">Trois fois « pas eu le temps » : je passe ta séance à ${coach.minutes} min par jour. Tu peux la remonter dans « Étapes et durée ».</p>`}
+    ${debut && !coach.minutes && temps()}
+    ${b0 && html`<div class="sc-go">
+        <button type="button" id="sdj-go" class="cb-btn cb-gold" onClick=${() => go(b0)}>${cur === 0 && !st.includes("done") ? "Commencer" : "Continuer"}<span>${b0.duree} min</span></button>
+        ${b0.kind === "examen"
+          ? html`<button type="button" id="sdj-fait" class="cb-btn cb-line" onClick=${() => mark(b0, "fait")}>C'est fait</button>`
+          : html`<button type="button" id="sdj-skip" class="st-link" onClick=${() => { mark(b0, "skip"); track("sdj_skip", b0.kind); }}>${b0.kind === "echauf" ? "Passer" : "Je bloque"}</button>`}
+      </div>`}
     ${just && html`<p class="sec-meta" role="status" id="sdj-undo">${just.key === "fait" ? "Fait." : "Passé."} <button type="button" class="ask-link tap" onClick=${unmark}>Annuler</button></p>`}
-    ${!blocks.some((b, k) => st[k] === "done" && b.kind !== "echauf") && !allDone && html`<div class="sdj-time" role="group" aria-label="Ton temps aujourd'hui">
-      <span>${coach.minutes ? "Ton temps par jour" : "Combien de temps as-tu par jour ?"}</span>
-      ${SDJ_TIMES.map((t) => html`<button key=${t} type="button" class="st-chip" aria-pressed=${coach.minutes === t}
-        onClick=${() => { track("sdj_minutes", t); setCoach(patchCoach(() => ({ minutes: t, sdj: null }))); }}>${t === 90 ? "1 h 30" : t === 60 ? "1 h" : t + " min"}</button>`)}
-    </div>`}
     ${push && legerOf(TODAY) !== 2 && html`<div class="sdj-push"><p class="cb-label">SI TU VEUX CONTINUER</p>
         <p>${push.titre.replace(/\.$/, "")}<span>${[push.m, push.sub, `${push.duree} min`].filter(Boolean).join(" · ")}</span></p>
         <button type="button" id="sdj-push" class="cb-btn cb-line" onClick=${() => go(push)}>Continuer</button></div>`}
     ${allDone && !push && html`<p class="cb-note" id="sdj-stop">Plus rien d'utile aujourd'hui : refaire la même partie maintenant ne prouverait rien. Reviens demain.</p>`}
-    ${b0 && html`<p class="cb-meta">${cur === 0 ? `Durée estimée : ${total} min` : `Reste ${left} min`}</p>
-      <div class="cb-btns">
-        <button type="button" id="sdj-go" class="cb-btn cb-gold" onClick=${() => go(b0)}>${cur === 0 && !st.includes("done") ? "Commencer" : "Continuer"}</button>
-        ${b0.kind === "examen"
-          ? html`<button type="button" id="sdj-fait" class="cb-btn cb-line" onClick=${() => mark(b0, "fait")}>C'est fait</button>`
-          : html`<button type="button" id="sdj-skip" class="cb-btn cb-line" onClick=${() => { mark(b0, "skip"); track("sdj_skip", b0.kind); }}>${b0.kind === "echauf" ? "Passer" : "Bloqué"}</button>`}
-      </div>`}
+    ${blocks.length > 0 && html`<details class="qz-det sc-det" id="sdj-det"><summary>${allDone ? "Voir les étapes" : `Étapes et durée · ${faits ? `reste ${left} min` : `${total} min`}`}</summary>
+      <ol class="sdj">${blocks.map((b, k) => html`<li key=${b.id} class=${"sdj-b is-" + st[k] + (k === cur ? " is-cur" : "")}>
+      <span class="sdj-n" aria-hidden="true">${st[k] === "done" ? html`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>` : k + 1}</span>
+      <div class="sdj-t"><p>${b.titre}</p><p class="tl-m">${b.sub} · ${b.duree} min${st[k] === "done" ? " · fait" : st[k] === "skip" ? " · bloqué, reporté" : ""}</p></div>
+    </li>`)}</ol>
+      ${notes.map((x) => html`<p key=${x} class="cb-note">${x}</p>`)}
+      ${debut && !!coach.minutes && temps()}</details>`}
   </section>`;
 }
 
-/* ---- « Dis-moi ce qui change » : le coach propose, l'étudiant applique ou annule ---- */
+/* ---- Changements de planning : le coach propose, l'étudiant applique ou annule ---- */
 // mj_coach.leger { [date]: 1 séance courte | 2 pas de séance }, .hold { "matière|partie": date avant laquelle l'étape ne revient pas },
 // .extra { day, blocks } étapes ajoutées aujourd'hui, .plus [{ id, date, m, i | arrets, titre, why }] étapes promises à un autre jour, .min minimum du jour.
-const CHG_MAX = 20;
 const holdKey = (m, b) => m + "|" + (b.i != null ? b.i : b.kind);
 const isHeld = (m, b, day) => { if (b.i != null && isReserved(m, b.i)) return true; const d = (getCoach().hold || {})[holdKey(m, b)]; return !!d && d > day; };
 const legerOf = (day) => (getCoach().leger || {})[day] || 0;
@@ -3447,63 +3444,434 @@ function applyChanges(actions, refs, items, setItems, ensure) {
   return before;
 }
 
-function ChangeCard({ items, setItems, profile, mentor, coach, setCoach, active, partiel }) {
+/* ---- Parler au coach : une barre toujours là, une réponse qui s'écrit en direct ---- */
+// DOCK.closed : exercice sans aide (feuille blanche, quiz, examen), la barre disparaît. DOCK.part : partie lue en ce moment.
+const DOCK = { closed: false, part: null, subs: new Set(), open: () => {}, set(o) { Object.assign(this, o); this.subs.forEach((f) => f()); } };
+const DOCK_PAGES = ["today", "cours", "bilan", "outils", "avance", "methode", "science", "planning"];
+const sansAccent = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const MOTS_VIDES = new Set("cours partie parties seance droit aujourd demain apres avant explique expliquer comprends comprendre comprend comment pourquoi quelle quelles quels parce encore vraiment simple simplement exemple question reponse reviser revision revisions partiel examen semaine jours faire avoir etre cette cetait chose truc besoin voudrais peux difference entre alors comme quand".split(" "));
+// Les passages du cours qui répondent à la question : partie citée, partie ouverte, ou mots de la question retrouvés dans le cours.
+function coursPour(q) {
+  const t = sansAccent(q), all = coachCourses().filter((m) => planReady(planOf(m))).flatMap((m) => planOf(m).blocks.map((_, i) => ({ m, i })));
+  const mots = [...new Set(t.split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !MOTS_VIDES.has(w)))].map((w) => w.replace(/(?:s|x)$/, "")), num = t.match(/\bpartie\s+(\d{1,3})\b/);
+  const sec = (x) => planOf(x.m).sec[x.i] || {};
+  const here = DOCK.part, s = sdjToday(), cur = s && s.blocks.find((b) => b.i != null && !blockDone(s, b) && !(s.skip || []).includes(b.id));
+  const base = here || (cur ? { m: cur.m || s.m, i: cur.i } : null);
+  const score = (x) => {
+    const ti = sansAccent(sec(x).t), pt = sansAccent((sec(x).p || []).join(" ")), tx = mots.length ? sansAccent(blockText(x.m, x.i)) : "";
+    let n = mots.reduce((k, w) => k + (ti.includes(w) ? 5 : pt.includes(w) ? 3 : tx.includes(w) ? 1 : 0), 0);
+    if (n && t.includes(sansAccent(x.m))) n += 2;
+    if (num && Number(num[1]) === x.i + 1) n += t.includes(sansAccent(x.m)) || !base || base.m === x.m ? 20 : 8;
+    if (here && here.m === x.m && here.i === x.i) n += 4;
+    return n;
+  };
+  let top = all.map((x) => ({ ...x, n: score(x) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 2);
+  if (top.length === 2 && top[1].n < top[0].n / 2) top = top.slice(0, 1);
+  if (!top.length && base && /expliqu|compren|compri|seance|partie|cours/.test(t)) top = [base];
+  return top.map((x) => {
+    const txt = blockText(x.m, x.i), low = sansAccent(txt), hits = mots.map((w) => low.indexOf(w)).filter((k) => k >= 0);
+    const at = txt.length > 6000 && hits.length ? Math.max(0, Math.min(Math.min(...hits) - 800, txt.length - 6000)) : 0;
+    return { titre: `${x.m}, partie ${x.i + 1} : ${sec(x).t || ""}`, texte: txt.slice(at, at + 6000) };
+  }).filter((x) => x.texte);
+}
+// Lit la réponse ligne par ligne, dès que le serveur écrit.
+async function coachChat(body, onLine) {
+  const t = await auth.token();
+  let r;
+  try { r = await fetch("/api/coach", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(body) }); }
+  catch { throw { code: "network" }; }
+  if (!r.ok) throw { code: r.status === 401 ? "auth" : "failed" };
+  const eat = (l) => { if (l.trim()) { let o; try { o = JSON.parse(l); } catch { return; } onLine(o); } };
+  if (!r.body || !r.body.getReader) { (await r.text()).split("\n").forEach(eat); return; }
+  const rd = r.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    let x; try { x = await rd.read(); } catch { throw { code: "network" }; }
+    if (x.done) break;
+    buf += dec.decode(x.value, { stream: true });
+    const ls = buf.split("\n"); buf = ls.pop(); ls.forEach(eat);
+  }
+  eat(buf);
+}
+const filLu = () => { try { const f = JSON.parse(sessionStorage.getItem("mj_fil") || "null"); return f && f.date === TODAY ? f : null; } catch { return null; } };
+function CoachDock({ page, profile, items, setItems, setCoach }) {
+  const m = coachOf(profile), [, bump] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [fil, setFil] = useState(() => (filLu() || {}).fil || []);   // [{ r: "e" étudiant | "c" coach, t, act? }]
+  const [left, setLeft] = useState(() => (filLu() || {}).left);
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [st, setSt] = useState("repos");
   const [err, setErr] = useState("");
-  const [rep, setRep] = useState(null);   // { q, reponse, actions, refs, st: "propose" | "applique" | "annule" | "" }
-  const [left, setLeft] = useState(() => { const a = store.get("mj_chg", null); return a && a.date === TODAY ? a.left : CHG_MAX; });
-  const before = useRef(null);
-  const keepLeft = (n) => { if (Number.isFinite(n)) { setLeft(n); store.set("mj_chg", { date: TODAY, left: n }); } };
-  const send = async () => {
-    const q = clean(text, 500);
-    if (busy) return;
-    if (q.length < 3) return setErr("Écris ce qui change.");
-    setBusy(true); setErr("");
-    const ctx = changeContext(items, profile, rep && !rep.actions.length ? { message: rep.q, reponse: rep.reponse } : null);
-    track("changement_demande");
-    try {
-      const d = await coachApi({ action: "change", message: q, coach: mentor.id, ...ctx.body });
-      keepLeft(d.restant);
-      if (d.limited) setErr(`Tes ${CHG_MAX} messages du jour sont utilisés. Ton planning reste en place, reviens demain.`);
-      else if (d.fallback || !d.reponse) setErr(d.reason === "budget" ? "Le coach a atteint son plafond du mois. Ton planning reste en place." : "Le coach n'a pas pu répondre. Rien n'a changé. Réessaie." + (d.detail ? ` (${d.detail.trim()})` : ""));
-      else {
-        const actions = makeRoom((d.actions || []).filter((a) => chgKnown(a, ctx.refs)), ctx.refs);
-        before.current = null;
-        setRep({ q, reponse: d.reponse, actions, refs: ctx.refs, st: actions.length ? "propose" : "" }); setText("");
+  const [live, setLive] = useState("");
+  const busy = st !== "repos";
+  const before = useRef(null), input = useRef(null), box = useRef(null), log = useRef(null), bar = useRef(null), alive = useRef(true), itemsRef = useRef(items);
+  itemsRef.current = items;
+  useEffect(() => { alive.current = true; const f = () => bump((x) => x + 1); DOCK.subs.add(f); DOCK.open = () => setOpen(true); return () => { alive.current = false; DOCK.subs.delete(f); }; }, []);
+  useEffect(() => { if (!busy) try { sessionStorage.setItem("mj_fil", JSON.stringify({ date: TODAY, left, fil: fil.slice(-30).map(({ r, t }) => ({ r, t })) })); } catch {} }, [fil, busy]);
+  const down = () => { const l = log.current; if (l) l.scrollTop = l.scrollHeight; };
+  useEffect(down, [fil, st, open, err]);
+  const hidden = DOCK.closed || !DOCK_PAGES.includes(page);
+  useEffect(() => { if (hidden) setOpen(false); }, [hidden]);
+  const shut = () => { setOpen(false); requestAnimationFrame(() => bar.current && bar.current.focus({ preventScroll: true })); };
+  useEffect(() => {
+    if (!open) return;
+    const b = box.current, old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    // Sur téléphone, le clavier ne s'ouvre pas tout seul : il cacherait les propositions.
+    if (window.matchMedia("(pointer: fine)").matches) input.current && input.current.focus(); else b.focus();
+    const key = (e) => {
+      if (e.key === "Escape") return shut();
+      if (e.key !== "Tab") return;
+      const f = [...b.querySelectorAll("button:not(:disabled), textarea:not(:disabled)")], a = document.activeElement;
+      if (e.shiftKey && (a === f[0] || a === b)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    };
+    const vv = window.visualViewport, fit = () => { b.style.setProperty("--kb", Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + "px"); down(); };
+    document.addEventListener("keydown", key);
+    if (vv) { vv.addEventListener("resize", fit); fit(); }
+    return () => { document.body.style.overflow = old; document.removeEventListener("keydown", key); if (vv) vv.removeEventListener("resize", fit); };
+  }, [open]);
+
+  const patchLast = (fn) => setFil((f) => f.map((x, k) => k === f.length - 1 ? fn(x) : x));
+  const send = async (q0) => {
+    const q = String(q0 || text).trim().slice(0, 1000);
+    if (!q || busy || left === 0) return;
+    const prev = fil, ctx = changeContext(itemsRef.current, profile, null);
+    // Une proposition laissée sans réponse n'est plus valable une fois la discussion repartie.
+    setFil([...fil.map((x) => x.act && x.act.st === "propose" ? { ...x, act: null } : x), { r: "e", t: q }]);
+    setText(""); setErr(""); setLive(""); setSt("pense"); before.current = null;
+    if (input.current) input.current.style.height = "";
+    track("coach_message");
+    let recu = "", montre = 0, fin = null, ko = "", raf = 0, started = false;
+    const suite = prev.length ? prev.filter((x) => x.r === "e").slice(-1).map((x) => x.t).join(" ") : "";
+    let cours = coursPour(q);
+    if (!cours.length && suite && q.length < 60) cours = coursPour(suite);
+    const finish = () => {
+      setSt("repos"); setLive(recu.trim());
+      if (fin && fin.actions && fin.actions.length) {
+        const actions = makeRoom(fin.actions.filter((a) => chgKnown(a, ctx.refs)), ctx.refs);
+        if (actions.length) patchLast((x) => ({ ...x, act: { actions, refs: ctx.refs, st: "propose" } }));
       }
-    } catch (e) { setErr(e && e.code === "auth" ? "Ta session a expiré. Reconnecte-toi." : "Connexion interrompue. Rien n'a changé. Réessaie."); }
-    setBusy(false);
+      if (fin && fin.coupe) setErr("La réponse a été coupée. Redemande si besoin.");
+    };
+    // Écriture régulière : le texte reçu par phrases s'affiche lettre après lettre, plus vite s'il y a du retard.
+    const tick = () => {
+      if (!alive.current) return;
+      const rest = recu.length - montre;
+      if (rest > 0) { montre = reducedMotion() || document.hidden ? recu.length : montre + Math.max(2, Math.ceil(rest / 14)); const t = recu.slice(0, montre); patchLast((x) => ({ ...x, t })); }
+      if (fin && montre >= recu.length) { raf = 0; return finish(); }
+      raf = document.hidden ? setTimeout(tick, 60) : requestAnimationFrame(tick);
+    };
+    const begin = () => { if (started) return; started = true; setSt("parle"); setFil((f) => [...f, { r: "c", t: "" }]); tick(); };
+    try {
+      await coachChat({ action: "chat", message: q, coach: m.id, fil: prev.map(({ r, t }) => ({ r, t })).slice(-8), cours, ...ctx.body }, (o) => {
+        if (Number.isFinite(o.restant)) setLeft(o.restant);
+        if (o.error) ko = o.error + (o.detail ? "|" + o.detail : "");
+        if (o.t) { recu += o.t; begin(); }
+        if (o.done) fin = o;
+      });
+    } catch (e) { ko = (e && e.code) || "failed"; }
+    if (!alive.current) return;
+    if (started) { if (!fin) fin = { coupe: true }; return; }
+    const [code, detail] = (ko || "failed").split("|");
+    setFil(prev); setSt("repos"); if (code !== "limit") setText(q);
+    setErr(code === "limit" ? "Tes messages du jour sont utilisés. Je suis là demain."
+      : code === "budget" ? "Le coach a atteint son plafond du mois. Ton planning reste en place."
+      : code === "auth" ? "Ta session a expiré. Reconnecte-toi."
+      : code === "network" ? "Connexion interrompue. Ton message est resté ici, renvoie-le."
+      : "Le coach n'a pas pu répondre. Réessaie." + (detail ? ` (${detail})` : ""));
   };
-  const apply = () => {
-    const ensure = () => { if (active && planReady(planOf(active)) && !sdjToday()) { patchCoach(() => ({ reprise: TODAY })); seanceOf(active, partiel, items); } };
-    before.current = applyChanges(rep.actions, rep.refs, items, setItems, ensure);
-    setCoach(getCoach()); setRep({ ...rep, st: "applique" });
-    track("changement_applique", String(rep.actions.length));
+  const setAct = (k, s) => setFil((f) => f.map((x, i) => i === k ? { ...x, act: { ...x.act, st: s } } : x));
+  const apply = (k) => {
+    const a = fil[k].act, cs = coachCourses(), active = cs.length ? pickActive(cs, items, profile) : null;
+    const ensure = () => { if (active && planReady(planOf(active)) && !sdjToday()) { patchCoach(() => ({ reprise: TODAY })); seanceOf(active, nextPartiel(active, items), items); } };
+    before.current = applyChanges(a.actions, a.refs, items, setItems, ensure);
+    setCoach(getCoach()); setAct(k, "applique"); track("changement_applique", String(a.actions.length));
   };
-  const cancel = () => {
-    if (rep.st === "applique" && before.current) { setItems(before.current.items); setCoach(patchCoach(() => before.current.coach)); before.current = null; }
-    setRep({ ...rep, st: "annule" }); track("changement_annule", rep.st === "applique" ? "apres" : "avant");
+  const cancel = (k) => {
+    const was = fil[k].act.st;
+    if (was === "applique" && before.current) { setItems(before.current.items); setCoach(patchCoach(() => before.current.coach)); before.current = null; }
+    setAct(k, "annule"); track("changement_annule", was === "applique" ? "apres" : "avant");
   };
-  const ask = rep && !rep.actions.length && /\?\s*$/.test(rep.reponse);
-  return html`<section class="dash-card chg" aria-labelledby="chg-h">
-    <h2 id="chg-h" class="cb-h2"><label htmlFor="chg-text">Dis-moi ce qui change</label></h2>
-    ${rep && html`<div class="ask-reply" role="status" id="chg-rep">
-      <p class="ask-q">${rep.q}</p>
-      <p class="ask-a"><strong>${mentor.name}.</strong> ${rep.reponse}</p>
-      ${rep.actions.length > 0 && html`<ul class="chg-l">${rep.actions.map((a, i) => html`<li key=${i}>${chgLabel(a, rep.refs, rep.actions)}${a.raison && html`<span>${a.raison}</span>`}</li>`)}</ul>`}
-      ${rep.st === "propose" && html`<div class="cb-btns" style=${{ marginTop: 0 }}><button type="button" id="chg-apply" class="cb-btn cb-gold" onClick=${apply}>Appliquer</button>
-        <button type="button" id="chg-cancel" class="cb-btn cb-line" onClick=${cancel}>Annuler</button></div>`}
-      ${rep.st === "applique" && html`<p class="sec-meta" id="chg-ok" style=${{ margin: 0 }}>C'est appliqué. <button type="button" id="chg-undo" class="ask-link tap" onClick=${cancel}>Annuler</button></p>`}
-      ${rep.st === "annule" && html`<p class="sec-meta" style=${{ margin: 0 }}>Annulé. Ton planning n'a pas changé.</p>`}
-    </div>`}
-    <textarea id="chg-text" class="ask-input" rows="2" maxlength="500" value=${text} disabled=${left <= 0} aria-describedby=${err ? "chg-err" : undefined}
-      onInput=${(e) => { setText(e.target.value); setErr(""); }} placeholder=${ask ? "Ta réponse" : "Fatigue, retard, note ratée, partiel déplacé, jour perdu."}></textarea>
-    ${left <= 0 && !err && html`<p class="sec-meta" style=${{ margin: 0 }}>Tes ${CHG_MAX} messages du jour sont utilisés. Reviens demain.</p>`}
-    ${err && html`<p class="ask-err" id="chg-err" role="alert">${err}</p>`}
-    <div class="chg-f"><button type="button" id="chg-send" class=${"cb-btn " + (rep && rep.st === "propose" ? "cb-line" : "cb-gold")} disabled=${busy || left <= 0} onClick=${send}>${busy ? "Le coach réfléchit" : ask ? "Répondre" : "Envoyer"}</button>
-      ${left > 0 && left <= 5 && html`<span class="sec-meta" style=${{ margin: 0 }}>${plural(left, "message")} restant${left > 1 ? "s" : ""} aujourd'hui</span>`}</div>
-  </section>`;
+  if (hidden) return null;
+  const here = DOCK.part, sdj = sdjToday();
+  const idees = [here ? "Explique-moi cette partie simplement" : sdj ? "Explique-moi la partie du jour" : "Par où je commence ?", "Je n'ai que 20 minutes aujourd'hui", "Je suis en retard", "Je n'ai pas envie de réviser"];
+  const statut = st === "pense" ? "réfléchit" : st === "parle" ? "écrit" : "";
+  return html`<${React.Fragment}>
+    <button type="button" ref=${bar} id="dock" class=${"dk" + (page === "today" ? " dk-nu" : "")} aria-haspopup="dialog" aria-expanded=${open} onClick=${() => setOpen(true)}>
+      ${page !== "today" && html`<span class="dk-f"><${CoachFace} id=${m.id} st=${st} /></span>`}
+      <span class="dk-t"><b>${busy ? `${m.short} ${statut}` : page === "today" ? `Écris à ${m.short}` : `Parler à ${m.short}`}</b>${page !== "today" && html`<span>Une question, un retard, un doute</span>`}</span>
+      <svg class="dk-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    ${open && html`<div class="ck-back" onClick=${shut}></div>
+    <section ref=${box} id="chat" class=${"ck" + (fil.length ? "" : " ck-vide")} role="dialog" aria-modal="true" aria-label=${"Conversation avec " + m.name} tabindex="-1">
+      <header class="ck-h">${fil.length > 0 && html`<span class="ck-f"><${CoachFace} id=${m.id} st=${st} /></span>`}
+        <p><b>${m.name}</b><span>${statut ? statut : Number.isFinite(left) && left <= 5 ? `${plural(left, "message")} restant${left > 1 ? "s" : ""} aujourd'hui` : "connaît ton cours et ton planning"}</span></p>
+        <button type="button" id="chat-x" class="ck-x" aria-label="Fermer" onClick=${shut}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
+      <div ref=${log} class="ck-log" id="chat-log">
+        ${!fil.length && html`<div class="ck-0"><span class="ck-big"><${CoachFace} id=${m.id} st=${text ? "ecoute" : st} /></span>
+          <p class="ck-0t">Je t'écoute.</p></div>`}
+        ${fil.map((x, k) => html`<div key=${k} class=${x.r === "e" ? "ck-e" : "ck-c"}>
+          <p>${x.t}${st === "parle" && k === fil.length - 1 && html`<i class="ck-cur" aria-hidden="true"></i>`}</p>
+          ${x.act && html`<div class="ck-act">
+            <ul class="chg-l">${x.act.actions.map((a, i) => html`<li key=${i}>${chgLabel(a, x.act.refs, x.act.actions)}${a.raison && html`<span>${a.raison}</span>`}</li>`)}</ul>
+            ${x.act.st === "propose" && html`<div class="ck-b"><button type="button" id="chg-apply" class="cb-btn cb-gold" onClick=${() => apply(k)}>Appliquer</button><button type="button" id="chg-cancel" class="cb-btn cb-line" onClick=${() => cancel(k)}>Non merci</button></div>`}
+            ${x.act.st === "applique" && html`<p class="sec-meta" id="chg-ok" role="status">C'est appliqué. ${before.current && html`<button type="button" id="chg-undo" class="ask-link tap" onClick=${() => cancel(k)}>Annuler</button>`}</p>`}
+            ${x.act.st === "annule" && html`<p class="sec-meta" role="status">Ton planning n'a pas changé.</p>`}
+          </div>`}
+        </div>`)}
+        ${st === "pense" && html`<div class="ck-c ck-dots" aria-hidden="true"><i></i><i></i><i></i></div>`}
+        ${err && html`<p class="ask-err" id="chat-err" role="alert">${err}</p>`}
+      </div>
+      <p class="sr-only" role="status">${st === "pense" ? m.short + " réfléchit" : live}</p>
+      <div class="ck-bas">
+        ${!fil.length && html`<div class="ck-i">${idees.map((t) => html`<button type="button" key=${t} class="ck-p" onClick=${() => send(t)}>${t}</button>`)}</div>`}
+        <form class="ck-form" onSubmit=${(e) => { e.preventDefault(); send(); }}>
+          <label class="sr-only" htmlFor="chat-text">${"Ton message à " + m.short}</label>
+          <textarea ref=${input} id="chat-text" rows="1" maxlength="1000" value=${text} disabled=${left === 0} placeholder=${left === 0 ? "Reviens demain" : "Écris comme tu veux"}
+            onInput=${(e) => { setText(e.target.value); setErr(""); e.target.style.height = "auto"; e.target.style.height = Math.min(140, e.target.scrollHeight) + "px"; }}
+            onKeyDown=${(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}></textarea>
+          <button type="submit" id="chat-send" class="ck-s" aria-label="Envoyer" disabled=${busy || !text.trim() || left === 0}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </form>
+      </div>
+    </section>`}
+  <//>`;
+}
+
+/* ===== Salle d'examen =====
+   mj_exam, dans ce navigateur seulement (les copies ne sont pas envoyées sur le compte) :
+   cur { id, m, type, h, sujet, propre, criteres, parts, debut, fin, copie, sorties, rendu, duree, mots, res } et hist [derniers examens rendus]. */
+const EX_KEY = "mj_exam";
+const EX_TYPES = { cas: "Cas pratique", dissertation: "Dissertation", commentaire: "Commentaire d'arrêt" };
+const EX_DEBUT = { cas: "Commence par les faits.", dissertation: "Commence par définir les termes du sujet.", commentaire: "Commence par présenter l'arrêt." };
+const EXO = { m: null };
+const getEx = () => { const x = store.get(EX_KEY, null); return x && typeof x === "object" ? x : {}; };
+const setEx = (o) => { const x = { ...getEx(), ...o }; store.set(EX_KEY, x); return x; };
+const patchCur = (o) => { const x = getEx(); return x.cur ? setEx({ cur: { ...x.cur, ...o } }).cur : null; };
+const exOuvert = () => { const c = getEx().cur; return !!(c && c.debut && !c.rendu); };
+const nbMots = (t) => (String(t || "").trim().match(/\S+/g) || []).length;
+const exMin = (s) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = Math.floor(s % 60); return h ? `${h} h ${pad(m)}` : `${m}:${pad(x)}`; };
+// Le sujet porte sur ce que l'étudiant a travaillé : parties annoncées par le prof d'abord, puis les plus lourdes, en évitant celles du dernier examen.
+function exParts(m, h) {
+  const p = planOf(m); if (!planReady(p)) return [];
+  const a = avOf(m), all = p.blocks.map((_, i) => i).filter((i) => !isReserved(m, i)), vus = all.filter((i) => a[i] && a[i].st), base = vus.length >= 2 ? vus : all;
+  const last = ((getEx().hist || []).find((x) => x.m === m) || {}).parts || [];
+  return [...base].sort((x, y) => last.includes(x) - last.includes(y) || partWeight(p, y, m) - partWeight(p, x, m) || x - y).slice(0, h === 3 ? 4 : 3).sort((x, y) => x - y);
+}
+const exCours = (m, parts) => parts.map((i) => ({ titre: `Partie ${i + 1} : ${(planOf(m).sec[i] || {}).t || ""}`, texte: blockText(m, i).slice(0, 5000) }));
+// Sujet apporté par l'étudiant : les parties du cours qui en parlent.
+function exPartsPour(m, sujet, h) {
+  const mots = [...new Set(sansAccent(sujet).split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !MOTS_VIDES.has(w)))].map((w) => w.replace(/(?:s|x)$/, ""));
+  const p = planOf(m), k = p.blocks.map((_, i) => { const t = sansAccent([(p.sec[i] || {}).t, ...((p.sec[i] || {}).p || [])].join(" ")), x = sansAccent(blockText(m, i)); return { i, n: mots.reduce((s, w) => s + (t.includes(w) ? 4 : x.includes(w) ? 1 : 0), 0) }; }).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).slice(0, h === 3 ? 4 : 3).map((x) => x.i);
+  return k.length ? k.sort((x, y) => x - y) : exParts(m, h);
+}
+
+// La salle : plein écran, minuteur calé sur l'heure réelle, copie enregistrée à chaque pause. Rendue une seule fois, puis animée à la main.
+const SalleExamen = React.memo(function SalleExamen({ cur, reprise, onRendu, onQuit, onVoir }) {
+  const root = useRef(null);
+  useEffect(() => {
+    const B = root.current, $ = (n) => B.querySelector("#xs-" + n), cv = $("c"), g = cv.getContext("2d"), calm = reducedMotion(), off = [];
+    const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); off.push(() => el.removeEventListener(ev, fn, o)); };
+    const every = (fn, ms) => { const t = setInterval(fn, ms); off.push(() => clearInterval(t)); };
+    const vieux = document.body.style.overflow; document.body.style.overflow = "hidden"; off.push(() => { document.body.style.overflow = vieux; });
+    /* La galerie : des lames verticales, une lumière au fond. Cette lumière est la feuille. */
+    const D = 27, LX = 2.3, SOL = 1.75, PAS = 1.6, EP = .62; let W, H, dp, q = 0, mx = 0, tx = 0, raf = 0;
+    const lerp = (a, b, t) => a + (b - a) * t, io = (t) => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2, cl = (x) => Math.max(0, Math.min(1, x));
+    function size() { dp = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dp; cv.height = H * dp; draw(); }
+function draw(){
+  const big=W>860,cam=q*(D-3.2),f=Math.max(H,W*.8)*1.02,r0=$('feuille').getBoundingClientRect();
+  const cx=lerp(W*(big?.68:.5),r0.left+r0.width/2,io(cl(q*1.1))),cy=lerp(H*(big?.47:.3),H*.5,q);
+  g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#06080b';g.fillRect(0,0,W,H);
+  const X=(x,z)=>cx+(x-mx*(1-q))*f/z,Y=(y,z)=>cy+y*f/z,zd=D-cam;
+  const gl=g.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*(.42+.3*q));gl.addColorStop(0,`rgba(232,198,128,${.46*(1-q*.8)})`);gl.addColorStop(.35,`rgba(190,148,78,${.1*(1-q*.6)})`);gl.addColorStop(1,'rgba(6,8,11,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  const ys=Y(SOL,zd),fl=g.createLinearGradient(0,ys,0,H);fl.addColorStop(0,'rgba(210,173,99,.2)');fl.addColorStop(.5,'rgba(120,92,48,.05)');fl.addColorStop(1,'rgba(6,8,11,0)');
+  g.fillStyle=fl;g.beginPath();g.moveTo(X(-LX,zd),ys);g.lineTo(X(LX,zd),ys);g.lineTo(X(LX,.6),Y(SOL,.6));g.lineTo(X(-LX,.6),Y(SOL,.6));g.fill();
+  for(let i=15;i>=0;i--){const z0=1.6+i*PAS-cam,z1=z0+EP;if(z0<.35)continue;const near=cl((z0+cam)/D),b=Math.pow(near,1.15)*.94+.06,fade=cl((z0-.35)/1.2)*(1-io(cl((q-.6)/.4)));if(fade<=.004)continue;
+    for(const s of[-1,1]){const xa=X(s*LX,z0),xb=X(s*LX,z1),xo=X(s*(LX+1.1),z0),y0=Y(SOL,z0),y1=Y(SOL,z1),top=-10;
+      g.globalAlpha=fade;
+      let lg=g.createLinearGradient(xa,0,xo,0);lg.addColorStop(0,'#0e1218');lg.addColorStop(1,'#07090d');g.fillStyle=lg;g.fillRect(Math.min(xa,xo),top,Math.abs(xo-xa),y0-top);
+      lg=g.createLinearGradient(0,Math.min(top,cy-H*.6),0,y0);lg.addColorStop(0,`rgba(210,173,99,${.1*b})`);lg.addColorStop(.62,`rgba(236,203,136,${.92*b})`);lg.addColorStop(1,`rgba(210,173,99,${.5*b})`);
+      g.fillStyle='#0b0e13';g.beginPath();g.moveTo(xa,top);g.lineTo(xb,top);g.lineTo(xb,y1);g.lineTo(xa,y0);g.fill();g.fillStyle=lg;g.fill();
+      const rl=g.createLinearGradient(0,y0,0,y0+H*.36);rl.addColorStop(0,`rgba(210,173,99,${.3*b})`);rl.addColorStop(1,'rgba(210,173,99,0)');g.fillStyle=rl;g.beginPath();g.moveTo(xa,y0);g.lineTo(xb,y1);g.lineTo(xb,y1+H*.36);g.lineTo(xa,y0+H*.36);g.fill();
+    }}
+  g.globalAlpha=1;
+  const k=io(cl((q-.35)/.65)),hw=1.06*f/zd,hh=1.5*f/zd,pc=X(0,zd),py=Y(SOL-1.56,zd),m=(a,b)=>lerp(a,b,k);
+  const x=m(pc-hw,r0.left),y=m(py-hh,r0.top),w=m(hw*2,r0.width),h=m(hh*2,r0.height);
+  g.save();g.shadowColor=`rgba(246,214,146,${lerp(.95,.4,k)})`;g.shadowBlur=lerp(95,34,k)*dp;g.fillStyle='#f5f2ea';g.fillRect(x,y,w,h);g.restore();
+  if(k<1){const rf=g.createLinearGradient(0,Y(SOL,zd),0,Y(SOL,zd)+h*.9);rf.addColorStop(0,`rgba(245,226,186,${.34*(1-k)})`);rf.addColorStop(1,'rgba(245,226,186,0)');g.fillStyle=rf;g.fillRect(x,Y(SOL,zd),w,h*.9)}
+}
+function marche(to,ms){return new Promise((ok)=>{if(calm){q=to;draw();return ok()}cancelAnimationFrame(raf);raf=0;const a=q,t0=performance.now();let fini=false;const end=()=>{if(fini)return;fini=true;q=to;draw();ok()};
+  const st=(n)=>{if(fini)return;const t=cl((n-t0)/ms);q=lerp(a,to,t<.5?4*t*t*t:1-(-2*t+2)**3/2);draw();t<1?requestAnimationFrame(st):end()};requestAnimationFrame(st);setTimeout(end,ms+300)})}
+function par(){raf=0;const d=tx-mx;if(Math.abs(d)<.002)return;mx+=d*.07;draw();raf=requestAnimationFrame(par)}
+if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches)on(window,'pointermove',(e)=>{if(B.dataset.s==='salle'||B.dataset.s==='')return;tx=(e.clientX/W-.5)*.9;if(!raf)raf=requestAnimationFrame(par)});
+
+    /* L'épreuve */
+    const DUR = cur.h * 3600; let fin = cur.fin || 0, actif = false, sorties = cur.sorties || 0, d0 = 0, mort = false, coupe = "";
+    const copie = $("copie"), ticks = [...$("min").children], reste = () => Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+    const fmt = (s) => (cur.h > 1 ? Math.floor(s / 3600) + ":" + pad(Math.floor((s % 3600) / 60)) : pad(Math.floor(s / 60))) + ":" + pad(s % 60);
+    const compte = () => { const n = nbMots(copie.value); $("mots").textContent = n; $("ms").textContent = n > 1 ? "s" : ""; $("nso").textContent = sorties; $("ss").textContent = sorties > 1 ? "s" : ""; };
+    const aff = () => { const s = fin ? reste() : DUR; $("t").textContent = fmt(s); $("t").classList.toggle("fin", s <= 300); const n = Math.ceil((60 * s) / DUR); ticks.forEach((x, i) => x.classList.toggle("off", i >= n)); };
+    const garde = () => { const ok = copie.value; patchCur({ copie: ok, sorties }); const bon = (getEx().cur || {}).copie === ok; $("sv").textContent = bon ? "Enregistrée" : "Non enregistrée"; return bon; };
+    every(() => { if (!actif) return; aff(); if (reste() <= 0) rendre(true); }, 250);
+    function bar(ask) {
+      const c = $("conf"); c.className = "conf" + (ask ? " ask" : "");
+      c.innerHTML = ask ? '<p>Une fois rendue, tu ne peux plus la modifier.</p><button type="button" class="btn" id="xs-oui">Rendre</button><button type="button" class="ln" id="xs-non">Continuer à écrire</button>' : '<button type="button" class="ln" id="xs-rd">Rendre ma copie</button>';
+      if (ask) { $("oui").onclick = () => rendre(false); $("non").onclick = () => { bar(); copie.focus(); }; $("oui").focus(); } else $("rd").onclick = () => bar(true);
+    }
+    const plein = () => { try { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); } catch {} };
+    const vas = async () => {
+      plein(); bar(); compte(); aff(); B.dataset.s = ""; await marche(1, 2300); if (mort) return;
+      const now = Date.now(); fin = now + DUR * 1000; patchCur({ debut: now, fin, sorties: 0 }); track("examen_debut", cur.type + " " + cur.h + "h");
+      B.dataset.s = "salle"; actif = true; aff(); if (matchMedia("(pointer:fine)").matches) copie.focus({ preventScroll: true }); setTimeout(draw, 600);
+    };
+    $("entrer").onclick = () => { $("entrer").disabled = true; vas(); };
+    let ts; on(copie, "input", () => { compte(); clearTimeout(ts); ts = setTimeout(garde, 400); }); off.push(() => clearTimeout(ts));
+    // Coller un texte venu d'ailleurs n'est pas possible ; déplacer son propre texte, oui.
+    const prend = () => { coupe = copie.value.slice(copie.selectionStart, copie.selectionEnd); }; on(copie, "copy", prend); on(copie, "cut", prend);
+    on(copie, "paste", (e) => { const t = ((e.clipboardData && e.clipboardData.getData("text")) || "").replace(/\r/g, ""); if (t !== coupe) { e.preventDefault(); $("sv").textContent = "Pas de collage ici"; } });
+    on(copie, "drop", (e) => e.preventDefault());
+    const loin = () => B.classList.contains("away");
+    const dur = (s) => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
+    const msg = () => { if (!loin()) return; const s = Math.max(1, Math.round((Date.now() - d0) / 1000)); $("sp").textContent = `${sorties > 1 ? `Sortie n° ${sorties}` : "Première sortie"}, ${dur(s)}. Le temps continue de tourner.`; };
+    function sortir() { if (!actif || loin()) return; sorties++; d0 = Date.now(); B.classList.add("away"); compte(); garde(); msg(); }
+    every(msg, 1000);
+    $("retour").onclick = () => { plein(); B.classList.remove("away"); copie.focus(); };
+    on(document, "visibilitychange", () => { if (document.hidden) sortir(); else if (loin()) $("retour").focus(); });
+    // Une perte de focus très brève (clavier, passage en plein écran) n'est pas une sortie.
+    on(window, "blur", () => setTimeout(() => { if (!mort && !document.hasFocus()) sortir(); }, 500));
+    on(window, "pagehide", () => { if (actif) patchCur({ copie: copie.value, sorties: loin() ? sorties - 1 : sorties }); });
+    let fs = !!document.fullscreenElement; on(document, "fullscreenchange", () => { const n = !!document.fullscreenElement; if (fs && !n) sortir(); fs = n; setTimeout(() => { if (!mort) size(); }, 60); });
+    on(document.documentElement, "mouseleave", () => { if (actif) $("bord").classList.add("on"); }); on(document.documentElement, "mouseenter", () => $("bord").classList.remove("on"));
+    on(document, "keydown", (e) => { if (e.key !== "Tab") return; const f = [...B.querySelectorAll("button, textarea, summary")].filter((x) => getComputedStyle(x).visibility === "visible" && x.offsetParent !== null && (!loin() || x.id === "xs-retour")); if (!f.length) return; const i = f.indexOf(document.activeElement); if (i < 0 || (e.shiftKey ? i === 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } });
+    async function rendre(temps) {
+      if (!actif) return; actif = false; clearTimeout(ts); B.classList.remove("away"); $("bord").classList.remove("on");
+      const duree = Math.min(DUR, Math.max(0, Math.round((Math.min(Date.now(), fin) - (fin - DUR * 1000)) / 1000))), mots = nbMots(copie.value);
+      const f = { copie: copie.value, sorties, rendu: Date.now(), duree, mots, temps: !!temps };
+      $("rh").textContent = temps ? "Temps écoulé." : "Copie rendue."; $("r1").textContent = exMin(duree); $("r2").textContent = mots; $("r3").textContent = sorties;
+      onRendu(f); B.dataset.s = ""; if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+      await marche(0, 1700); if (mort) return; B.dataset.s = "rendu"; $("rh").focus();
+    }
+    $("quit").onclick = onQuit; $("voir").onclick = onVoir;
+    const vv = window.visualViewport; if (vv) on(vv, "resize", () => B.style.setProperty("--kb", Math.max(0, Math.round(innerHeight - vv.height)) + "px"));
+    on(window, "resize", size); const ro = new ResizeObserver(() => { if (q === 1) draw(); }); ro.observe($("feuille")); off.push(() => ro.disconnect());
+    size(); copie.value = cur.copie || ""; compte(); aff();
+    if (reprise) { q = 1; B.dataset.s = "salle"; bar(); actif = true; draw(); if (reste() <= 0) rendre(true); else sortir(); } else $("entrer").focus({ preventScroll: true });
+    return () => { mort = true; cancelAnimationFrame(raf); off.forEach((f) => f()); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  }, []);
+  const tete = `${cur.m}, ${EX_TYPES[cur.type].toLowerCase()}, ${cur.h} heure${cur.h > 1 ? "s" : ""}`;
+  return html`<div ref=${root} class="xs" id="salle-examen" data-s="seuil" role="dialog" aria-modal="true" aria-label="Salle d'examen">
+    <canvas id="xs-c" aria-hidden="true"></canvas>
+    <section class="v v-seuil"><div class="bas"><p class="meta">${tete}</p><h1>Au bout, ta copie.</h1>
+      <ul class="reg"><li>Pas de cours, pas d'aide.</li><li>Le sujet s'affiche et le temps part quand tu entres.</li><li>Ta copie s'enregistre pendant que tu écris.</li><li>Chaque sortie est comptée.</li></ul>
+      <div class="deux"><button type="button" class="btn" id="xs-entrer">Entrer dans la salle</button><button type="button" class="ln" id="xs-quit">Pas maintenant</button></div></div></section>
+    <section class="v v-salle"><div class="min" id="xs-min" aria-hidden="true">${Array.from({ length: 60 }, (_, i) => html`<i key=${i}></i>`)}</div>
+      <aside><div class=${"t" + (cur.h > 1 ? " long" : "")} id="xs-t" role="timer"></div>
+        <div class="suj"><details open><summary><span class="o">Cacher le sujet</span><span class="f">Lire le sujet</span></summary><h2>Le sujet</h2><div>${cur.sujet.split(/\n+/).map((x, i) => html`<p key=${i}>${x}</p>`)}</div></details></div>
+        <div class="etat"><span><b id="xs-mots">0</b> mot<span id="xs-ms"></span></span><span><b id="xs-nso">0</b> sortie<span id="xs-ss"></span></span><span id="xs-sv" role="status"></span></div>
+        <div class="conf" id="xs-conf"></div></aside>
+      <div class="feuille" id="xs-feuille"><textarea id="xs-copie" aria-label="Ta copie" spellcheck="false" maxlength="30000" placeholder=${EX_DEBUT[cur.type]}></textarea></div></section>
+    <section class="v v-rendu"><div class="bas"><p class="meta">${tete}</p><h1 tabindex="-1" id="xs-rh">Copie rendue.</h1>
+      <dl><div><dt>Temps</dt><dd id="xs-r1"></dd></div><div><dt>Mots</dt><dd id="xs-r2"></dd></div><div><dt>Sorties</dt><dd id="xs-r3"></dd></div></dl>
+      <button type="button" class="btn" id="xs-voir">Voir ma correction</button></div></section>
+    <div class="sortie" role="alertdialog" aria-labelledby="xs-sh" aria-describedby="xs-sp"><h2 id="xs-sh">Tu es sorti.</h2><p id="xs-sp"></p><button type="button" class="btn" id="xs-retour">Reprendre ma copie</button></div>
+    <div class="bord" id="xs-bord"></div>
+  </div>`;
+}, () => true);
+
+const EX_NIV = { oui: "Acquis", partiel: "En partie", non: "Absent" };
+const EX_IC = { oui: "M5 12.5l4.5 4.5L19 7", partiel: "M6 12h12", non: "M7 7l10 10M17 7L7 17" };
+function ExCorrection({ x, mentor, setPage, onRetry, busy, err, onNew }) {
+  const r = x.res, nb = (k) => r.criteres.filter((c) => c.n === k).length;
+  const go = (i) => { SDJ.from = false; AV.m = x.m; AV.force = { i, mode: (avOf(x.m)[i] || {}).st ? "redo" : "new" }; setPage("avance"); };
+  const groupe = (g, t) => { const l = x.criteres.map((c, k) => ({ ...c, r: r.criteres[k] })).filter((c) => c.g === g); return l.length > 0 && html`<section class="dash-card"><h2 class="cb-h2">${t}</h2><ul class="xc">${l.map((c, k) => html`<li key=${k} class=${"is-" + c.r.n}>
+    <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d=${EX_IC[c.r.n]} fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></i>
+    <div><p class="xc-t">${c.t}</p><p class="xc-n">${EX_NIV[c.r.n]}</p>${c.r.e && html`<blockquote>${c.r.e}</blockquote>`}${c.r.m && html`<p class="xc-m">${c.r.m}</p>`}
+      ${c.r.n !== "oui" && c.p != null && x.parts[c.p] != null && planReady(planOf(x.m)) && x.parts[c.p] < planOf(x.m).blocks.length && html`<button type="button" class="ask-link tap" onClick=${() => go(x.parts[c.p])}>Retravailler la partie ${x.parts[c.p] + 1}</button>`}</div></li>`)}</ul></section>`; };
+  return html`<${React.Fragment}>
+    <div><p class="dash-date">${x.m} · ${EX_TYPES[x.type].toLowerCase()}, ${x.h} h · ${shortDate(toIso(new Date(x.rendu)))}</p><h1 class="dash-h1">${r ? "Ta correction" : "Ta copie"}</h1>
+      <p class="dash-sub">${exMin(x.duree)} · ${plural(x.mots, "mot")} · ${plural(x.sorties, "sortie")}</p></div>
+    ${r ? html`<section class="cb-card xr"><div class="xr-h"><span class="ac-f xr-f"><${CoachFace} id=${mentor.id} /></span><p>${r.avis || "Lis chaque critère, puis reprends ce qui manque."}</p></div>
+        <ul class="xr-n">${["oui", "partiel", "non"].map((k) => html`<li key=${k} class=${"is-" + k}><b>${nb(k)}</b><span>${k === "oui" ? (nb(k) > 1 ? "acquis" : "acquis") : k === "partiel" ? "en partie" : nb(k) > 1 ? "absents" : "absent"}</span></li>`)}</ul>
+        ${r.priorites.length > 0 && html`<div class="xr-p"><p class="cb-label">POUR LA PROCHAINE COPIE</p><ol>${r.priorites.map((p, k) => html`<li key=${k}>${p}</li>`)}</ol></div>`}</section>
+      ${groupe("methode", "La méthode")}${groupe("fond", "Le fond")}
+      ${r.erreurs.length > 0 && html`<section class="dash-card"><h2 class="cb-h2">À corriger dans ta copie</h2><ul class="xc">${r.erreurs.map((e, k) => html`<li key=${k} class="is-non"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d=${EX_IC.non} fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></i><div><blockquote>${e.e}</blockquote><p class="xc-m">${e.c}</p></div></li>`)}</ul></section>`}
+      <p class="sec-meta">Correction faite par une IA d'après ton cours. Elle peut se tromper. Pas de note sur 20 : elle ne vaudrait pas celle de ton prof.</p>`
+    : x.mots < 40 ? html`<section class="dash-card"><p class="cb-h2">Copie trop courte pour être corrigée.</p><p class="sec-meta">Il faut au moins 40 mots. Recommence avec une épreuve d'une heure et écris même si tu doutes.</p></section>`
+    : html`<section class="cb-card xr" aria-busy=${busy}><div class="xr-h"><span class="ac-f xr-f"><${CoachFace} id=${mentor.id} st=${busy ? "pense" : "repos"} /></span><div role="status"><p>${busy ? "Je lis ta copie, critère par critère." : "Ta copie est enregistrée ici, prête à être corrigée."}</p>${busy && html`<p class="sec-meta" style=${{ margin: "4px 0 0" }}>Ça peut prendre une à deux minutes. Reste sur cette page.</p>`}</div></div>
+        ${err && html`<p class="ask-err" role="alert" id="ex-err">${err}</p>`}${!busy && html`<button type="button" class="cb-btn cb-gold" id="ex-retry" style=${{ marginTop: "18px" }} onClick=${onRetry}>Corriger ma copie</button>`}</section>`}
+    <details class="dash-card qz-det xd"><summary>Relire le sujet</summary><p class="xd-t">${x.sujet}</p></details>
+    <details class="dash-card qz-det xd"><summary>Relire ma copie</summary><p class="xd-t">${x.copie || "Copie blanche."}</p><${CopyButton} text=${x.copie} /></details>
+    <div class="cb-btns"><button type="button" class="cb-btn cb-line" id="ex-new" disabled=${busy} onClick=${onNew}>Retour à la salle d'examen</button></div>
+  <//>`;
+}
+
+function ExamenPage({ profile, items, setCoach, setPage }) {
+  usePlan();
+  const mentor = coachOf(profile), mats = coachCourses().filter((m) => planReady(planOf(m)));
+  const [ex, setE] = useState(getEx);
+  const [room, setRoom] = useState(() => exOuvert() ? "reprise" : null);
+  const [m, setM] = useState(() => { const x = EXO.m; EXO.m = null; return mats.includes(x) ? x : mats.length ? pickActive(mats, items, profile) : null; });
+  const [type, setType] = useState("cas"), [h, setH] = useState(1), [propre, setPropre] = useState(false), [sujet, setSujet] = useState("");
+  const [busy, setBusy] = useState(""), [err, setErr] = useState(""), [vue, setVue] = useState(null);
+  const vif = useRef(true); useEffect(() => { vif.current = true; return () => { vif.current = false; }; }, []);
+  const cur = ex.cur, reload = () => { if (vif.current) setE(getEx()); };
+  const MSG = { limit: "Limite du jour atteinte. Reviens demain.", budget: "Le coach a atteint son plafond du mois.", error: "Le coach n'a pas pu répondre. Réessaie.", invalid: "Réponse incomplète. Réessaie." };
+  const prepare = async () => {
+    const s = sujet.trim();
+    if (propre && s.length < 10) return setErr("Colle d'abord ton sujet.");
+    setBusy("sujet"); setErr("");
+    const parts = propre ? exPartsPour(m, s, h) : exParts(m, h);
+    try {
+      const d = await coachApi({ action: "sujet", course: m, type, heures: h, cours: exCours(m, parts), ...(propre ? { sujet: s } : {}) });
+      if (d.limited) throw { msg: "Trois cours au plus pendant la bêta." };
+      if (!d.sujet) throw { msg: MSG[d.reason] || MSG.error };
+      setEx({ cur: { id: uid(), m, type, h, sujet: d.sujet, propre, criteres: d.criteres, parts, copie: "", sorties: 0 } });
+      if (!(getEx().cur || {}).sujet) throw { msg: "Ton navigateur refuse d'enregistrer la copie. Libère de la place ou quitte la navigation privée." };
+      if (vif.current) { setE(getEx()); setRoom("entree"); }
+    } catch (e) { if (vif.current) setErr((e && e.msg) || (e && e.code === "auth" ? "Ta session a expiré. Reconnecte-toi." : "Connexion interrompue. Réessaie.")); }
+    if (vif.current) setBusy("");
+  };
+  const corrige = async () => {
+    const x = getEx().cur;
+    if (!x || !x.rendu || x.res || x.mots < 40) return;
+    setBusy("copie"); setErr("");
+    try {
+      const d = await coachApi({ action: "copie", course: x.m, type: x.type, sujet: x.sujet, criteres: x.criteres.map(({ t }) => ({ t })), cours: exCours(x.m, x.parts), copie: x.copie, coach: mentor.id });
+      if (!d.criteres) throw { msg: MSG[d.reason] || MSG.error };
+      if ((getEx().cur || {}).id === x.id) patchCur({ res: d });
+      track("examen_corrige", d.criteres.filter((c) => c.n === "oui").length + "/" + d.criteres.length); reload();
+    } catch (e) { if (vif.current) setErr(((e && e.msg) || (e && e.code === "auth" ? "Ta session a expiré. Reconnecte-toi." : "Connexion interrompue.")) + " Ta copie est conservée."); }
+    if (vif.current) setBusy("");
+  };
+  const rendu = (f) => {
+    const x = patchCur(f); track("examen_rendu", f.mots + " mots");
+    // Une vraie copie compte dans la série et termine l'étape « examen » de la séance.
+    if (f.mots >= 40) setCoach(patchCoach((c) => { const s = c.sdj && c.sdj.day === TODAY ? c.sdj : null, b = s && s.blocks.find((y) => y.kind === "examen" && !(s.fait || []).includes(y.id)); return { days: { ...(c.days || {}), [TODAY]: 1 }, ...(b ? { sdj: { ...s, fait: [...(s.fait || []), b.id] } } : {}) }; }));
+    reload(); if (x && f.mots >= 40) corrige();
+  };
+  const range = () => { const x = getEx(); if (x.cur && x.cur.rendu) setEx({ cur: null, hist: [x.cur, ...(x.hist || [])].slice(0, 5) }); setVue(null); setErr(""); reload(); window.scrollTo(0, 0); };
+  if (room && cur) return html`<${SalleExamen} key=${cur.id} cur=${cur} reprise=${room === "reprise"} onRendu=${rendu} onQuit=${() => { setEx({ cur: null }); setRoom(null); reload(); }} onVoir=${() => { setRoom(null); window.scrollTo(0, 0); }} />`;
+  const vu = vue && (ex.hist || []).find((x) => x.id === vue);
+  if (vu) return html`<div class="ac exa"><${ExCorrection} x=${vu} mentor=${mentor} setPage=${setPage} onRetry=${() => { setEx({ cur: vu, hist: ex.hist.filter((y) => y.id !== vu.id) }); setVue(null); reload(); corrige(); }} onNew=${() => { setVue(null); window.scrollTo(0, 0); }} /></div>`;
+  if (cur && cur.rendu) return html`<div class="ac exa"><${ExCorrection} x=${cur} mentor=${mentor} setPage=${setPage} busy=${busy === "copie"} err=${err} onRetry=${corrige} onNew=${range} /></div>`;
+  const choix = (v, set, l) => html`<div class="ex-ch">${l.map(([k, t, d]) => html`<button type="button" key=${k} aria-pressed=${v === k} disabled=${!!busy} onClick=${() => { set(k); setErr(""); }}><b>${t}</b>${d && html`<span>${d}</span>`}</button>`)}</div>`;
+  const pret = cur && !cur.debut && cur.sujet;
+  return html`<div class="ac exa">
+    <div><h1 class="dash-h1">Salle d'examen</h1><p class="dash-sub">Un sujet, une heure ou trois, aucune aide. Ta copie est corrigée critère par critère.</p></div>
+    ${!mats.length ? html`<section class="cb-card"><p class="cb-order">Il me faut d'abord ton cours.</p><p class="cb-detail">Le sujet et la correction viennent de ton cours. Ajoute-le, puis reviens.</p><div class="sc-go"><button type="button" class="cb-btn cb-gold" onClick=${() => setPage("cours")}>Ajouter mon cours</button></div></section>`
+    : pret ? html`<section class="cb-card"><p class="cb-label">SUJET PRÊT</p><p class="cb-order">${cur.m}, ${EX_TYPES[cur.type].toLowerCase()}.</p><p class="cb-detail">Tu le découvriras en entrant. Prévois ${cur.h} heure${cur.h > 1 ? "s" : ""} au calme.</p>
+        <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-go" onClick=${() => setRoom("entree")}>Aller à la salle</button><button type="button" class="st-link" onClick=${() => { setEx({ cur: null }); reload(); }}>Changer d'épreuve</button></div></section>`
+    : html`<section class="cb-card ex-set">
+      ${mats.length > 1 && html`<div role="group" aria-labelledby="ex-l1"><p class="ex-l" id="ex-l1">Matière</p>${choix(m, setM, mats.map((x) => { const px = nextPartiel(x, items); return [x, x, px ? "Partiel " + jLabel(diffDays(TODAY, px.date)) : ""]; }))}</div>`}
+      <div role="group" aria-labelledby="ex-l2"><p class="ex-l" id="ex-l2">Sujet</p>${choix(propre, (v) => { setPropre(v); if (!v && type === "commentaire") setType("cas"); }, [[false, "Écris-moi un sujet", "Tiré des parties que tu as travaillées"], [true, "J'ai un sujet", "Une annale ou un sujet de TD"]])}</div>
+      <div role="group" aria-labelledby="ex-l3"><p class="ex-l" id="ex-l3">Épreuve</p>${choix(type, setType, Object.entries(EX_TYPES).filter(([k]) => propre || k !== "commentaire").map(([k, t]) => [k, t]))}</div>
+      ${propre && html`<div><label class="ex-l" htmlFor="ex-suj">${type === "commentaire" ? "Le texte de l'arrêt" : "Ton sujet"}</label><textarea id="ex-suj" class="ask-input" rows="5" maxlength="8000" value=${sujet} onInput=${(e) => { setSujet(e.target.value); setErr(""); }}></textarea></div>`}
+      <div role="group" aria-labelledby="ex-l4"><p class="ex-l" id="ex-l4">Durée</p>${choix(h, setH, [[1, "1 heure"], [3, "3 heures"]])}</div>
+      ${err && html`<p class="ask-err" role="alert" id="ex-err">${err}</p>`}
+      <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-prep" disabled=${!!busy} onClick=${prepare}>${busy ? "Je prépare ton épreuve" : "Préparer mon épreuve"}</button>${busy && html`<span class="sec-meta" style=${{ margin: 0 }} role="status">Ça peut prendre une minute.</span>`}</div>
+      <p class="cb-note">Ta copie reste dans ce navigateur. Elle est envoyée à une IA (Anthropic) pour la correction, sans être enregistrée sur ton compte.</p></section>`}
+    ${(ex.hist || []).length > 0 && html`<section class="dash-card ac-mat"><h2 class="cb-h2">Tes dernières copies</h2><ul>${ex.hist.map((x) => html`<li key=${x.id}><button type="button" class="ac-m" onClick=${() => { setVue(x.id); window.scrollTo(0, 0); }}><span class="ac-m1"><b>${x.m}, ${EX_TYPES[x.type].toLowerCase()}</b><span>${shortDate(toIso(new Date(x.rendu)))}</span></span>
+      <span class="ac-m2">${x.res ? `${x.res.criteres.filter((c) => c.n === "oui").length} critères acquis sur ${x.res.criteres.length}` : "Pas corrigée"} · ${plural(x.mots, "mot")}</span></button></li>`)}</ul></section>`}
+  </div>`;
 }
 
 /* ---- Minimum du jour : 5 minutes, toujours là, choisi par des règles ---- */
@@ -3549,12 +3917,13 @@ function DayCard({ profile, items, setItems, coach, setCoach }) {
   const court = !finie || mn.st === "done";
   if (!court && !just && !now.length && !later.length && !lg.length && !prom.length && !hist.length) return null;
   return html`<section class="dash-card dy" aria-labelledby=${court ? "min-l" : undefined} aria-label=${court ? undefined : "Ta journée"}>
-    ${court && html`<p class="cb-label" id="min-l">PAS LE TEMPS POUR LA SÉANCE ?${mn.st === "done" ? " · FAIT" : ""}</p>
-    <p class="dy-t" id="min-t">${mn.titre}.</p>
-    <p class="sec-meta">${mn.sub} · ${mn.duree} min${mn.st === "ignore" ? " · passé" : mn.st === "todo" ? " · suffit à garder ta série" : ""}</p>`}
-    ${court && mn.st !== "done" && html`${pts.length > 0 && html`<details class="qz-det"><summary>Voir les points clés</summary><ul class="chg-l">${pts.map((x, k) => html`<li key=${k}>${x}</li>`)}</ul></details>`}
-      <div class="chg-f"><button type="button" id="min-done" class="cb-btn cb-line" onClick=${minDone}>Fait</button>
-      ${mn.st === "todo" && html`<button type="button" id="min-skip" class="st-link" onClick=${minSkip}>Pas aujourd'hui</button>`}</div>`}
+    ${court && html`<div class="dy-m"><div><p class="dy-k" id="min-l">${mn.st === "done" ? "Minimum du jour : fait" : "Pas le temps ? 5 minutes suffisent"}</p>
+      <p class="dy-t" id="min-t">${mn.titre}.</p></div>
+      ${mn.st !== "done" && html`<button type="button" id="min-done" class="cb-btn cb-line" onClick=${minDone}>Fait</button>`}</div>`}
+    ${court && mn.st !== "done" && html`<details class="qz-det"><summary>Détails</summary>
+      <p class="sec-meta">${mn.sub} · ${mn.duree} min${mn.st === "ignore" ? " · passé" : " · suffit à garder ta série"}</p>
+      ${pts.length > 0 && html`<ul class="chg-l">${pts.map((x, k) => html`<li key=${k}>${x}</li>`)}</ul>`}
+      ${mn.st === "todo" && html`<button type="button" id="min-skip" class="st-link" onClick=${minSkip}>Pas aujourd'hui</button>`}</details>`}
     ${just && html`<p class="sec-meta" role="status" id="dy-undo">Fait. <button type="button" class="ask-link tap" onClick=${() => undo(just)}>Annuler</button> Possible aussi plus tard, dans « Fait aujourd'hui ».</p>`}
     ${now.length > 0 && html`<div class="dy-s"><p class="cb-label">TÂCHES AJOUTÉES</p><ul class="pl-list">${now.map((i) => html`<li key=${i.id}><div class="t">${i.title}<span>${[i.matiere, i.date < TODAY ? "prévue " + chgDay(i.date) : ""].filter(Boolean).join(" · ") || "Aujourd'hui"}</span></div>
       <button type="button" class="pin" aria-label=${"Marquer comme faite : " + i.title} onClick=${() => itemDone(i)}>Fait</button></li>`)}</ul></div>`}
@@ -3644,8 +4013,8 @@ const TOOLS = [
   { id: "fiches", label: "Fiches d'arrêt", desc: "Colle un arrêt ou tes notes : la fiche structurée, prête à réviser." },
   { id: "cas", label: "Cas pratiques", desc: "Soumets un cas : résolution selon le syllogisme attendu en examen." },
   { id: "notes", label: "Notes de cours", desc: "Extrais l'essentiel à mémoriser de tes notes de CM." },
-  { id: "examen", label: "Cellule d'examen", desc: "Épreuve chronométrée, sans aide, copie corrigée à la fin." },
-  { id: "question", label: "Question au coach", desc: "Une question sur ton cours ou ton organisation." },
+  { id: "examen", label: "Salle d'examen", desc: "Un sujet, une heure, aucune aide. Ta copie corrigée critère par critère." },
+  { id: "question", label: "Parler au coach", desc: "Une question sur ton cours, un retard, un doute." },
   { id: "planning", label: "Planning", desc: "Tes échéances, tes séances et l'année entière." },
 ];
 function OutilsPage({ setPage }) {
@@ -3684,7 +4053,7 @@ function MaitriseCard({ m, items, setPage }) {
     <ol class="ma-pal" aria-label="Parties par palier">${[4, 3, 2, 1].map((k) => html`<li key=${k}><span>${PAL_NOM[k]}</span><span class="bar" aria-hidden="true"><i style=${{ width: Math.round((100 * nb(k)) / n) + "%" }}></i></span><b>${nb(k)}/${n}</b></li>`)}</ol>
     ${vise < PAL_MAX && html`<p class="sec-meta" data-vise=${vise}>D'ici au partiel, vise « ${PAL_NOM[vise]} » pour tes parties : il n'y a plus assez de jours pour prouver plus.</p>`}
     <ul class="ma-jal">${jalons.map(([t, k, l]) => { const ok = nb(k) >= seuil; return html`<li key=${k} class=${ok ? "ok" : ""}><div><b>${t}</b><span>${ok ? "Tu es prêt à le passer." : `Conseillé à ${seuil} parties ${l} sur ${n}. Tu en as ${nb(k)}.`}</span></div>
-      ${ok && html`<button type="button" class="pin" onClick=${() => setPage("examen")}>Ouvrir</button>`}</li>`; })}</ul>
+      ${ok && html`<button type="button" class="pin" onClick=${() => { EXO.m = m; setPage("examen"); }}>Ouvrir</button>`}</li>`; })}</ul>
     <ul class="ma-parts">${p.blocks.map((_, i) => { const x = a[i], w = partWhen(m, i, x, am[i], px); return html`<li key=${i}><details>
       <summary><span class="ma-n">${i + 1}</span><span class="ma-t"><b>${(p.sec[i] || {}).t || "Partie " + (i + 1)}</b><span>${w.t}</span></span><span class="ma-e"><${Echelle} n=${pal[i]} /><span>${PAL_NOM[pal[i]]}</span></span></summary>
       <div class="ma-d">
@@ -4156,7 +4525,7 @@ function PlanningPage({ items, setItems, sample }) {
 }
 
 function App({ profile, onProfile, onReset }) {
-  const [page, setPageRaw] = useState("today");
+  const [page, setPageRaw] = useState(() => exOuvert() ? "examen" : "today");   // épreuve en cours : on y retourne
   const [acct, setAcct] = useState(false);
   const [price, setPrice] = useState(false);
   const [pickCoach, setPickCoach] = useState(false);
@@ -4174,6 +4543,7 @@ function App({ profile, onProfile, onReset }) {
 
   const ALIAS = { coach: "today", pilotage: "today", test: "quiz", qcm: "quiz" };
   const setPage = (p) => {
+    if (p === "question") return DOCK.open();
     const id = ALIAS[p] || p;
     if (id === "quiz" && (QZ.s.phase === "intro" || QZ.s.phase === "result")) setQZ({ phase: "intro", again: hasResults() });
     setPageRaw(id);
@@ -4231,8 +4601,7 @@ function App({ profile, onProfile, onReset }) {
         ${page === "fiches" && html`<${FichesArrêt} sample=${null} />`}
         ${page === "cas" && html`<${CasPratiques} sample=${null} />`}
         ${page === "notes" && html`<${NotesCours} sample=${null} />`}
-        ${page === "examen" && html`<${CelluleEntrainement} sample=${null} />`}
-        ${page === "question" && html`<${AskMentor} items=${items} setItems=${setItems} mentor=${mentor} startOpen=${true} />`}
+        ${page === "examen" && html`<${ExamenPage} profile=${profile} items=${items} setCoach=${setCoach} setPage=${setPage} />`}
         ${page === "planning" && html`<${PlanningPage} items=${items} setItems=${setItems} sample=${null} />`}
       </main>
     </div>`;
@@ -4242,6 +4611,7 @@ function App({ profile, onProfile, onReset }) {
     <${TopBar} page=${page} setPage=${setPage} profile=${profile} coach=${coach} acct=${acct} setAcct=${setAcct} onProfile=${onProfile} onReset=${onReset} onCoach=${() => setPickCoach(true)} />
     <${BottomNav} page=${page} setPage=${setPage} />
     ${body}
+    <${CoachDock} page=${page} profile=${profile} items=${items} setItems=${setItems} setCoach=${setCoach} />
     ${price && html`<${PriceScreen} onClose=${() => setPrice(false)} />`}
     ${PAYWALL_ENABLED && pay && html`<${Paywall} mode=${pay} onClose=${() => setPay(null)} />`}
     ${pickCoach && html`<div class="cp-over" role="dialog" aria-modal="true" aria-label="Changer de coach">
