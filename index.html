@@ -81,8 +81,6 @@
     .cc-head { padding:16px 32px; } .cc-body { padding:40px 32px 36px; } .cc-order { font-size:2.2rem; } .cc-foot { padding:16px 32px; }
     .sem-card { padding:24px 32px; } .sem-grid { gap:8px; } .sem-cell { height:56px; } .more-sum { padding:0 32px; }
   }
-  .ask-open { display:flex; flex-direction:column; gap:2px; text-align:left; padding:16px 20px; min-height:56px; border:1px dashed var(--line-2); border-radius:16px; background:transparent; color:var(--text); cursor:pointer; transition:border-color .15s; }
-  .ask-open:hover { border-color:var(--muted); }
   .ask-t { font-size:15px; font-weight:500; } .ask-s { font-size:13px; color:var(--muted); }
   .ask-card { border:1px solid var(--line); background:var(--panel); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; }
   .ask-head { display:flex; align-items:baseline; gap:12px; } .ask-h { font-size:1.15rem; margin:0; line-height:1.2; min-width:0; } .ask-head .ask-s { margin-left:auto; }
@@ -339,8 +337,7 @@
   .dash-sub { color: var(--muted); margin: 8px 0 0; font-size: 15px; max-width: 62ch; }
   .dash-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
   .dash-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-  @media (min-width: 980px) { .dash-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } .cal-mob { display: none; } }
-  @media (max-width: 979px) { .cal-desk { display: none; } }
+  @media (min-width: 980px) { .dash-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
   .dash-card { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 20px; min-width: 0; }
   .dash-card .cb-cal-sec { margin-top: 0; }
   .dash-sec { padding-top: 8px; }
@@ -375,13 +372,7 @@
   .stat { background: var(--panel); padding: 16px; min-width: 0; }
   .stat dt { font-size: 12.5px; color: var(--muted); }
   .stat dd { margin: 4px 0 0; font: 400 1.45rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mt-list { list-style: none; margin: 8px 0 0; padding: 0; }
-  .mt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-  .mt-row:first-child { border-top: 0; }
   .mt-n { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
-  .mt-m { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-  .mt-s { font-size: 13px; color: var(--brass); white-space: nowrap; flex: none; }
-  .mt-s.off { color: var(--muted); }
   .fld { display: block; font-size: 14px; color: var(--muted); margin: 16px 0 6px; }
   .row { display: flex; gap: 8px; }
   .row > .st-input { flex: 1; min-width: 0; }
@@ -578,6 +569,104 @@
     .border-t { border-top-width: .5px !important; }
     .border-y { border-top-width: .5px !important; border-bottom-width: .5px !important; }
   }
+  /* Le coach vivant */
+  .mf { display: block; width: 100%; height: 100%; overflow: hidden; --ex: 0px; --ey: 0px; }
+  .mf-av { overflow: hidden; background: radial-gradient(circle at 50% 30%, #2a3042, #141a26); }
+  .mf g { transform-box: view-box; }
+  .mf-iris { transform: translate(var(--ex), var(--ey)); transition: transform .18s var(--ease); }
+  .mf-head { transform-origin: 60px 88px; animation: mfTete 9s ease-in-out infinite; }
+  .mf-eye { animation: mfCil 5.2s linear infinite; }
+  .mf-body { transform-origin: 60px 120px; animation: mfSouffle 4.6s ease-in-out infinite; }
+  .mf-lid, .mf-brow, .mf-mouth, .mf-lun { transition: transform .25s var(--ease), opacity .15s; }
+  .mf-open { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .mf-hand { transform: translate(6px, 64px) rotate(14deg); transform-origin: 92px 120px; transition: transform .45s var(--ease); }
+  @keyframes mfTete { 0%, 22%, 100% { transform: rotate(0); } 28%, 46% { transform: rotate(-3.5deg) translateY(.6px); } 54%, 74% { transform: rotate(0); } 80%, 92% { transform: rotate(3deg); } }
+  @keyframes mfCil { 0%, 94.5%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.06); } 98% { transform: scaleY(1); } }
+  @keyframes mfSouffle { 50% { transform: scaleY(1.018); } }
+  .mf[data-st="ecoute"] .mf-brow, .dk:hover .mf-brow, .dk:focus-visible .mf-brow { transform: translateY(-2.6px); }
+  .mf[data-st="ecoute"] .mf-lid, .mf[data-st="pense"] .mf-lid, .dk:hover .mf-lid { transform: translateY(-2.4px); }
+  .mf[data-st="pense"] .mf-hand { transform: none; animation: mfLunettes 1.8s var(--ease) infinite .45s; }
+  .mf[data-st="pense"] .mf-head { animation: none; transform: rotate(-4deg); transition: transform .3s var(--ease); }
+  .mf[data-st="pense"] .mf-iris { transform: translate(-2px, -2.6px); }
+  .mf[data-st="pense"] .mf-brow { transform: translateY(-1.6px); }
+  .mf[data-st="pense"] .mf-lun { animation: mfRemonte 1.8s var(--ease) infinite .45s; }
+  @keyframes mfLunettes { 0%, 55%, 100% { transform: none; } 18%, 34% { transform: translate(-1.5px, -3px) rotate(-2deg); } }
+  @keyframes mfRemonte { 0%, 55%, 100% { transform: translateY(.8px); } 18%, 34% { transform: translateY(-1.6px); } }
+  .mf[data-st="parle"] .mf-mouth { opacity: 0; }
+  .mf[data-st="parle"] .mf-open { opacity: 1; animation: mfParle .34s ease-in-out infinite alternate; }
+  .mf[data-st="parle"] .mf-head { animation: mfDit 1.5s ease-in-out infinite; }
+  @keyframes mfParle { from { transform: scale(.8, .35); } to { transform: scale(1, 1); } }
+  @keyframes mfDit { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.8deg) translateY(.8px); } }
+  /* La barre */
+  .dk { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 25; width: min(520px, calc(100vw - 32px)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 10px 6px 8px; border-radius: 999px; border: 1px solid rgba(232,200,122,.38); background: #161c27; color: var(--text); text-align: left; cursor: pointer; box-shadow: 0 12px 32px -8px rgba(0,0,0,.7), 0 0 44px -14px rgba(232,200,122,.45); transition: transform .16s var(--ease), border-color .2s, box-shadow .2s; }
+  .dk:active { transform: translateX(-50%) scale(.98); }
+  .dk-f, .ck-f { flex: none; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 30%, #38415a, #1a2130); }
+  .dk-t { flex: 1; min-width: 0; display: grid; } .dk-t b { font-size: 15.5px; font-weight: 600; } .dk-t span { color: #a3abba; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dk-a { flex: none; width: 40px; height: 40px; padding: 10px; border-radius: 50%; background: var(--brass); color: #14110a; transition: transform .2s var(--ease); }
+  @media (hover: hover) and (pointer: fine) { .dk:hover { border-color: var(--brass); box-shadow: 0 14px 36px -8px rgba(0,0,0,.7), 0 0 60px -12px rgba(232,200,122,.6); } .dk:hover .dk-a { transform: translateY(-2px); } }
+  .app-body:has(.dk) { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  /* La conversation */
+  .ck-back { position: fixed; inset: 0; z-index: 64; background: rgba(5,7,10,.62); animation: ckFond .2s ease; }
+  .ck { position: fixed; z-index: 65; left: 50%; bottom: 16px; width: min(560px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 32px)); margin-left: calc(min(560px, 100vw - 32px) / -2); display: flex; flex-direction: column; background: #121823; border: 1px solid var(--line-2); border-radius: 24px; overflow: hidden; outline: none; box-shadow: 0 30px 80px -20px rgba(0,0,0,.85), 0 0 90px -30px rgba(232,200,122,.4); transform-origin: 50% 100%; animation: ckOuvre .26s var(--ease); }
+  @keyframes ckFond { from { opacity: 0; } }
+  @keyframes ckOuvre { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+  @media (max-width: 640px) { .ck { left: 0; bottom: var(--kb, 0px); margin-left: 0; width: 100%; height: calc(min(88dvh, 100dvh - var(--kb, 0px) - 12px)); border-radius: 24px 24px 0 0; border-width: 1px 0 0; animation-name: ckMonte; } @keyframes ckMonte { from { transform: translateY(40%); opacity: 0; } } }
+  .ck-h { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; } .ck-h p { flex: 1; min-width: 0; margin: 0; display: grid; line-height: 1.35; } .ck-h b { font-size: 15.5px; font-weight: 600; } .ck-h p span { color: #9aa3b3; font-size: 13px; }
+  .ck-x { flex: none; width: 44px; height: 44px; padding: 12px; border: 0; border-radius: 50%; background: transparent; color: #a3abba; cursor: pointer; transition: transform .16s var(--ease), background-color .15s; } .ck-x:active { transform: scale(.92); }
+  @media (hover: hover) and (pointer: fine) { .ck-x:hover { background: var(--panel-2); color: var(--text); } .ck-p:hover { border-color: var(--brass); } }
+  .ck-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 18px; } .ck-log > :first-child { margin-top: auto; }
+  .ck-log p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 16px; line-height: 1.6; }
+  .ck-e { align-self: flex-end; max-width: 84%; padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: #263048; animation: ckMot .2s var(--ease); }
+  .ck-c { align-self: stretch; } .ck-log .ck-c .sec-meta { font-size: 14px; }
+  @keyframes ckMot { from { opacity: 0; transform: translateY(8px); } }
+  .ck-cur { display: inline-block; width: 8px; height: 8px; margin-left: 5px; border-radius: 50%; background: var(--brass); }
+  .ck-dots { display: flex; gap: 6px; padding: 8px 0; } .ck-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--brass); animation: ckPoint 1s ease-in-out infinite; } .ck-dots i:nth-child(2) { animation-delay: .14s; } .ck-dots i:nth-child(3) { animation-delay: .28s; }
+  @keyframes ckPoint { 0%, 70%, 100% { opacity: .3; transform: none; } 35% { opacity: 1; transform: translateY(-4px); } }
+  .ck-act { margin-top: 14px; padding: 16px; border-radius: 16px; border: 1px solid rgba(232,200,122,.3); background: rgba(232,200,122,.06); display: grid; gap: 14px; animation: ckMot .26s var(--ease); } .ck-b { display: flex; flex-wrap: wrap; gap: 10px; } .ck-b .cb-btn { flex: 1 1 130px; }
+  .ck-0 { margin: auto; display: grid; justify-items: center; gap: 18px; } .ck-big { width: min(190px, 24dvh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 28%, #414b68, #1b2233 72%); box-shadow: 0 0 80px -18px rgba(232,200,122,.5); } .ck-log .ck-0t { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .ck-bas { flex: none; display: grid; gap: 12px; padding: 4px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .ck-i { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .ck-p { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: #1a2231; color: var(--text); font-size: 14.5px; cursor: pointer; transition: transform .16s var(--ease), border-color .15s; } .ck-p:active { transform: scale(.96); }
+  .ck-form { display: flex; align-items: flex-end; gap: 8px; padding: 6px; border-radius: 28px; border: 1px solid var(--line-2); background: #1a2231; transition: border-color .15s; } .ck-form:focus-within { border-color: var(--brass); }
+  .ck-form textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 140px; resize: none; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; line-height: 1.4; padding: 11px 6px 11px 14px; } .ck-form textarea::placeholder { color: #98a1b1; }
+  .ck-s { flex: none; width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; background: var(--brass); color: #14110a; cursor: pointer; transition: transform .16s var(--ease), background-color .2s, color .2s; } .ck-s:active:not(:disabled) { transform: scale(.9); } .ck-s:disabled { background: #2a3344; color: #8e97a7; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .mf *, .ck, .ck-back, .ck-e, .ck-act, .ck-dots i { animation: none !important; } .mf-hand { transition: none; } .dk, .dk-a, .ck-s, .ck-p { transition: none; } }
+  /* Accueil */
+  .ac { gap: 28px; }
+  .ac-top { display: flex; align-items: center; gap: 18px; }
+  .ac-f { flex: none; width: 92px; height: 92px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; background: radial-gradient(circle at 50% 28%, #414b68, #1b2233 72%); box-shadow: 0 0 60px -14px rgba(232,200,122,.55); transition: transform .2s var(--ease); } .ac-f:active { transform: scale(.95); }
+  .ac-b { min-width: 0; } .ac .dash-h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 650; } .ac .dash-sub { margin-top: 4px; font-size: 16px; line-height: 1.5; color: #a9b1c0; }
+  .ac-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; } .ac-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  @media (min-width: 640px) { .ac-f { width: 124px; height: 124px; } .ac-top { gap: 24px; } .ac-grid, .ac-main { gap: 20px; } }
+  @media (min-width: 980px) { .ac-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: auto 1fr; } .ac-main { grid-column: 1; grid-row: 1 / span 2; } .ac-sem { grid-column: 2; grid-row: 1; } .ac-mat { grid-column: 2; grid-row: 2; } }
+  .ac .dash-card, .ac .cb-card { border-radius: 22px; } .ac .dash-card { padding: 20px; } @media (min-width: 640px) { .ac .dash-card { padding: 24px; } }
+  .ac .cb-h2 { font-size: 1.1rem; font-weight: 600; }
+  .ac-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; } .ac-sem .cb-cal-sec > h2 { font-size: 14px; color: #a9b1c0; font-weight: 500; }
+  .ac-j { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .ac-j li { display: grid; align-content: start; justify-items: center; gap: 8px; font-size: 12.5px; color: #9aa3b3; } .ac-j i { width: min(40px, 100% - 4px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 14px; font-variant-numeric: tabular-nums; background: #1c2535; color: #a9b1c0; } .ac-j svg { width: 18px; height: 18px; } .ac-j em { font-style: normal; font-size: 11.5px; color: #ff8a95; margin-top: -4px; }
+  .ac-j .off i { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); } .ac-j .miss i { background: rgba(255,90,106,.14); color: #f59aa3; } .ac-j .ok i { background: #6cc193; color: #07140d; } .ac-j .now span { color: var(--text); font-weight: 600; } .ac-j .now i { outline: 2px solid var(--brass); outline-offset: 2px; } .ac-j .exam i { background: #e5484d; color: #fff; font-weight: 600; } .ac-j .fete i { animation: acFete .6s var(--ease) .25s both; }
+  @keyframes acFete { 0% { transform: scale(.7); } 55% { transform: scale(1.18); } 100% { transform: none; } }
+  .ac-mat ul { list-style: none; margin: 10px -12px -10px; padding: 0; } .ac-m { width: 100%; display: grid; gap: 8px; padding: 12px; border: 0; border-radius: 14px; background: transparent; color: var(--text); text-align: left; cursor: pointer; transition: background-color .15s, transform .16s var(--ease); } .ac-m:active { transform: scale(.985); }
+  .ac-m1 { display: flex; justify-content: space-between; gap: 12px; font-size: 15.5px; } .ac-m1 b { font-weight: 550; min-width: 0; overflow-wrap: anywhere; } .ac-m1 span { flex: none; color: var(--brass); font-size: 14px; } .ac-m2 { font-size: 13.5px; color: #9aa3b3; } .ac-m .bar { display: block; height: 8px; background: #1f293b; } .ac-m .bar i { display: block; height: 100%; border-radius: 99px; background: var(--brass); }
+  .dk-nu { min-height: 56px; padding: 6px 8px 6px 22px; } .dk-nu .dk-t b { font-weight: 400; font-size: 16px; color: #a9b1c0; }
+  @media (max-width: 639px) { .ac.dash { padding-top: 18px; gap: 18px; } .ac-f { width: 80px; height: 80px; } .ac-top { gap: 14px; } .ac .dash-sub { font-size: 15px; line-height: 1.45; } .ac .ac-sem { padding: 14px 16px 18px; } .ac .pr-course { margin-top: 18px; } .sc-go { margin-top: 20px; } }
+  /* La séance : la seule carte qui appelle */
+  .ac .cb-card { background: #161f31; border-color: rgba(210,173,99,.42); padding: 22px 20px; } .ac .cb-card > :not(.pr-head) { margin-left: 0; margin-right: 0; } .ac .cb-card .pr-head { margin: -22px -20px 18px; }
+  @media (min-width: 640px) { .ac .cb-card { padding: 30px 32px; } .ac .cb-card .pr-head { margin: -30px -32px 24px; } }
+  .sc-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .sc-h .cb-label, .sc-n { color: #a9b1c0; } .sc-n { font-size: 14px; }
+  .sc-seg { display: flex; gap: 6px; margin-top: 12px; } .sc-seg i { flex: 1; height: 8px; border-radius: 99px; background: #2a3650; transition: background-color .3s; } .sc-seg .is-done { background: #6cc193; } .sc-seg .is-skip { background: #56617a; } .sc-seg .is-cur { background: var(--brass); }
+  .ac .pr-course, .ac .cb-detail, .ac .cb-note { color: #a9b1c0; } .ac .pr-course { margin-top: 24px; } .ac .sc-c .cb-order { font-size: clamp(1.6rem, 4.6vw, 2.15rem); font-weight: 650; line-height: 1.18; }
+  .sc-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; } .sc-go .cb-gold { flex: 1 1 220px; max-width: 380px; min-height: 58px; font-size: 17px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; } .sc-go .cb-gold span { font-weight: 500; font-size: 15px; } .sc-go .cb-gold span::before { content: "·"; margin-right: 10px; }
+  .sc-go .st-link, .ac .st-link { color: #a9b1c0; }
+  .sc-det { margin-top: 18px; } .ac .qz-det > summary { color: #a9b1c0; } .sc-det .sdj { margin-top: 8px; border-top: 0; } .sc-det .sdj-b:last-child { border-bottom: 0; } .ac .tl-m, .ac .sec-meta { color: #9aa3b3; }
+  .ac .sdj-push { background: rgba(232,200,122,.07); }
+  .dy-m { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .dy-m > div { min-width: 0; } .dy-k { margin: 0 0 2px; font-size: 14px; color: #a9b1c0; } .dy-m .cb-btn { flex: none; width: auto; min-width: 84px; }
+  /* Bouton principal : il s'enfonce sous le doigt */
+  .cb-gold:not(:disabled), .dk-a, .ck-s:not(:disabled) { box-shadow: 0 4px 0 #94743a; } .cb-gold { transition: transform .09s ease-out, box-shadow .09s ease-out, filter .15s; } .cb-gold:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #94743a; }
+  .dk-a { box-shadow: 0 3px 0 #94743a; } .ck-s:not(:disabled) { box-shadow: 0 3px 0 #94743a; } .ck-s:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+  .mf[data-st="content"] .mf-head { animation: mfOui 1.1s var(--ease) .3s 1 both, mfTete 9s ease-in-out 1.6s infinite; } .mf[data-st="content"] .mf-brow { transform: translateY(-1.4px); }
+  @keyframes mfOui { 0%, 100% { transform: none; } 25%, 65% { transform: translateY(3px) rotate(1deg); } 45% { transform: translateY(-.5px); } }
+  @media (hover: hover) and (pointer: fine) { .ac-m:hover { background: #1a2333; } .ac-f:hover { transform: scale(1.03); } .ac-f:hover .mf-brow { transform: translateY(-2.6px); } }
+  @media (prefers-reduced-motion: reduce) { .ac-j .fete i { animation: none; } .ac-f, .ac-m, .sc-seg i { transition: none; } }
 </style>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
@@ -701,6 +790,7 @@ const auth = {
 function wipeLocal() {
   sync.ready = false; sync.last = {}; sync.dirty.clear();
   for (const k of [...SYNC_KEYS, SESSION_KEY, "mj_code"]) { try { localStorage.removeItem(k); } catch {} }
+  try { sessionStorage.removeItem("mj_fil"); } catch {}
 }
 
 const v_null = (raw) => raw === null || raw === undefined || raw === "null";
@@ -1132,87 +1222,6 @@ Réponds uniquement en JSON : {"matiere":"string","echeance":{"date":"YYYY-MM-DD
         ${busy && html`<${Spinner} />`} ${busy ? "Le mentor réorganise…" : "Réorganiser mon planning"}</button>
       ${focus && html`<button type="button" onClick=${stopFocus} class="mono text-xs px-3 py-2 rounded-[10px] border border-line text-muted hover:text-txt">Arrêter la priorité ${focus.matiere}</button>`}
     </div>
-  </section>`;
-}
-
-const ASK_LIMIT = 5;
-function AskMentor({ items, setItems, mentor, startOpen }) {
-  const [open, setOpen] = useState(!!startOpen);
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const [reply, setReply] = useState(null);
-  const [applied, setApplied] = useState(null);
-  const [used, setUsed] = useState(() => { const a = store.get("mj_ask", null); return a && a.date === TODAY ? a.n : 0; });
-  const left = Math.max(0, ASK_LIMIT - used);
-  const okDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "") && d >= TODAY && d <= isoIn(90);
-
-  const send = async () => {
-    setErr(""); setApplied(null);
-    const q = clean(text, 400);
-    if (!q) return setErr("Écris ta question au coach.");
-    if (left <= 0) return setErr(ERRORS.beta_limit);
-    setBusy(true);
-    try {
-      const prof = store.get("mj_profile", null) || {};
-      const tasks = items.filter((i) => !i.done && (isDeadline(i) ? i.date >= TODAY : true)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 40)
-        .map((i) => `${i.id} | ${i.date} | ${TYPES[i.type]?.label || i.type} | ${i.matiere || "—"} | ${i.title}`).join("\n") || "aucune";
-      const data = await askJson(null, `${MENTOR}
-Aujourd'hui : ${fmtDay(TODAY)} (${TODAY}). L'étudiant te pose une question sur ses révisions. Réponds en 1 à 3 phrases, dans ton rôle, sans rien inventer.
-MATIÈRES : ${(prof.matieres || []).join(", ") || "non précisées"}
-TÂCHES NON FAITES ET ÉCHÉANCES (id | date | type | matière | titre) :
-${tasks}
-QUESTION DE L'ÉTUDIANT : « ${q} »
-Règles :
-- Si l'étudiant demande de réorganiser, d'ajouter ou de décaler quelque chose, propose-le dans "changes" (6 au plus). Sinon "changes" est vide.
-- "add" crée une séance de révision (date entre aujourd'hui et dans 90 jours, titre de 60 caractères max). "move" change la date d'une tâche existante avec son id. Ne touche jamais à une échéance (partiel, contrôle, TD).
-- Tu ne cites un arrêt ou un numéro d'article que si tu en es certain. Sinon, dis-le clairement et renvoie au cours.
-- Tu n'inventes ni règle de droit, ni date d'examen, ni information absente de la liste ci-dessus. Si tu ne sais pas, dis-le et demande la précision.
-- Réponds uniquement en JSON : {"message":"string","changes":[{"op":"add","date":"YYYY-MM-DD","titre":"string","matiere":"string"},{"op":"move","id":"string","date":"YYYY-MM-DD"}]}`, undefined, "claude-haiku-5-5", "ask");
-      const msg = clean(data && data.message, 500);
-      if (!msg) throw { code: "failed" };
-      const ids = new Set(items.filter((i) => !i.done && !isDeadline(i)).map((i) => i.id));
-      const changes = (Array.isArray(data.changes) ? data.changes : []).slice(0, 6).map((c) =>
-        c && c.op === "add" && okDate(c.date) && clean(c.titre) ? { op: "add", date: c.date, titre: clean(c.titre, 60), matiere: clean(c.matiere, 50) }
-        : c && c.op === "move" && ids.has(c.id) && okDate(c.date) ? { op: "move", id: c.id, date: c.date } : null).filter(Boolean);
-      const n = used + 1; setUsed(n); store.set("mj_ask", { date: TODAY, n });
-      setReply({ q, msg, changes }); setText("");
-    } catch (e) {
-      if (e && e.code === "beta_limit") { setUsed(ASK_LIMIT); store.set("mj_ask", { date: TODAY, n: ASK_LIMIT }); }
-      setErr(e && e.code ? errorText(e) : "Le coach n'a pas pu répondre. Réessaie dans un instant.");
-    } finally { setBusy(false); }
-  };
-  const titleOf = (id) => (items.find((i) => i.id === id) || {}).title || "tâche";
-  const apply = () => {
-    const before = items;
-    setItems((xs) => [...xs.map((i) => { const m = reply.changes.find((c) => c.op === "move" && c.id === i.id); return m ? { ...i, date: m.date } : i; }),
-      ...reply.changes.filter((c) => c.op === "add").map((c) => ({ id: uid(), date: c.date, title: c.titre, type: "revision", matiere: c.matiere, done: false }))]);
-    setApplied({ before, n: reply.changes.length });
-    setReply((r) => ({ ...r, changes: [] }));
-  };
-  const undo = () => { if (applied) setItems(applied.before); setApplied(null); };
-
-  if (!open) return html`<button type="button" id="ask-open" onClick=${() => setOpen(true)} class="ask-open">
-    <span class="ask-t">Une question au coach ?</span><span class="ask-s">Réorganiser tes révisions, ajouter une info. ${left} question${left > 1 ? "s" : ""} aujourd'hui.</span></button>`;
-
-  return html`<section class="ask-card" aria-labelledby="ask-h">
-    <div class="ask-head"><h2 id="ask-h" class="display ask-h">Question au coach</h2>
-      <span class="ask-s" style=${{ whiteSpace: "nowrap" }}>${left} restante${left > 1 ? "s" : ""}</span>
-      <button type="button" onClick=${() => setOpen(false)} aria-label="Fermer" class="ask-x">×</button></div>
-    ${reply && html`<div class="ask-reply" role="status">
-      <p class="ask-q">${reply.q}</p>
-      <p class="ask-a"><strong>${mentor.name}.</strong> ${reply.msg}</p>
-      ${reply.changes.length > 0 && html`<div class="ask-changes"><p class="ask-s">Changements proposés</p>
-        <ul>${reply.changes.map((c, i) => html`<li key=${i}>${c.op === "add" ? `Ajouter « ${c.titre} », ${fmtDay(c.date)}` : `Déplacer « ${titleOf(c.id)} » au ${fmtDay(c.date)}`}</li>`)}</ul>
-        <div class="cc-act"><button type="button" id="ask-apply" onClick=${apply} class="btn-main">Appliquer</button>
-          <button type="button" onClick=${() => setReply((r) => ({ ...r, changes: [] }))} class="btn-ghost">Ignorer</button></div></div>`}
-      ${applied && html`<p class="ask-s" id="ask-applied">${plural(applied.n, "changement")} appliqué${applied.n > 1 ? "s" : ""}. <button type="button" id="ask-undo" onClick=${undo} class="ask-link">Annuler</button></p>`}
-    </div>`}
-    <label class="sr-only" htmlFor="ask-text">Ta question</label>
-    <textarea id="ask-text" rows="2" maxlength="400" value=${text} onInput=${(e) => setText(e.target.value)} disabled=${left <= 0}
-      placeholder=${left > 0 ? "Ex. : décale mes séances de droit pénal après mon partiel de contrats." : "Reviens demain pour de nouvelles questions."} class="ask-input"></textarea>
-    ${err && html`<p class="ask-err">${err}</p>`}
-    <div class="cc-act"><button type="button" id="ask-send" onClick=${send} disabled=${busy || left <= 0} class="btn-main">${busy && html`<${Spinner} />`} ${busy ? "Le coach réfléchit…" : "Demander"}</button></div>
   </section>`;
 }
 
@@ -1835,7 +1844,82 @@ function levelPct(coach, mats) {
 const upFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function CoachAv({ m, size }) {
-  return html`<span class="cb-av" style=${size ? { width: size + "px", height: size + "px", fontSize: Math.round(size * 0.46) + "px" } : null} aria-hidden="true">${m.initial}</span>`;
+  return html`<span class="cb-av mf-av" style=${size ? { width: size + "px", height: size + "px" } : null}><${CoachFace} id=${m.id} /></span>`;
+}
+// Le coach, dessiné et vivant : ses yeux suivent la souris, il cligne, penche la tête, et remonte ses lunettes quand il réfléchit.
+// st : "repos", "pense", "parle", "ecoute".
+const REGARD = { els: new Set(), last: 0, on: false };
+function regarder(x, y) {
+  REGARD.els.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
+    el.style.setProperty("--ex", (2.6 * k * dx / d).toFixed(2) + "px");
+    el.style.setProperty("--ey", (2 * k * dy / d).toFixed(2) + "px");
+  });
+}
+function initRegard() {
+  if (REGARD.on || reducedMotion()) return;
+  REGARD.on = true;
+  let raf = 0;
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; REGARD.last = Date.now(); regarder(e.clientX, e.clientY); });
+  }, { passive: true });
+  // Sans souris, ou souris immobile : de temps en temps, un coup d'œil ailleurs puis retour.
+  setInterval(() => {
+    if (document.hidden || !REGARD.els.size || Date.now() - REGARD.last < 4000) return;
+    const a = Math.random() * 6.28, x = (2.4 * Math.cos(a)).toFixed(2), y = (1.2 * Math.sin(a)).toFixed(2);
+    const put = (p, q) => REGARD.els.forEach((el) => { el.style.setProperty("--ex", p + "px"); el.style.setProperty("--ey", q + "px"); });
+    put(x, y); setTimeout(() => put(0, 0), 1100);
+  }, 4200);
+}
+const FACES = {
+  marlowe: {
+    skin: "#E3B08A", dark: "#CB9470", brow: "#5E636E", iris: "#2B2320",
+    back: html`<path d="M33 58C28 30 42 15 62 15c20 0 31 14 26 43l-6 6H39z" fill="#8D939E"/>`,
+    body: html`<path d="M10 122c1-19 13-27 31-31h38c18 4 30 12 31 31z" fill="#26324E"/><path d="M45 90l15 32 15-32-6-5H51z" fill="#F3EFE6"/><path d="M45 89L33 98l15 24h12zM75 89l12 9-15 24H60z" fill="#1B2439"/>
+      <path d="M60 98l-12-6.5c-1.5-.8-3 .2-3 1.8v9.4c0 1.6 1.5 2.6 3 1.8zM60 98l12-6.5c1.5-.8 3 .2 3 1.8v9.4c0 1.6-1.5 2.6-3 1.8z" fill="#E8C87A"/><rect x="57" y="94.5" width="6" height="7" rx="2" fill="#C79F4F"/>`,
+    hair: html`<path d="M37 50c-2-9 1-15 8-18 9 4 22 2 30-3 6 4 9 11 8 21 5-10 4-22-4-29C71 13 50 11 41 21c-8 6-9 19-4 29z" fill="#B4BAC4"/><path d="M47 21c8-6 21-5 28 2M42 27c9-5 20-3 30-1M41 34c3-3 7-4 11-4" fill="none" stroke="#D3D8DF" stroke-width="2.2" stroke-linecap="round"/>`,
+    front: html`<g class="mf-lun" fill="none" stroke="#1C1A1A" stroke-width="2.2"><circle cx="49.5" cy="57" r="9.2" fill="rgba(255,255,255,.16)"/><circle cx="70.5" cy="57" r="9.2" fill="rgba(255,255,255,.16)"/><path d="M58.7 56c1-1.4 1.6-1.4 2.6 0M40.3 55l-4-1.5M79.7 55l4-1.5"/></g>`,
+    mouth: "M53 77c4 .9 9.5 .6 14-1.8", sleeve: "#26324E", cuff: "#F3EFE6"
+  },
+  ines: {
+    skin: "#F0BE97", dark: "#DDA37B", brow: "#6B4630", iris: "#3A2418",
+    back: html`<circle cx="60" cy="16" r="11" fill="#7A5138"/><path d="M34 66C27 36 40 20 60 20s33 16 26 46z" fill="#6A4530"/>`,
+    body: html`<path d="M14 122c1-19 12-26 29-30h34c17 4 28 11 29 30z" fill="#D9C6AC"/><path d="M47 90l13 18 13-18 3 3-7 29H51l-7-29z" fill="#FBF6EC"/>`,
+    hair: html`<path d="M36 56c-1-19 9-29 24-29 4 8-9 18-24 29zM84 56c1-19-9-29-24-29 2 9 12 18 24 29z" fill="#8A5D41"/><path d="M52 13c5-4 12-4 16 1" fill="none" stroke="#976A4C" stroke-width="2.5" stroke-linecap="round"/>`,
+    front: html`<g fill="#F6EFE2"><circle cx="36" cy="69" r="2.2"/><circle cx="84" cy="69" r="2.2"/></g><g fill="#E9987C" opacity=".35"><ellipse cx="44" cy="68" rx="4.5" ry="2.6"/><ellipse cx="76" cy="68" rx="4.5" ry="2.6"/></g>`,
+    mouth: "M52 75c4 4.2 12 4.2 16 0", sleeve: "#D9C6AC", cuff: "#C7B294"
+  },
+  victor: {
+    skin: "#D9A077", dark: "#BF845C", brow: "#241A17", iris: "#241A17",
+    back: html`<path d="M33 54c-5-22 8-38 27-38s32 16 27 38l-5 8H38z" fill="#2A1F1C"/>`,
+    body: html`<path d="M12 122c1-19 13-27 31-30h34c18 3 30 11 31 30z" fill="#33496F"/><path d="M44 91c4 10 28 10 32 0l3 2c-4 14-34 14-38 0z" fill="#26385A"/>`,
+    hair: html`<g fill="#3A2C27"><circle cx="39" cy="36" r="8"/><circle cx="46" cy="26" r="9"/><circle cx="58" cy="22" r="9.5"/><circle cx="71" cy="25" r="9"/><circle cx="80" cy="35" r="8"/><circle cx="53" cy="32" r="7"/><circle cx="67" cy="32" r="7"/></g>`,
+    front: html`<path d="M38 64c1 17 11 23 22 23s21-6 22-23c-3 6-8 7-11 6-5-2-17-2-22 0-3 1-8 0-11-6z" fill="#8B5B40" opacity=".45"/>`,
+    mouth: "M52 74c4 4.5 12 4.5 16 0", sleeve: "#33496F", cuff: "#26385A"
+  }
+};
+function CoachFace({ id, st = "repos" }) {
+  const ref = useRef(null), f = FACES[id] || FACES.marlowe;
+  useEffect(() => { const el = ref.current; initRegard(); REGARD.els.add(el); return () => { REGARD.els.delete(el); }; }, []);
+  const eye = (cx) => html`<g class="mf-eye" style=${{ transformOrigin: cx + "px 57px" }}><ellipse cx=${cx} cy="57" rx="5.6" ry="6" fill="#FFFDF8"/><g class="mf-iris"><circle cx=${cx} cy="57" r="3.5" fill=${f.iris}/><circle cx=${cx + 1.2} cy="55.6" r="1.1" fill="#fff"/></g><path class="mf-lid" d=${`M${cx - 6.4} ${id === "marlowe" ? 55.4 : 53.4}v-5h12.8v5q-6.4 -3 -12.8 0z`} fill=${f.skin}/><path class="mf-lid" d=${`M${cx - 5.8} ${id === "marlowe" ? 55.2 : 53.2}q5.8 -2.9 11.6 0`} fill="none" stroke=${f.dark} stroke-width="1.5" stroke-linecap="round"/></g>`;
+  return html`<svg ref=${ref} class="mf" data-st=${st} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <g class="mf-body">${f.body}<path d="M50 78h20v12c-3 8-17 8-20 0z" fill=${f.dark}/></g>
+    <g class="mf-head">${f.back}
+      <ellipse cx="36.5" cy="60" rx="4.5" ry="6.5" fill=${f.dark}/><ellipse cx="83.5" cy="60" rx="4.5" ry="6.5" fill=${f.dark}/>
+      <path d="M37 50c0-16 9-23 23-23s23 7 23 23v13c0 15-11 25-23 25S37 78 37 63z" fill=${f.skin}/>
+      ${f.hair}${id === "victor" ? f.front : null}
+      ${eye(49.5)}${eye(70.5)}
+      <g class="mf-brow" fill="none" stroke=${f.brow} stroke-width="3" stroke-linecap="round"><path d=${id === "marlowe" ? "M41.5 43.8c4-2 9-1 13 2.2" : "M43 45.5c3-3 8.5-3.2 12-.6"}/><path d=${id === "marlowe" ? "M78.5 43.8c-4-2-9-1-13 2.2" : "M77 45.5c-3-3-8.5-3.2-12-.6"}/></g>
+      <path d="M59 63c-1.5 3-2.2 5 .8 5.4" fill="none" stroke=${f.dark} stroke-width="2.2" stroke-linecap="round"/>
+      <path class="mf-mouth" d=${f.mouth} fill="none" stroke=${id === "victor" ? "#FFF6EC" : "#8C4B3B"} stroke-width="2.8" stroke-linecap="round"/>
+      <ellipse class="mf-open" cx="60" cy="77" rx="5" ry="3.4" fill="#6E2F28"/>
+      ${id === "victor" ? null : f.front}
+    </g>
+    <g class="mf-hand"><path d="M80 130l3-28 15 2 4 26z" fill=${f.sleeve}/><path d="M82 105l1-7 16 2-1 7z" fill=${f.cuff}/><path d="M82 98c-1-9 1-14 6-15 7-1 12 3 11 10l-1 7z" fill=${f.skin}/><path d="M84 90c-2-7-4-14-5-19-.5-3 4-4.5 5-1.5l6 17z" fill=${f.skin}/><path d="M89 88c3 0 6 1 9 3M88 92.5c3 0 6 1 9 3" fill="none" stroke=${f.dark} stroke-width="1.6" stroke-linecap="round"/></g>
+  </svg>`;
 }
 
 function CoachCalendar({ coach, exams, hid = "cb-cal-h" }) {
@@ -2183,19 +2267,43 @@ function ProgressCard({ coach, profile, items, title = "Ta progression", nums = 
   </section>`;
 }
 
-function MatieresCard({ profile, items, coach, setPage }) {
+function MatieresCard({ profile, items, setPage }) {
+  usePlan();
   const mats = profile.matieres || [];
-  return html`<section class="dash-card" aria-labelledby="mt-h">
-    <div class="sec-head"><h2 id="mt-h" class="cb-h2">Tes matières</h2><button type="button" class="sec-link" onClick=${() => setPage("cours")}>Gérer</button></div>
-    <ul class="mt-list">
-      ${mats.map((mt) => {
-        const p = nextPartiel(mt, items);
-        return html`<li key=${mt} class="mt-row">
-          <div style=${{ minWidth: 0 }}><p class="mt-n">${mt}</p><p class="mt-m">${p ? `Partiel le ${shortDate(p.date)} · ${jLabel(diffDays(TODAY, p.date))}` : "Date du partiel à indiquer"}</p></div>
-          ${(() => { const pl = planOf(mt), ok = planReady(pl); return html`<span class=${"mt-s" + (ok ? "" : " off")}>${ok ? `${avDone(mt)}/${pl.blocks.length} parties` : hasNotes(mt) ? "Découpage en cours" : "Cours à ajouter"}</span>`; })()}
-        </li>`;
-      })}
-    </ul>
+  if (!mats.length) return null;
+  return html`<section class="dash-card ac-mat" aria-labelledby="mt-h">
+    <h2 id="mt-h" class="cb-h2">Tes matières</h2>
+    <ul>${mats.map((mt) => {
+      const pl = planOf(mt), ok = planReady(pl), n = ok ? pl.blocks.length : 0, d = ok ? avDone(mt) : 0, px = nextPartiel(mt, items);
+      const etat = ok ? `${d} ${d > 1 ? "parties comprises" : "partie comprise"} sur ${n}` : hasNotes(mt) ? "Découpage en cours" : "Cours à ajouter";
+      return html`<li key=${mt}><button type="button" class="ac-m" data-mt=${mt} onClick=${() => setPage(ok ? "bilan" : "cours")}>
+        <span class="ac-m1"><b>${mt}</b><span>${px ? jLabel(diffDays(TODAY, px.date)) : "Date à indiquer"}</span></span>
+        ${ok && html`<span class="bar" aria-hidden="true"><i style=${{ width: Math.round((100 * d) / n) + "%" }}></i></span>`}
+        <span class="ac-m2">${etat}</span></button></li>`;
+    })}</ul>
+  </section>`;
+}
+/* La semaine en une ligne ; les cinq semaines se déplient. */
+function SemaineCard({ coach, exams }) {
+  const [mois, setMois] = useState(false);
+  const d0 = fromIso(TODAY); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setDate(d0.getDate() + i); return toIso(d); });
+  const done = coach.days || {}, begin = coach.start || TODAY, set = new Set(exams || []), fini = !!done[TODAY];
+  // La case du jour s'anime une seule fois, au moment où la journée est gagnée.
+  const [fete] = useState(() => { try { return sessionStorage.getItem("mj_fete") !== TODAY; } catch { return false; } });
+  useEffect(() => { if (fini) try { sessionStorage.setItem("mj_fete", TODAY); } catch {} }, [fini]);
+  const LBL = { ok: "validé", miss: "manqué", todo: "à venir", off: "avant le début du suivi" };
+  return html`<section class="dash-card ac-sem" aria-labelledby="sem-h">
+    <div class="ac-sh"><h2 id="sem-h" class="cb-h2">Ta semaine</h2>
+      <button type="button" id="sem-mois" class="sec-link" aria-expanded=${mois} onClick=${() => setMois(!mois)}>${mois ? "Replier" : "Voir le mois"}</button></div>
+    ${mois ? html`<${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h" />`
+    : html`<ol class="ac-j" aria-label="Ta semaine, jour par jour">${days.map((iso, k) => {
+      const st = done[iso] ? "ok" : iso < begin ? "off" : iso < TODAY ? "miss" : "todo", ex = set.has(iso);
+      return html`<li key=${iso} class=${st + (iso === TODAY ? " now" : "") + (ex ? " exam" : "") + (fete && fini && iso === TODAY ? " fete" : "")} aria-label=${`${longDate(iso)} : ${LBL[st]}${ex ? ", partiel" : ""}${iso === TODAY ? ", aujourd'hui" : ""}`}>
+        <span aria-hidden="true">${["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"][k]}</span>
+        <i aria-hidden="true">${st === "ok" ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>` : st === "miss" ? html`<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>` : fromIso(iso).getDate()}</i>
+        ${ex && html`<em aria-hidden="true">Partiel</em>`}</li>`;
+    })}</ol>`}
   </section>`;
 }
 
@@ -2204,8 +2312,10 @@ function coachLine(m, active, partiel, missed) {
   const due = partiel ? `Partiel de ${active} ${jLabel(diffDays(TODAY, partiel.date))}. ` : "";
   const h = habOf();
   if (missed > 0 && h.cadre === "souple") return due + "On reprend aujourd'hui, sans tout rattraper.";
+  if ((getCoach().days || {})[TODAY]) return due + say(m, "Ta journée compte déjà. Continue si tu peux.", "Votre journée compte déjà. Continuez si vous pouvez.");
   if (m.id === "ines" && !missed && coachStreak(getCoach()) >= 2) return due + `${coachStreak(getCoach())} jours de suite : ta régularité tient. Continue avec la séance du jour.`;
-  if (missed > 0) return due + say(m, `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} cette semaine. Rattrape aujourd'hui.`, `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} cette semaine. Rattrapez aujourd'hui.`);
+  if (missed > 0) return due + `${plural(missed, "jour")} manqué${missed > 1 ? "s" : ""} en une semaine. ` + say(m, "Rattrape aujourd'hui.", "Rattrapez aujourd'hui.");
+  if (planReady(planOf(active))) return due + say(m, "Ta journée est prête.", "Votre journée est prête.");
   return due + say(m, "Commence par la priorité.", "Commencez par la priorité.");
 }
 
@@ -2220,18 +2330,21 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
   SDJ.from = false;
   const sdj = !!(active && planReady(planOf(active)));
   const cutting = !!(active && !sdj && courseText(active).trim().length >= 200);
-  return html`<main class="dash" id="main">
-    <div>
-      <p class="dash-date">${upFirst(longDate(TODAY))}</p>
-      <h1 class="dash-h1">${h >= 18 ? "Bonsoir" : "Bonjour"}${profile.prenom ? " " + profile.prenom : ""}.</h1>
-      <p class="dash-sub">${coachLine(m, active, partiel, missedRecent(coach))}</p>
-    </div>
-    <div class="dash-card cal-mob"><${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h-m" /></div>
-    <div class="dash-grid">
-      <div class="dash-col">
+  const s0 = sdjToday(), fini = !!s0 && s0.blocks.length > 0 && s0.blocks.every((b) => blockDone(s0, b) || (s0.skip || []).includes(b.id)) && s0.blocks.some((b) => blockDone(s0, b));
+  return html`<main class="dash ac" id="main">
+    <header class="ac-top">
+      <button type="button" class="ac-f" id="ac-face" aria-label=${"Parler à " + m.name} onClick=${() => DOCK.open()}><${CoachFace} id=${m.id} st=${fini ? "content" : "repos"} /></button>
+      <div class="ac-b">
+        <h1 class="dash-h1">${h >= 18 ? "Bonsoir" : "Bonjour"}${profile.prenom ? " " + profile.prenom : ""}.</h1>
+        <p class="dash-sub">${fini ? say(m, "Séance faite. Repose-toi, ou continue.", "Séance faite. Reposez-vous, ou continuez.") : coachLine(m, active, partiel, missedRecent(coach))}</p>
+      </div>
+    </header>
+    <div class="ac-grid">
+      <${SemaineCard} coach=${coach} exams=${exams} />
+      <div class="ac-main">
         ${cutting
           ? html`<section class="cb-card" aria-labelledby="cut-l">
-              <div class="pr-head"><${CoachAv} m=${m} /><p id="cut-l" class="cb-label">SÉANCE DU JOUR · EN PRÉPARATION</p></div>
+              <p id="cut-l" class="cb-label">SÉANCE DU JOUR · EN PRÉPARATION</p>
               <p class="cb-order">Je découpe ton cours en parties.</p>
               <p class="cb-detail">Ta première séance apparaît ici dès que c'est fini, en général en moins d'une minute.</p>
               <div style=${{ marginTop: "16px" }}><${PlanProgress} m=${active} /></div>
@@ -2242,15 +2355,10 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
             ${active && html`<${AvanceCard} m=${active} setPage=${setPage} />`}
             <${TaskList} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} active=${active} />`}
         <${DayCard} profile=${profile} items=${items} setItems=${setItems} coach=${coach} setCoach=${setCoach} />
-        <${ChangeCard} items=${items} setItems=${setItems} profile=${profile} mentor=${m} coach=${coach} setCoach=${setCoach} active=${active} partiel=${partiel} />
         <${MethodeNudge} profile=${profile} coach=${coach} setCoach=${setCoach} setPage=${setPage} />
         <${AfterPartiel} items=${items} />
       </div>
-      <div class="dash-col">
-        <div class="dash-card cal-desk"><${CoachCalendar} coach=${coach} exams=${exams} hid="cal-h-d" /></div>
-        <${ProgressCard} coach=${coach} profile=${profile} items=${items} setPage=${setPage} />
-        <${MatieresCard} profile=${profile} items=${items} coach=${coach} setPage=${setPage} />
-      </div>
+      <${MatieresCard} profile=${profile} items=${items} setPage=${setPage} />
     </div>
   </main>`;
 }
@@ -2806,6 +2914,9 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
   const now = useNow(1000);
   const top = useRef(null);
   useEffect(() => { window.scrollTo(0, 0); if (top.current) top.current.focus(); }, [S.phase]);
+  // Le coach aide pendant la lecture, jamais pendant les questions ni la feuille blanche.
+  useEffect(() => { DOCK.set({ closed: S.phase === "questions" || S.phase === "feuille", part: start ? { m, i: start.i } : null }); }, [S.phase]);
+  useEffect(() => () => DOCK.set({ closed: false, part: null }), []);
   // Fiche de lecture de la partie (créée une fois côté serveur, puis servie depuis le cache).
   const [fiche, setFiche] = useState(null);
   const loadFiche = () => {
@@ -3230,8 +3341,17 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
   const b0 = cur >= 0 ? blocks[cur] : null;
   const push = allDone || !blocks.length ? nextPush(s.m, items) : null;
   const plusFait = allDone ? coachCourses().reduce((t, m) => t + Object.entries(avOf(m)).filter(([i, x]) => x.at === TODAY && !blocks.some((b) => (b.m || s.m) === m && b.i === Number(i))).length, 0) : 0;
-  return html`<section class="cb-card" aria-labelledby="sdj-l">
-    <div class="pr-head"><${CoachAv} m=${mt} /><p id="sdj-l" class="cb-label">SÉANCE DU JOUR${allDone ? " · TERMINÉE" : ""}</p></div>
+  const faits = st.filter((x) => x !== "todo").length, debut = !blocks.some((b, k) => st[k] === "done" && b.kind !== "echauf") && !allDone;
+  const notes = [SDJ_REGIME[s.regime] && !allDone && SDJ_REGIME[s.regime], cur === 0 && OFF_TIP[habOf().off]].filter(Boolean);
+  const temps = () => html`<div class="sdj-time" role="group" aria-label="Ton temps aujourd'hui">
+      <span>${coach.minutes ? "Ton temps par jour" : "Combien de temps as-tu par jour ?"}</span>
+      ${SDJ_TIMES.map((t) => html`<button key=${t} type="button" class="st-chip" aria-pressed=${coach.minutes === t}
+        onClick=${() => { track("sdj_minutes", t); setCoach(patchCoach(() => ({ minutes: t, sdj: null }))); }}>${t === 90 ? "1 h 30" : t === 60 ? "1 h" : t + " min"}</button>`)}
+    </div>`;
+  return html`<section class=${"cb-card sc-c" + (allDone ? " is-fini" : "")} aria-labelledby="sdj-l">
+    <div class="sc-h"><p id="sdj-l" class="cb-label">SÉANCE DU JOUR</p>
+      ${blocks.length > 0 && html`<span class="sc-n">${allDone ? "Terminée" : `Étape ${cur + 1} sur ${blocks.length}`}</span>`}</div>
+    ${blocks.length > 0 && html`<div class="sc-seg" aria-hidden="true">${blocks.map((b, k) => html`<i key=${b.id} class=${"is-" + st[k] + (k === cur ? " is-cur" : "")}></i>`)}</div>`}
     <p class="pr-course">${s.m} · ${when}${!partiel ? html` · <button type="button" class="st-link" style=${{ padding: 0, minHeight: 0 }} onClick=${() => setPage("cours")}>l'indiquer</button>` : ""}</p>
     ${!blocks.length ? html`<p class="cb-order">${legerOf(TODAY) === 2 ? "Pas de séance aujourd'hui." : "Rien de dû aujourd'hui. Repos."}</p>
         <p class="cb-detail">${legerOf(TODAY) === 2 ? "Fais le minimum du jour. La suite reprend demain." : "Aucune étape prévue aujourd'hui. Il reste le minimum du jour."}</p>`
@@ -3242,39 +3362,34 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
           : html`<p class="cb-detail">Demain : rien de dû pour l'instant.</p>`}`
       : html`<p class="cb-order" id="cb-order">${b0.titre}.</p>
         <p class="cb-detail">${b0.why}</p>`}
-    ${SDJ_REGIME[s.regime] && !allDone && html`<p class="cb-note">${SDJ_REGIME[s.regime]}</p>`}
-    ${cur === 0 && OFF_TIP[habOf().off] && html`<p class="cb-note" id="sdj-tip">${OFF_TIP[habOf().off]}</p>`}
     ${legerOf(TODAY) === 1 && !allDone && html`<p class="cb-note">Séance allégée : l'essentiel, rien de plus.</p>`}
     ${s.reprise && !legerOf(TODAY) && !allDone && html`<p class="cb-note">Séance de reprise : deux étapes au plus, on repart de l'essentiel.</p>`}
-    ${coach.shortened === TODAY && html`<p class="cb-note">Trois fois « pas eu le temps » : je passe ta séance à ${coach.minutes} min par jour. Tu peux la remonter en dessous.</p>`}
-    ${blocks.length > 0 && html`<ol class="sdj">${blocks.map((b, k) => html`<li key=${b.id} class=${"sdj-b is-" + st[k] + (k === cur ? " is-cur" : "")}>
-      <span class="sdj-n" aria-hidden="true">${st[k] === "done" ? html`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>` : k + 1}</span>
-      <div class="sdj-t"><p>${b.titre}</p><p class="tl-m">${b.sub} · ${b.duree} min${st[k] === "done" ? " · fait" : st[k] === "skip" ? " · bloqué, reporté" : ""}</p></div>
-    </li>`)}</ol>`}
+    ${coach.shortened === TODAY && html`<p class="cb-note">Trois fois « pas eu le temps » : je passe ta séance à ${coach.minutes} min par jour. Tu peux la remonter dans « Étapes et durée ».</p>`}
+    ${debut && !coach.minutes && temps()}
+    ${b0 && html`<div class="sc-go">
+        <button type="button" id="sdj-go" class="cb-btn cb-gold" onClick=${() => go(b0)}>${cur === 0 && !st.includes("done") ? "Commencer" : "Continuer"}<span>${b0.duree} min</span></button>
+        ${b0.kind === "examen"
+          ? html`<button type="button" id="sdj-fait" class="cb-btn cb-line" onClick=${() => mark(b0, "fait")}>C'est fait</button>`
+          : html`<button type="button" id="sdj-skip" class="st-link" onClick=${() => { mark(b0, "skip"); track("sdj_skip", b0.kind); }}>${b0.kind === "echauf" ? "Passer" : "Je bloque"}</button>`}
+      </div>`}
     ${just && html`<p class="sec-meta" role="status" id="sdj-undo">${just.key === "fait" ? "Fait." : "Passé."} <button type="button" class="ask-link tap" onClick=${unmark}>Annuler</button></p>`}
-    ${!blocks.some((b, k) => st[k] === "done" && b.kind !== "echauf") && !allDone && html`<div class="sdj-time" role="group" aria-label="Ton temps aujourd'hui">
-      <span>${coach.minutes ? "Ton temps par jour" : "Combien de temps as-tu par jour ?"}</span>
-      ${SDJ_TIMES.map((t) => html`<button key=${t} type="button" class="st-chip" aria-pressed=${coach.minutes === t}
-        onClick=${() => { track("sdj_minutes", t); setCoach(patchCoach(() => ({ minutes: t, sdj: null }))); }}>${t === 90 ? "1 h 30" : t === 60 ? "1 h" : t + " min"}</button>`)}
-    </div>`}
     ${push && legerOf(TODAY) !== 2 && html`<div class="sdj-push"><p class="cb-label">SI TU VEUX CONTINUER</p>
         <p>${push.titre.replace(/\.$/, "")}<span>${[push.m, push.sub, `${push.duree} min`].filter(Boolean).join(" · ")}</span></p>
         <button type="button" id="sdj-push" class="cb-btn cb-line" onClick=${() => go(push)}>Continuer</button></div>`}
     ${allDone && !push && html`<p class="cb-note" id="sdj-stop">Plus rien d'utile aujourd'hui : refaire la même partie maintenant ne prouverait rien. Reviens demain.</p>`}
-    ${b0 && html`<p class="cb-meta">${cur === 0 ? `Durée estimée : ${total} min` : `Reste ${left} min`}</p>
-      <div class="cb-btns">
-        <button type="button" id="sdj-go" class="cb-btn cb-gold" onClick=${() => go(b0)}>${cur === 0 && !st.includes("done") ? "Commencer" : "Continuer"}</button>
-        ${b0.kind === "examen"
-          ? html`<button type="button" id="sdj-fait" class="cb-btn cb-line" onClick=${() => mark(b0, "fait")}>C'est fait</button>`
-          : html`<button type="button" id="sdj-skip" class="cb-btn cb-line" onClick=${() => { mark(b0, "skip"); track("sdj_skip", b0.kind); }}>${b0.kind === "echauf" ? "Passer" : "Bloqué"}</button>`}
-      </div>`}
+    ${blocks.length > 0 && html`<details class="qz-det sc-det" id="sdj-det"><summary>${allDone ? "Voir les étapes" : `Étapes et durée · ${faits ? `reste ${left} min` : `${total} min`}`}</summary>
+      <ol class="sdj">${blocks.map((b, k) => html`<li key=${b.id} class=${"sdj-b is-" + st[k] + (k === cur ? " is-cur" : "")}>
+      <span class="sdj-n" aria-hidden="true">${st[k] === "done" ? html`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>` : k + 1}</span>
+      <div class="sdj-t"><p>${b.titre}</p><p class="tl-m">${b.sub} · ${b.duree} min${st[k] === "done" ? " · fait" : st[k] === "skip" ? " · bloqué, reporté" : ""}</p></div>
+    </li>`)}</ol>
+      ${notes.map((x) => html`<p key=${x} class="cb-note">${x}</p>`)}
+      ${debut && !!coach.minutes && temps()}</details>`}
   </section>`;
 }
 
-/* ---- « Dis-moi ce qui change » : le coach propose, l'étudiant applique ou annule ---- */
+/* ---- Changements de planning : le coach propose, l'étudiant applique ou annule ---- */
 // mj_coach.leger { [date]: 1 séance courte | 2 pas de séance }, .hold { "matière|partie": date avant laquelle l'étape ne revient pas },
 // .extra { day, blocks } étapes ajoutées aujourd'hui, .plus [{ id, date, m, i | arrets, titre, why }] étapes promises à un autre jour, .min minimum du jour.
-const CHG_MAX = 20;
 const holdKey = (m, b) => m + "|" + (b.i != null ? b.i : b.kind);
 const isHeld = (m, b, day) => { if (b.i != null && isReserved(m, b.i)) return true; const d = (getCoach().hold || {})[holdKey(m, b)]; return !!d && d > day; };
 const legerOf = (day) => (getCoach().leger || {})[day] || 0;
@@ -3447,63 +3562,197 @@ function applyChanges(actions, refs, items, setItems, ensure) {
   return before;
 }
 
-function ChangeCard({ items, setItems, profile, mentor, coach, setCoach, active, partiel }) {
+/* ---- Parler au coach : une barre toujours là, une réponse qui s'écrit en direct ---- */
+// DOCK.closed : exercice sans aide (feuille blanche, quiz, examen), la barre disparaît. DOCK.part : partie lue en ce moment.
+const DOCK = { closed: false, part: null, subs: new Set(), open: () => {}, set(o) { Object.assign(this, o); this.subs.forEach((f) => f()); } };
+const DOCK_PAGES = ["today", "cours", "bilan", "outils", "avance", "methode", "science", "planning"];
+const sansAccent = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const MOTS_VIDES = new Set("cours partie parties seance droit aujourd demain apres avant explique expliquer comprends comprendre comprend comment pourquoi quelle quelles quels parce encore vraiment simple simplement exemple question reponse reviser revision revisions partiel examen semaine jours faire avoir etre cette cetait chose truc besoin voudrais peux difference entre alors comme quand".split(" "));
+// Les passages du cours qui répondent à la question : partie citée, partie ouverte, ou mots de la question retrouvés dans le cours.
+function coursPour(q) {
+  const t = sansAccent(q), all = coachCourses().filter((m) => planReady(planOf(m))).flatMap((m) => planOf(m).blocks.map((_, i) => ({ m, i })));
+  const mots = [...new Set(t.split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !MOTS_VIDES.has(w)))].map((w) => w.replace(/(?:s|x)$/, "")), num = t.match(/\bpartie\s+(\d{1,3})\b/);
+  const sec = (x) => planOf(x.m).sec[x.i] || {};
+  const here = DOCK.part, s = sdjToday(), cur = s && s.blocks.find((b) => b.i != null && !blockDone(s, b) && !(s.skip || []).includes(b.id));
+  const base = here || (cur ? { m: cur.m || s.m, i: cur.i } : null);
+  const score = (x) => {
+    const ti = sansAccent(sec(x).t), pt = sansAccent((sec(x).p || []).join(" ")), tx = mots.length ? sansAccent(blockText(x.m, x.i)) : "";
+    let n = mots.reduce((k, w) => k + (ti.includes(w) ? 5 : pt.includes(w) ? 3 : tx.includes(w) ? 1 : 0), 0);
+    if (n && t.includes(sansAccent(x.m))) n += 2;
+    if (num && Number(num[1]) === x.i + 1) n += t.includes(sansAccent(x.m)) || !base || base.m === x.m ? 20 : 8;
+    if (here && here.m === x.m && here.i === x.i) n += 4;
+    return n;
+  };
+  let top = all.map((x) => ({ ...x, n: score(x) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 2);
+  if (top.length === 2 && top[1].n < top[0].n / 2) top = top.slice(0, 1);
+  if (!top.length && base && /expliqu|compren|compri|seance|partie|cours/.test(t)) top = [base];
+  return top.map((x) => {
+    const txt = blockText(x.m, x.i), low = sansAccent(txt), hits = mots.map((w) => low.indexOf(w)).filter((k) => k >= 0);
+    const at = txt.length > 6000 && hits.length ? Math.max(0, Math.min(Math.min(...hits) - 800, txt.length - 6000)) : 0;
+    return { titre: `${x.m}, partie ${x.i + 1} : ${sec(x).t || ""}`, texte: txt.slice(at, at + 6000) };
+  }).filter((x) => x.texte);
+}
+// Lit la réponse ligne par ligne, dès que le serveur écrit.
+async function coachChat(body, onLine) {
+  const t = await auth.token();
+  let r;
+  try { r = await fetch("/api/coach", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(body) }); }
+  catch { throw { code: "network" }; }
+  if (!r.ok) throw { code: r.status === 401 ? "auth" : "failed" };
+  const eat = (l) => { if (l.trim()) { let o; try { o = JSON.parse(l); } catch { return; } onLine(o); } };
+  if (!r.body || !r.body.getReader) { (await r.text()).split("\n").forEach(eat); return; }
+  const rd = r.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    let x; try { x = await rd.read(); } catch { throw { code: "network" }; }
+    if (x.done) break;
+    buf += dec.decode(x.value, { stream: true });
+    const ls = buf.split("\n"); buf = ls.pop(); ls.forEach(eat);
+  }
+  eat(buf);
+}
+const filLu = () => { try { const f = JSON.parse(sessionStorage.getItem("mj_fil") || "null"); return f && f.date === TODAY ? f : null; } catch { return null; } };
+function CoachDock({ page, profile, items, setItems, setCoach }) {
+  const m = coachOf(profile), [, bump] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [fil, setFil] = useState(() => (filLu() || {}).fil || []);   // [{ r: "e" étudiant | "c" coach, t, act? }]
+  const [left, setLeft] = useState(() => (filLu() || {}).left);
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [st, setSt] = useState("repos");
   const [err, setErr] = useState("");
-  const [rep, setRep] = useState(null);   // { q, reponse, actions, refs, st: "propose" | "applique" | "annule" | "" }
-  const [left, setLeft] = useState(() => { const a = store.get("mj_chg", null); return a && a.date === TODAY ? a.left : CHG_MAX; });
-  const before = useRef(null);
-  const keepLeft = (n) => { if (Number.isFinite(n)) { setLeft(n); store.set("mj_chg", { date: TODAY, left: n }); } };
-  const send = async () => {
-    const q = clean(text, 500);
-    if (busy) return;
-    if (q.length < 3) return setErr("Écris ce qui change.");
-    setBusy(true); setErr("");
-    const ctx = changeContext(items, profile, rep && !rep.actions.length ? { message: rep.q, reponse: rep.reponse } : null);
-    track("changement_demande");
-    try {
-      const d = await coachApi({ action: "change", message: q, coach: mentor.id, ...ctx.body });
-      keepLeft(d.restant);
-      if (d.limited) setErr(`Tes ${CHG_MAX} messages du jour sont utilisés. Ton planning reste en place, reviens demain.`);
-      else if (d.fallback || !d.reponse) setErr(d.reason === "budget" ? "Le coach a atteint son plafond du mois. Ton planning reste en place." : "Le coach n'a pas pu répondre. Rien n'a changé. Réessaie." + (d.detail ? ` (${d.detail.trim()})` : ""));
-      else {
-        const actions = makeRoom((d.actions || []).filter((a) => chgKnown(a, ctx.refs)), ctx.refs);
-        before.current = null;
-        setRep({ q, reponse: d.reponse, actions, refs: ctx.refs, st: actions.length ? "propose" : "" }); setText("");
+  const [live, setLive] = useState("");
+  const busy = st !== "repos";
+  const before = useRef(null), input = useRef(null), box = useRef(null), log = useRef(null), bar = useRef(null), alive = useRef(true), itemsRef = useRef(items);
+  itemsRef.current = items;
+  useEffect(() => { alive.current = true; const f = () => bump((x) => x + 1); DOCK.subs.add(f); DOCK.open = () => setOpen(true); return () => { alive.current = false; DOCK.subs.delete(f); }; }, []);
+  useEffect(() => { if (!busy) try { sessionStorage.setItem("mj_fil", JSON.stringify({ date: TODAY, left, fil: fil.slice(-30).map(({ r, t }) => ({ r, t })) })); } catch {} }, [fil, busy]);
+  const down = () => { const l = log.current; if (l) l.scrollTop = l.scrollHeight; };
+  useEffect(down, [fil, st, open, err]);
+  const hidden = DOCK.closed || !DOCK_PAGES.includes(page);
+  useEffect(() => { if (hidden) setOpen(false); }, [hidden]);
+  const shut = () => { setOpen(false); requestAnimationFrame(() => bar.current && bar.current.focus({ preventScroll: true })); };
+  useEffect(() => {
+    if (!open) return;
+    const b = box.current, old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    // Sur téléphone, le clavier ne s'ouvre pas tout seul : il cacherait les propositions.
+    if (window.matchMedia("(pointer: fine)").matches) input.current && input.current.focus(); else b.focus();
+    const key = (e) => {
+      if (e.key === "Escape") return shut();
+      if (e.key !== "Tab") return;
+      const f = [...b.querySelectorAll("button:not(:disabled), textarea:not(:disabled)")], a = document.activeElement;
+      if (e.shiftKey && (a === f[0] || a === b)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    };
+    const vv = window.visualViewport, fit = () => { b.style.setProperty("--kb", Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + "px"); down(); };
+    document.addEventListener("keydown", key);
+    if (vv) { vv.addEventListener("resize", fit); fit(); }
+    return () => { document.body.style.overflow = old; document.removeEventListener("keydown", key); if (vv) vv.removeEventListener("resize", fit); };
+  }, [open]);
+
+  const patchLast = (fn) => setFil((f) => f.map((x, k) => k === f.length - 1 ? fn(x) : x));
+  const send = async (q0) => {
+    const q = String(q0 || text).trim().slice(0, 1000);
+    if (!q || busy || left === 0) return;
+    const prev = fil, ctx = changeContext(itemsRef.current, profile, null);
+    // Une proposition laissée sans réponse n'est plus valable une fois la discussion repartie.
+    setFil([...fil.map((x) => x.act && x.act.st === "propose" ? { ...x, act: null } : x), { r: "e", t: q }]);
+    setText(""); setErr(""); setLive(""); setSt("pense"); before.current = null;
+    if (input.current) input.current.style.height = "";
+    track("coach_message");
+    let recu = "", montre = 0, fin = null, ko = "", raf = 0, started = false;
+    const suite = prev.length ? prev.filter((x) => x.r === "e").slice(-1).map((x) => x.t).join(" ") : "";
+    let cours = coursPour(q);
+    if (!cours.length && suite && q.length < 60) cours = coursPour(suite);
+    const finish = () => {
+      setSt("repos"); setLive(recu.trim());
+      if (fin && fin.actions && fin.actions.length) {
+        const actions = makeRoom(fin.actions.filter((a) => chgKnown(a, ctx.refs)), ctx.refs);
+        if (actions.length) patchLast((x) => ({ ...x, act: { actions, refs: ctx.refs, st: "propose" } }));
       }
-    } catch (e) { setErr(e && e.code === "auth" ? "Ta session a expiré. Reconnecte-toi." : "Connexion interrompue. Rien n'a changé. Réessaie."); }
-    setBusy(false);
+      if (fin && fin.coupe) setErr("La réponse a été coupée. Redemande si besoin.");
+    };
+    // Écriture régulière : le texte reçu par phrases s'affiche lettre après lettre, plus vite s'il y a du retard.
+    const tick = () => {
+      if (!alive.current) return;
+      const rest = recu.length - montre;
+      if (rest > 0) { montre = reducedMotion() || document.hidden ? recu.length : montre + Math.max(2, Math.ceil(rest / 14)); const t = recu.slice(0, montre); patchLast((x) => ({ ...x, t })); }
+      if (fin && montre >= recu.length) { raf = 0; return finish(); }
+      raf = document.hidden ? setTimeout(tick, 60) : requestAnimationFrame(tick);
+    };
+    const begin = () => { if (started) return; started = true; setSt("parle"); setFil((f) => [...f, { r: "c", t: "" }]); tick(); };
+    try {
+      await coachChat({ action: "chat", message: q, coach: m.id, fil: prev.map(({ r, t }) => ({ r, t })).slice(-8), cours, ...ctx.body }, (o) => {
+        if (Number.isFinite(o.restant)) setLeft(o.restant);
+        if (o.error) ko = o.error + (o.detail ? "|" + o.detail : "");
+        if (o.t) { recu += o.t; begin(); }
+        if (o.done) fin = o;
+      });
+    } catch (e) { ko = (e && e.code) || "failed"; }
+    if (!alive.current) return;
+    if (started) { if (!fin) fin = { coupe: true }; return; }
+    const [code, detail] = (ko || "failed").split("|");
+    setFil(prev); setSt("repos"); if (code !== "limit") setText(q);
+    setErr(code === "limit" ? "Tes messages du jour sont utilisés. Je suis là demain."
+      : code === "budget" ? "Le coach a atteint son plafond du mois. Ton planning reste en place."
+      : code === "auth" ? "Ta session a expiré. Reconnecte-toi."
+      : code === "network" ? "Connexion interrompue. Ton message est resté ici, renvoie-le."
+      : "Le coach n'a pas pu répondre. Réessaie." + (detail ? ` (${detail})` : ""));
   };
-  const apply = () => {
-    const ensure = () => { if (active && planReady(planOf(active)) && !sdjToday()) { patchCoach(() => ({ reprise: TODAY })); seanceOf(active, partiel, items); } };
-    before.current = applyChanges(rep.actions, rep.refs, items, setItems, ensure);
-    setCoach(getCoach()); setRep({ ...rep, st: "applique" });
-    track("changement_applique", String(rep.actions.length));
+  const setAct = (k, s) => setFil((f) => f.map((x, i) => i === k ? { ...x, act: { ...x.act, st: s } } : x));
+  const apply = (k) => {
+    const a = fil[k].act, cs = coachCourses(), active = cs.length ? pickActive(cs, items, profile) : null;
+    const ensure = () => { if (active && planReady(planOf(active)) && !sdjToday()) { patchCoach(() => ({ reprise: TODAY })); seanceOf(active, nextPartiel(active, items), items); } };
+    before.current = applyChanges(a.actions, a.refs, items, setItems, ensure);
+    setCoach(getCoach()); setAct(k, "applique"); track("changement_applique", String(a.actions.length));
   };
-  const cancel = () => {
-    if (rep.st === "applique" && before.current) { setItems(before.current.items); setCoach(patchCoach(() => before.current.coach)); before.current = null; }
-    setRep({ ...rep, st: "annule" }); track("changement_annule", rep.st === "applique" ? "apres" : "avant");
+  const cancel = (k) => {
+    const was = fil[k].act.st;
+    if (was === "applique" && before.current) { setItems(before.current.items); setCoach(patchCoach(() => before.current.coach)); before.current = null; }
+    setAct(k, "annule"); track("changement_annule", was === "applique" ? "apres" : "avant");
   };
-  const ask = rep && !rep.actions.length && /\?\s*$/.test(rep.reponse);
-  return html`<section class="dash-card chg" aria-labelledby="chg-h">
-    <h2 id="chg-h" class="cb-h2"><label htmlFor="chg-text">Dis-moi ce qui change</label></h2>
-    ${rep && html`<div class="ask-reply" role="status" id="chg-rep">
-      <p class="ask-q">${rep.q}</p>
-      <p class="ask-a"><strong>${mentor.name}.</strong> ${rep.reponse}</p>
-      ${rep.actions.length > 0 && html`<ul class="chg-l">${rep.actions.map((a, i) => html`<li key=${i}>${chgLabel(a, rep.refs, rep.actions)}${a.raison && html`<span>${a.raison}</span>`}</li>`)}</ul>`}
-      ${rep.st === "propose" && html`<div class="cb-btns" style=${{ marginTop: 0 }}><button type="button" id="chg-apply" class="cb-btn cb-gold" onClick=${apply}>Appliquer</button>
-        <button type="button" id="chg-cancel" class="cb-btn cb-line" onClick=${cancel}>Annuler</button></div>`}
-      ${rep.st === "applique" && html`<p class="sec-meta" id="chg-ok" style=${{ margin: 0 }}>C'est appliqué. <button type="button" id="chg-undo" class="ask-link tap" onClick=${cancel}>Annuler</button></p>`}
-      ${rep.st === "annule" && html`<p class="sec-meta" style=${{ margin: 0 }}>Annulé. Ton planning n'a pas changé.</p>`}
-    </div>`}
-    <textarea id="chg-text" class="ask-input" rows="2" maxlength="500" value=${text} disabled=${left <= 0} aria-describedby=${err ? "chg-err" : undefined}
-      onInput=${(e) => { setText(e.target.value); setErr(""); }} placeholder=${ask ? "Ta réponse" : "Fatigue, retard, note ratée, partiel déplacé, jour perdu."}></textarea>
-    ${left <= 0 && !err && html`<p class="sec-meta" style=${{ margin: 0 }}>Tes ${CHG_MAX} messages du jour sont utilisés. Reviens demain.</p>`}
-    ${err && html`<p class="ask-err" id="chg-err" role="alert">${err}</p>`}
-    <div class="chg-f"><button type="button" id="chg-send" class=${"cb-btn " + (rep && rep.st === "propose" ? "cb-line" : "cb-gold")} disabled=${busy || left <= 0} onClick=${send}>${busy ? "Le coach réfléchit" : ask ? "Répondre" : "Envoyer"}</button>
-      ${left > 0 && left <= 5 && html`<span class="sec-meta" style=${{ margin: 0 }}>${plural(left, "message")} restant${left > 1 ? "s" : ""} aujourd'hui</span>`}</div>
-  </section>`;
+  if (hidden) return null;
+  const here = DOCK.part, sdj = sdjToday();
+  const idees = [here ? "Explique-moi cette partie simplement" : sdj ? "Explique-moi la partie du jour" : "Par où je commence ?", "Je n'ai que 20 minutes aujourd'hui", "Je suis en retard", "Je n'ai pas envie de réviser"];
+  const statut = st === "pense" ? "réfléchit" : st === "parle" ? "écrit" : "";
+  return html`<${React.Fragment}>
+    <button type="button" ref=${bar} id="dock" class=${"dk" + (page === "today" ? " dk-nu" : "")} aria-haspopup="dialog" aria-expanded=${open} onClick=${() => setOpen(true)}>
+      ${page !== "today" && html`<span class="dk-f"><${CoachFace} id=${m.id} st=${st} /></span>`}
+      <span class="dk-t"><b>${busy ? `${m.short} ${statut}` : page === "today" ? `Écris à ${m.short}` : `Parler à ${m.short}`}</b>${page !== "today" && html`<span>Une question, un retard, un doute</span>`}</span>
+      <svg class="dk-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    ${open && html`<div class="ck-back" onClick=${shut}></div>
+    <section ref=${box} id="chat" class=${"ck" + (fil.length ? "" : " ck-vide")} role="dialog" aria-modal="true" aria-label=${"Conversation avec " + m.name} tabindex="-1">
+      <header class="ck-h">${fil.length > 0 && html`<span class="ck-f"><${CoachFace} id=${m.id} st=${st} /></span>`}
+        <p><b>${m.name}</b><span>${statut ? statut : Number.isFinite(left) && left <= 5 ? `${plural(left, "message")} restant${left > 1 ? "s" : ""} aujourd'hui` : "connaît ton cours et ton planning"}</span></p>
+        <button type="button" id="chat-x" class="ck-x" aria-label="Fermer" onClick=${shut}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
+      <div ref=${log} class="ck-log" id="chat-log">
+        ${!fil.length && html`<div class="ck-0"><span class="ck-big"><${CoachFace} id=${m.id} st=${text ? "ecoute" : st} /></span>
+          <p class="ck-0t">Je t'écoute.</p></div>`}
+        ${fil.map((x, k) => html`<div key=${k} class=${x.r === "e" ? "ck-e" : "ck-c"}>
+          <p>${x.t}${st === "parle" && k === fil.length - 1 && html`<i class="ck-cur" aria-hidden="true"></i>`}</p>
+          ${x.act && html`<div class="ck-act">
+            <ul class="chg-l">${x.act.actions.map((a, i) => html`<li key=${i}>${chgLabel(a, x.act.refs, x.act.actions)}${a.raison && html`<span>${a.raison}</span>`}</li>`)}</ul>
+            ${x.act.st === "propose" && html`<div class="ck-b"><button type="button" id="chg-apply" class="cb-btn cb-gold" onClick=${() => apply(k)}>Appliquer</button><button type="button" id="chg-cancel" class="cb-btn cb-line" onClick=${() => cancel(k)}>Non merci</button></div>`}
+            ${x.act.st === "applique" && html`<p class="sec-meta" id="chg-ok" role="status">C'est appliqué. ${before.current && html`<button type="button" id="chg-undo" class="ask-link tap" onClick=${() => cancel(k)}>Annuler</button>`}</p>`}
+            ${x.act.st === "annule" && html`<p class="sec-meta" role="status">Ton planning n'a pas changé.</p>`}
+          </div>`}
+        </div>`)}
+        ${st === "pense" && html`<div class="ck-c ck-dots" aria-hidden="true"><i></i><i></i><i></i></div>`}
+        ${err && html`<p class="ask-err" id="chat-err" role="alert">${err}</p>`}
+      </div>
+      <p class="sr-only" role="status">${st === "pense" ? m.short + " réfléchit" : live}</p>
+      <div class="ck-bas">
+        ${!fil.length && html`<div class="ck-i">${idees.map((t) => html`<button type="button" key=${t} class="ck-p" onClick=${() => send(t)}>${t}</button>`)}</div>`}
+        <form class="ck-form" onSubmit=${(e) => { e.preventDefault(); send(); }}>
+          <label class="sr-only" htmlFor="chat-text">${"Ton message à " + m.short}</label>
+          <textarea ref=${input} id="chat-text" rows="1" maxlength="1000" value=${text} disabled=${left === 0} placeholder=${left === 0 ? "Reviens demain" : "Écris comme tu veux"}
+            onInput=${(e) => { setText(e.target.value); setErr(""); e.target.style.height = "auto"; e.target.style.height = Math.min(140, e.target.scrollHeight) + "px"; }}
+            onKeyDown=${(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}></textarea>
+          <button type="submit" id="chat-send" class="ck-s" aria-label="Envoyer" disabled=${busy || !text.trim() || left === 0}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </form>
+      </div>
+    </section>`}
+  <//>`;
 }
 
 /* ---- Minimum du jour : 5 minutes, toujours là, choisi par des règles ---- */
@@ -3549,12 +3798,13 @@ function DayCard({ profile, items, setItems, coach, setCoach }) {
   const court = !finie || mn.st === "done";
   if (!court && !just && !now.length && !later.length && !lg.length && !prom.length && !hist.length) return null;
   return html`<section class="dash-card dy" aria-labelledby=${court ? "min-l" : undefined} aria-label=${court ? undefined : "Ta journée"}>
-    ${court && html`<p class="cb-label" id="min-l">PAS LE TEMPS POUR LA SÉANCE ?${mn.st === "done" ? " · FAIT" : ""}</p>
-    <p class="dy-t" id="min-t">${mn.titre}.</p>
-    <p class="sec-meta">${mn.sub} · ${mn.duree} min${mn.st === "ignore" ? " · passé" : mn.st === "todo" ? " · suffit à garder ta série" : ""}</p>`}
-    ${court && mn.st !== "done" && html`${pts.length > 0 && html`<details class="qz-det"><summary>Voir les points clés</summary><ul class="chg-l">${pts.map((x, k) => html`<li key=${k}>${x}</li>`)}</ul></details>`}
-      <div class="chg-f"><button type="button" id="min-done" class="cb-btn cb-line" onClick=${minDone}>Fait</button>
-      ${mn.st === "todo" && html`<button type="button" id="min-skip" class="st-link" onClick=${minSkip}>Pas aujourd'hui</button>`}</div>`}
+    ${court && html`<div class="dy-m"><div><p class="dy-k" id="min-l">${mn.st === "done" ? "Minimum du jour : fait" : "Pas le temps ? 5 minutes suffisent"}</p>
+      <p class="dy-t" id="min-t">${mn.titre}.</p></div>
+      ${mn.st !== "done" && html`<button type="button" id="min-done" class="cb-btn cb-line" onClick=${minDone}>Fait</button>`}</div>`}
+    ${court && mn.st !== "done" && html`<details class="qz-det"><summary>Détails</summary>
+      <p class="sec-meta">${mn.sub} · ${mn.duree} min${mn.st === "ignore" ? " · passé" : " · suffit à garder ta série"}</p>
+      ${pts.length > 0 && html`<ul class="chg-l">${pts.map((x, k) => html`<li key=${k}>${x}</li>`)}</ul>`}
+      ${mn.st === "todo" && html`<button type="button" id="min-skip" class="st-link" onClick=${minSkip}>Pas aujourd'hui</button>`}</details>`}
     ${just && html`<p class="sec-meta" role="status" id="dy-undo">Fait. <button type="button" class="ask-link tap" onClick=${() => undo(just)}>Annuler</button> Possible aussi plus tard, dans « Fait aujourd'hui ».</p>`}
     ${now.length > 0 && html`<div class="dy-s"><p class="cb-label">TÂCHES AJOUTÉES</p><ul class="pl-list">${now.map((i) => html`<li key=${i.id}><div class="t">${i.title}<span>${[i.matiere, i.date < TODAY ? "prévue " + chgDay(i.date) : ""].filter(Boolean).join(" · ") || "Aujourd'hui"}</span></div>
       <button type="button" class="pin" aria-label=${"Marquer comme faite : " + i.title} onClick=${() => itemDone(i)}>Fait</button></li>`)}</ul></div>`}
@@ -3645,7 +3895,7 @@ const TOOLS = [
   { id: "cas", label: "Cas pratiques", desc: "Soumets un cas : résolution selon le syllogisme attendu en examen." },
   { id: "notes", label: "Notes de cours", desc: "Extrais l'essentiel à mémoriser de tes notes de CM." },
   { id: "examen", label: "Cellule d'examen", desc: "Épreuve chronométrée, sans aide, copie corrigée à la fin." },
-  { id: "question", label: "Question au coach", desc: "Une question sur ton cours ou ton organisation." },
+  { id: "question", label: "Parler au coach", desc: "Une question sur ton cours, un retard, un doute." },
   { id: "planning", label: "Planning", desc: "Tes échéances, tes séances et l'année entière." },
 ];
 function OutilsPage({ setPage }) {
@@ -4174,6 +4424,7 @@ function App({ profile, onProfile, onReset }) {
 
   const ALIAS = { coach: "today", pilotage: "today", test: "quiz", qcm: "quiz" };
   const setPage = (p) => {
+    if (p === "question") return DOCK.open();
     const id = ALIAS[p] || p;
     if (id === "quiz" && (QZ.s.phase === "intro" || QZ.s.phase === "result")) setQZ({ phase: "intro", again: hasResults() });
     setPageRaw(id);
@@ -4232,7 +4483,6 @@ function App({ profile, onProfile, onReset }) {
         ${page === "cas" && html`<${CasPratiques} sample=${null} />`}
         ${page === "notes" && html`<${NotesCours} sample=${null} />`}
         ${page === "examen" && html`<${CelluleEntrainement} sample=${null} />`}
-        ${page === "question" && html`<${AskMentor} items=${items} setItems=${setItems} mentor=${mentor} startOpen=${true} />`}
         ${page === "planning" && html`<${PlanningPage} items=${items} setItems=${setItems} sample=${null} />`}
       </main>
     </div>`;
@@ -4242,6 +4492,7 @@ function App({ profile, onProfile, onReset }) {
     <${TopBar} page=${page} setPage=${setPage} profile=${profile} coach=${coach} acct=${acct} setAcct=${setAcct} onProfile=${onProfile} onReset=${onReset} onCoach=${() => setPickCoach(true)} />
     <${BottomNav} page=${page} setPage=${setPage} />
     ${body}
+    <${CoachDock} page=${page} profile=${profile} items=${items} setItems=${setItems} setCoach=${setCoach} />
     ${price && html`<${PriceScreen} onClose=${() => setPrice(false)} />`}
     ${PAYWALL_ENABLED && pay && html`<${Paywall} mode=${pay} onClose=${() => setPay(null)} />`}
     ${pickCoach && html`<div class="cp-over" role="dialog" aria-modal="true" aria-label="Changer de coach">
