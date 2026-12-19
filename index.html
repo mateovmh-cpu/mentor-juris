@@ -743,6 +743,12 @@
   .xs .deux { display: flex; flex-wrap: wrap; gap: 14px; } .xs .deux .ln { min-height: 54px; } .xs .t.long { font-size: clamp(44px, 4.8vw, 62px); } .xs .etat { flex-wrap: wrap; gap: 6px 20px; }
   .xs .bas { max-height: calc(100dvh - 48px); overflow-y: auto; padding: 4px 4px 8px; } .xs .bas h1:focus { outline: 0; }
   @media (max-width: 860px) { .xs .v-salle { padding-bottom: max(14px, var(--kb, 0px), env(safe-area-inset-bottom, 0px)); } .xs .bas { bottom: max(32px, 5vh); } .xs .t.long { font-size: 38px; } .xs .feuille textarea { font-size: 17px; } }
+  /* Carte de la salle : le couloir est la progression */
+  .sl { position: relative; overflow: hidden; border-radius: 24px; background: #06080b; border: 1px solid rgba(210,173,99,.3); min-height: 300px; display: flex; align-items: center; } .sl canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .sl-b { position: relative; padding: 30px 32px; max-width: 400px; }
+  .sl h1, .sl h2 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.35rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 650; text-wrap: balance; } .sl p { margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: #c3c9d4; } .sl .sl-k { margin: 0 0 8px; font-size: 14px; color: #a9b1c0; } .sl .sl-n { font-size: 14px; color: var(--brass); font-variant-numeric: tabular-nums; } .sl .cb-btn { margin-top: 20px; background: rgba(11,15,21,.7); }
+  .ex-a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; } .ex-fer .cb-order { margin: 0; } .ex-set .ex-fer .sc-go { margin-top: 24px; }
+  @media (min-width: 640px) { .sl::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,8,11,.94) 0, rgba(6,8,11,.86) 34%, rgba(6,8,11,0) 62%); } .sl-b { z-index: 1; } }
+  @media (max-width: 639px) { .sl { min-height: 0; align-items: flex-end; } .sl-b { width: 100%; max-width: none; padding: 196px 20px 22px; background: linear-gradient(180deg, rgba(6,8,11,0) 160px, rgba(6,8,11,.88) 220px); } .sl .cb-btn { width: 100%; } }
   /* Préparation et correction */
   .ac.exa { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 760px; margin: 0 auto; } .exa .cb-btns { margin-top: 0; }
   .ex-set { display: grid; gap: 24px; } .ex-l { display: block; margin: 0 0 10px; font-size: 14.5px; font-weight: 600; color: var(--text); } .ex-set .sc-go { margin-top: 0; } .ex-set .cb-note { margin: 0; }
@@ -874,7 +880,7 @@ const auth = {
 };
 function wipeLocal() {
   sync.ready = false; sync.last = {}; sync.dirty.clear();
-  for (const k of [...SYNC_KEYS, SESSION_KEY, "mj_code", "mj_exam"]) { try { localStorage.removeItem(k); } catch {} }
+  for (const k of [...SYNC_KEYS, SESSION_KEY, "mj_code", "mj_exam", "mj_salle_vu"]) { try { localStorage.removeItem(k); } catch {} }
   try { sessionStorage.removeItem("mj_fil"); } catch {}
 }
 
@@ -1834,8 +1840,9 @@ function CoachCalendar({ coach, exams, hid = "cb-cal-h" }) {
 /* ---- Navigation ---- */
 const NAV = [
   { id: "today", label: "Aujourd'hui", icon: "M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { id: "cours", label: "Mes cours", icon: "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6" },
-  { id: "arrets", label: "Jurisprudence", icon: "M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z" },
+  { id: "cours", label: "Mes cours", court: "Cours", icon: "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6" },
+  { id: "arrets", label: "Jurisprudence", court: "Arrêts", icon: "M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z" },
+  { id: "examen", label: "Examen", icon: "M6 3h12v18H6zM9.5 8h5M9.5 12h5" },
   { id: "outils", label: "Outils", icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
   { id: "bilan", label: "Maîtrise", icon: "M5 20v-8M12 20V5M19 20v-5M3 20h18" },
 ];
@@ -1864,7 +1871,7 @@ function BottomNav({ page, setPage }) {
   return html`<nav class="bn" aria-label="Navigation principale">
     ${NAV.map((x) => html`<button key=${x.id} type="button" class="bn-i" aria-current=${cur === x.id ? "page" : null} onClick=${() => setPage(x.id)}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${x.icon} /></svg>
-      <span>${x.label}</span></button>`)}
+      <span>${x.court || x.label}</span></button>`)}
   </nav>`;
 }
 
@@ -2224,6 +2231,7 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
     <div class="ac-grid">
       <${SemaineCard} coach=${coach} exams=${exams} />
       <div class="ac-main">
+        ${fini && html`<${SalleCard} m=${active} items=${items} setPage=${setPage} />`}
         ${cutting
           ? html`<section class="cb-card" aria-labelledby="cut-l">
               <p id="cut-l" class="cb-label">SÉANCE DU JOUR · EN PRÉPARATION</p>
@@ -2236,6 +2244,7 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
           : html`<${PriorityCard} active=${active} partiel=${partiel} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} onPrice=${onPrice} setPage=${setPage} />
             ${active && html`<${AvanceCard} m=${active} setPage=${setPage} />`}
             <${TaskList} profile=${profile} items=${items} coach=${coach} setCoach=${setCoach} setPage=${setPage} active=${active} />`}
+        ${!cutting && !fini && html`<${SalleCard} m=${active} items=${items} setPage=${setPage} />`}
         <${DayCard} profile=${profile} items=${items} setItems=${setItems} coach=${coach} setCoach=${setCoach} />
         <${MethodeNudge} profile=${profile} coach=${coach} setCoach=${setCoach} setPage=${setPage} />
         <${AfterPartiel} items=${items} />
@@ -3665,21 +3674,12 @@ function exPartsPour(m, sujet, h) {
   return k.length ? k.sort((x, y) => x - y) : exParts(m, h);
 }
 
-// La salle : plein écran, minuteur calé sur l'heure réelle, copie enregistrée à chaque pause. Rendue une seule fois, puis animée à la main.
-const SalleExamen = React.memo(function SalleExamen({ cur, reprise, onRendu, onQuit, onVoir }) {
-  const root = useRef(null);
-  useEffect(() => {
-    const B = root.current, $ = (n) => B.querySelector("#xs-" + n), cv = $("c"), g = cv.getContext("2d"), calm = reducedMotion(), off = [];
-    const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); off.push(() => el.removeEventListener(ev, fn, o)); };
-    const every = (fn, ms) => { const t = setInterval(fn, ms); off.push(() => clearInterval(t)); };
-    const vieux = document.body.style.overflow; document.body.style.overflow = "hidden"; off.push(() => { document.body.style.overflow = vieux; });
-    /* La galerie : des lames verticales, une lumière au fond. Cette lumière est la feuille. */
-    const D = 27, LX = 2.3, SOL = 1.75, PAS = 1.6, EP = .62; let W, H, dp, q = 0, mx = 0, tx = 0, raf = 0;
-    const lerp = (a, b, t) => a + (b - a) * t, io = (t) => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2, cl = (x) => Math.max(0, Math.min(1, x));
-    function size() { dp = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dp; cv.height = H * dp; draw(); }
-function draw(){
-  const big=W>860,cam=q*(D-3.2),f=Math.max(H,W*.8)*1.02,r0=$('feuille').getBoundingClientRect();
-  const cx=lerp(W*(big?.68:.5),r0.left+r0.width/2,io(cl(q*1.1))),cy=lerp(H*(big?.47:.3),H*.5,q);
+/* La galerie : des lames verticales, une lumière au fond. Cette lumière est la feuille.
+   cam = avancée dans le couloir ; q et k (0 à 1) = passage du couloir à la vraie feuille r0, dans la salle seulement. */
+const GAL = { D: 27, LX: 2.3, SOL: 1.75, PAS: 1.6, EP: .62 };
+const lerp = (a, b, t) => a + (b - a) * t, io = (t) => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2, cl = (x) => Math.max(0, Math.min(1, x));
+function galerie(g, { W, H, dp, cx, cy, cam, q = 0, mx = 0, r0 = null }) {
+  const { D, LX, SOL, PAS, EP } = GAL, f = Math.max(H, W * .8) * 1.02;
   g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#06080b';g.fillRect(0,0,W,H);
   const X=(x,z)=>cx+(x-mx*(1-q))*f/z,Y=(y,z)=>cy+y*f/z,zd=D-cam;
   const gl=g.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*(.42+.3*q));gl.addColorStop(0,`rgba(232,198,128,${.46*(1-q*.8)})`);gl.addColorStop(.35,`rgba(190,148,78,${.1*(1-q*.6)})`);gl.addColorStop(1,'rgba(6,8,11,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
@@ -3694,11 +3694,64 @@ function draw(){
       const rl=g.createLinearGradient(0,y0,0,y0+H*.36);rl.addColorStop(0,`rgba(210,173,99,${.3*b})`);rl.addColorStop(1,'rgba(210,173,99,0)');g.fillStyle=rl;g.beginPath();g.moveTo(xa,y0);g.lineTo(xb,y1);g.lineTo(xb,y1+H*.36);g.lineTo(xa,y0+H*.36);g.fill();
     }}
   g.globalAlpha=1;
-  const k=io(cl((q-.35)/.65)),hw=1.06*f/zd,hh=1.5*f/zd,pc=X(0,zd),py=Y(SOL-1.56,zd),m=(a,b)=>lerp(a,b,k);
-  const x=m(pc-hw,r0.left),y=m(py-hh,r0.top),w=m(hw*2,r0.width),h=m(hh*2,r0.height);
+  const k=r0?io(cl((q-.35)/.65)):0,hw=1.06*f/zd,hh=1.5*f/zd,pc=X(0,zd),py=Y(SOL-1.56,zd),m=(a,b)=>k?lerp(a,b,k):a;
+  const R=r0||{},x=m(pc-hw,R.left),y=m(py-hh,R.top),w=m(hw*2,R.width),h=m(hh*2,R.height);
   g.save();g.shadowColor=`rgba(246,214,146,${lerp(.95,.4,k)})`;g.shadowBlur=lerp(95,34,k)*dp;g.fillStyle='#f5f2ea';g.fillRect(x,y,w,h);g.restore();
   if(k<1){const rf=g.createLinearGradient(0,Y(SOL,zd),0,Y(SOL,zd)+h*.9);rf.addColorStop(0,`rgba(245,226,186,${.34*(1-k)})`);rf.addColorStop(1,'rgba(245,226,186,0)');g.fillStyle=rf;g.fillRect(x,Y(SOL,zd),w,h*.9)}
 }
+// Où en est l'étudiant sur le chemin de l'examen blanc, d'après ses parties vraiment retenues.
+function salleDe(m, items) {
+  const pal = paliersOf(m), n = pal.length, seuil = Math.ceil(0.7 * n), px = nextPartiel(m, items), J = px ? diffDays(TODAY, px.date) : null;
+  const ret = pal.filter((x) => x >= 3).length, anc = pal.filter((x) => x >= 4).length, ok1 = n > 0 && ret >= seuil, ok3 = n > 0 && anc >= seuil, proche = J != null && J >= 0 && J <= 10;
+  const av = n ? pal.reduce((s, x) => s + Math.min(x, 3), 0) / (3 * seuil) : 0;
+  return { n, seuil, ret, anc, J, ok1, ok3, proche, ouvert: ok1 || proche, reste: Math.max(0, seuil - ret), av: ok1 ? 1 : Math.min(.9, av) };
+}
+// La galerie en image fixe : plus l'étudiant avance, plus la feuille est proche. Elle ne bouge que s'il a progressé depuis sa dernière visite.
+const VU_KEY = "mj_salle_vu";
+function Galerie({ m, av }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const cv = ref.current, box = cv.parentElement, g = cv.getContext("2d"), vus = store.get(VU_KEY, {}) || {}, d0 = Math.min(av, vus[m] == null ? av : vus[m]);
+    let t = reducedMotion() ? av : d0, raf = 0;
+    const draw = () => {
+      const W = box.clientWidth, H = box.clientHeight, dp = Math.min(2, devicePixelRatio || 1), big = W > 560; if (!W || !H) return;
+      if (cv.width !== Math.round(W * dp) || cv.height !== Math.round(H * dp)) { cv.width = Math.round(W * dp); cv.height = Math.round(H * dp); }
+      galerie(g, { W, H, dp, cam: t * 17, cx: W * (big ? .74 : .5), cy: big ? H * .46 : 88 });
+    };
+    draw(); store.set(VU_KEY, { ...vus, [m]: av });
+    if (t < av) { let t0 = 0; const st = (n) => { t0 = t0 || n; const x = cl((n - t0) / 1400); t = lerp(d0, av, 1 - (1 - x) ** 3); draw(); if (x < 1) raf = requestAnimationFrame(st); }; raf = requestAnimationFrame(st); }
+    const ro = new ResizeObserver(draw); ro.observe(box);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [m, av]);
+  return html`<canvas ref=${ref} aria-hidden="true"></canvas>`;
+}
+const salleMots = (x) => x.ok3 ? ["La salle t'attend.", "Tu es prêt pour l'épreuve de trois heures."]
+  : x.ok1 ? ["La salle est ouverte.", "Tu es prêt pour l'épreuve d'une heure."]
+  : x.proche ? ["La salle est ouverte.", `Partiel ${jLabel(x.J)} : entraîne-toi en conditions d'examen.`]
+  : ["Au bout, ta copie.", `Encore ${plural(x.reste, "partie")} à retenir avant ton épreuve d'une heure.`];
+function SalleCard({ m, items, setPage }) {
+  usePlan();
+  if (!m || !planReady(planOf(m))) return null;
+  const x = salleDe(m, items), [t, d] = salleMots(x);
+  return html`<section class="sl" aria-labelledby="sl-t"><${Galerie} m=${m} av=${x.av} />
+    <div class="sl-b"><p class="sl-k">Examen blanc · ${m}</p><h2 id="sl-t">${t}</h2><p>${d}</p>
+      <button type="button" class="cb-btn cb-line" id="sl-go" onClick=${() => { EXO.m = m; setPage("examen"); }}>${x.ouvert ? "Passer l'épreuve" : "Voir la salle"}</button></div></section>`;
+}
+
+// La salle : plein écran, minuteur calé sur l'heure réelle, copie enregistrée à chaque pause. Rendue une seule fois, puis animée à la main.
+const SalleExamen = React.memo(function SalleExamen({ cur, reprise, onRendu, onQuit, onVoir }) {
+  const root = useRef(null);
+  useEffect(() => {
+    const B = root.current, $ = (n) => B.querySelector("#xs-" + n), cv = $("c"), g = cv.getContext("2d"), calm = reducedMotion(), off = [];
+    const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); off.push(() => el.removeEventListener(ev, fn, o)); };
+    const every = (fn, ms) => { const t = setInterval(fn, ms); off.push(() => clearInterval(t)); };
+    const vieux = document.body.style.overflow; document.body.style.overflow = "hidden"; off.push(() => { document.body.style.overflow = vieux; });
+    let W, H, dp, q = 0, mx = 0, tx = 0, raf = 0;
+    function size() { dp = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dp; cv.height = H * dp; draw(); }
+function draw() {
+      const big = W > 860, r0 = $("feuille").getBoundingClientRect();
+      galerie(g, { W, H, dp, q, mx, r0, cam: q * (GAL.D - 3.2), cx: lerp(W * (big ? .68 : .5), r0.left + r0.width / 2, io(cl(q * 1.1))), cy: lerp(H * (big ? .47 : .3), H * .5, q) });
+    }
 function marche(to,ms){return new Promise((ok)=>{if(calm){q=to;draw();return ok()}cancelAnimationFrame(raf);raf=0;const a=q,t0=performance.now();let fini=false;const end=()=>{if(fini)return;fini=true;q=to;draw();ok()};
   const st=(n)=>{if(fini)return;const t=cl((n-t0)/ms);q=lerp(a,to,t<.5?4*t*t*t:1-(-2*t+2)**3/2);draw();t<1?requestAnimationFrame(st):end()};requestAnimationFrame(st);setTimeout(end,ms+300)})}
 function par(){raf=0;const d=tx-mx;if(Math.abs(d)<.002)return;mx+=d*.07;draw();raf=requestAnimationFrame(par)}
@@ -3810,21 +3863,23 @@ function ExamenPage({ profile, items, setCoach, setPage }) {
   const [ex, setE] = useState(getEx);
   const [room, setRoom] = useState(() => exOuvert() ? "reprise" : null);
   const [m, setM] = useState(() => { const x = EXO.m; EXO.m = null; return mats.includes(x) ? x : mats.length ? pickActive(mats, items, profile) : null; });
-  const [type, setType] = useState("cas"), [h, setH] = useState(1), [propre, setPropre] = useState(false), [sujet, setSujet] = useState("");
+  const [type, setType] = useState("cas"), [h, setH] = useState(1), [propre, setPropre] = useState(false), [sujet, setSujet] = useState(""), [force, setForce] = useState(null);
   const [busy, setBusy] = useState(""), [err, setErr] = useState(""), [vue, setVue] = useState(null);
   const vif = useRef(true); useEffect(() => { vif.current = true; return () => { vif.current = false; }; }, []);
+  // Le commentaire part toujours d'un vrai arrêt : l'IA n'en invente pas.
+  const perso = propre || type === "commentaire", sl = m ? salleDe(m, items) : null, ferme = sl && !sl.ouvert && force !== m;
   const cur = ex.cur, reload = () => { if (vif.current) setE(getEx()); };
   const MSG = { limit: "Limite du jour atteinte. Reviens demain.", budget: "Le coach a atteint son plafond du mois.", error: "Le coach n'a pas pu répondre. Réessaie.", invalid: "Réponse incomplète. Réessaie." };
   const prepare = async () => {
     const s = sujet.trim();
-    if (propre && s.length < 10) return setErr("Colle d'abord ton sujet.");
+    if (perso && s.length < (type === "commentaire" ? 200 : 10)) return setErr(type === "commentaire" ? "Colle le texte de l'arrêt en entier." : "Colle d'abord ton sujet.");
     setBusy("sujet"); setErr("");
-    const parts = propre ? exPartsPour(m, s, h) : exParts(m, h);
+    const parts = perso ? exPartsPour(m, s, h) : exParts(m, h);
     try {
-      const d = await coachApi({ action: "sujet", course: m, type, heures: h, cours: exCours(m, parts), ...(propre ? { sujet: s } : {}) });
+      const d = await coachApi({ action: "sujet", course: m, type, heures: h, cours: exCours(m, parts), ...(perso ? { sujet: s } : {}) });
       if (d.limited) throw { msg: "Trois cours au plus pendant la bêta." };
       if (!d.sujet) throw { msg: MSG[d.reason] || MSG.error };
-      setEx({ cur: { id: uid(), m, type, h, sujet: d.sujet, propre, criteres: d.criteres, parts, copie: "", sorties: 0 } });
+      setEx({ cur: { id: uid(), m, type, h, sujet: d.sujet, propre: perso, criteres: d.criteres, parts, copie: "", sorties: 0 } });
       if (!(getEx().cur || {}).sujet) throw { msg: "Ton navigateur refuse d'enregistrer la copie. Libère de la place ou quitte la navigation privée." };
       if (vif.current) { setE(getEx()); setRoom("entree"); }
     } catch (e) { if (vif.current) setErr((e && e.msg) || (e && e.code === "auth" ? "Ta session a expiré. Reconnecte-toi." : "Connexion interrompue. Réessaie.")); }
@@ -3856,19 +3911,24 @@ function ExamenPage({ profile, items, setCoach, setPage }) {
   const choix = (v, set, l) => html`<div class="ex-ch">${l.map(([k, t, d]) => html`<button type="button" key=${k} aria-pressed=${v === k} disabled=${!!busy} onClick=${() => { set(k); setErr(""); }}><b>${t}</b>${d && html`<span>${d}</span>`}</button>`)}</div>`;
   const pret = cur && !cur.debut && cur.sujet;
   return html`<div class="ac exa">
-    <div><h1 class="dash-h1">Salle d'examen</h1><p class="dash-sub">Un sujet, une heure ou trois, aucune aide. Ta copie est corrigée critère par critère.</p></div>
+    <header class="sl sl-hero"><${Galerie} m=${m || "-"} av=${sl ? sl.av : 0} /><div class="sl-b"><h1>Salle d'examen</h1><p>${!sl || pret ? "Un sujet, du temps, aucune aide." : salleMots(sl)[1]}</p>
+      ${sl && !sl.ok1 && html`<p class="sl-n">${sl.ret} sur ${sl.seuil} ${sl.seuil > 1 ? "parties retenues" : "partie retenue"}</p>`}</div></header>
     ${!mats.length ? html`<section class="cb-card"><p class="cb-order">Il me faut d'abord ton cours.</p><p class="cb-detail">Le sujet et la correction viennent de ton cours. Ajoute-le, puis reviens.</p><div class="sc-go"><button type="button" class="cb-btn cb-gold" onClick=${() => setPage("cours")}>Ajouter mon cours</button></div></section>`
     : pret ? html`<section class="cb-card"><p class="cb-label">SUJET PRÊT</p><p class="cb-order">${cur.m}, ${EX_TYPES[cur.type].toLowerCase()}.</p><p class="cb-detail">Tu le découvriras en entrant. Prévois ${cur.h} heure${cur.h > 1 ? "s" : ""} au calme.</p>
         <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-go" onClick=${() => setRoom("entree")}>Aller à la salle</button><button type="button" class="st-link" onClick=${() => { setEx({ cur: null }); reload(); }}>Changer d'épreuve</button></div></section>`
     : html`<section class="cb-card ex-set">
       ${mats.length > 1 && html`<div role="group" aria-labelledby="ex-l1"><p class="ex-l" id="ex-l1">Matière</p>${choix(m, setM, mats.map((x) => { const px = nextPartiel(x, items); return [x, x, px ? "Partiel " + jLabel(diffDays(TODAY, px.date)) : ""]; }))}</div>`}
-      <div role="group" aria-labelledby="ex-l2"><p class="ex-l" id="ex-l2">Sujet</p>${choix(propre, (v) => { setPropre(v); if (!v && type === "commentaire") setType("cas"); }, [[false, "Écris-moi un sujet", "Tiré des parties que tu as travaillées"], [true, "J'ai un sujet", "Une annale ou un sujet de TD"]])}</div>
-      <div role="group" aria-labelledby="ex-l3"><p class="ex-l" id="ex-l3">Épreuve</p>${choix(type, setType, Object.entries(EX_TYPES).filter(([k]) => propre || k !== "commentaire").map(([k, t]) => [k, t]))}</div>
-      ${propre && html`<div><label class="ex-l" htmlFor="ex-suj">${type === "commentaire" ? "Le texte de l'arrêt" : "Ton sujet"}</label><textarea id="ex-suj" class="ask-input" rows="5" maxlength="8000" value=${sujet} onInput=${(e) => { setSujet(e.target.value); setErr(""); }}></textarea></div>`}
-      <div role="group" aria-labelledby="ex-l4"><p class="ex-l" id="ex-l4">Durée</p>${choix(h, setH, [[1, "1 heure"], [3, "3 heures"]])}</div>
+      ${ferme ? html`<div class="ex-fer"><p class="cb-order">${plural(sl.reste, "partie")} encore à retenir.</p>
+        <p class="cb-detail">Une partie est retenue quand tu la retrouves de mémoire plusieurs jours après l'avoir apprise. La salle s'ouvre aussi à dix jours du partiel.</p>
+        <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-cont" onClick=${() => setPage("today")}>Continuer mes parties</button><button type="button" class="st-link" id="ex-force" onClick=${() => setForce(m)}>M'entraîner quand même</button></div></div>` : html`<${React.Fragment}>
+      <div role="group" aria-labelledby="ex-l3"><p class="ex-l" id="ex-l3">Épreuve</p>${choix(type, setType, [["cas", "Cas pratique"], ["commentaire", "Commentaire d'arrêt"], ["dissertation", "Dissertation"]])}</div>
+      ${type !== "commentaire" && html`<div role="group" aria-labelledby="ex-l2"><p class="ex-l" id="ex-l2">Sujet</p>${choix(propre, setPropre, [[false, "Écris-moi un sujet", "Tiré des parties que tu as travaillées"], [true, "J'ai un sujet", "Une annale ou un sujet de TD"]])}</div>`}
+      ${type === "commentaire" && html`<p class="cb-detail" style=${{ margin: 0 }}>Colle le texte intégral d'un arrêt. Tu le trouves sur <a class="ex-a" href="https://www.legifrance.gouv.fr/search/juri" target="_blank" rel="noopener noreferrer">Légifrance</a> ou sur le site de la <a class="ex-a" href="https://www.courdecassation.fr/recherche-judilibre" target="_blank" rel="noopener noreferrer">Cour de cassation</a>.${arretsOf(m).length > 0 ? html` Dans ton cours : ${arretsOf(m).slice(0, 4).map((x) => x.cites[0]).join(" ; ")}.` : ""}</p>`}
+      ${perso && html`<div><label class="ex-l" htmlFor="ex-suj">${type === "commentaire" ? "Le texte de l'arrêt" : "Ton sujet"}</label><textarea id="ex-suj" class="ask-input" rows=${type === "commentaire" ? 9 : 5} maxlength="20000" value=${sujet} onInput=${(e) => { setSujet(e.target.value); setErr(""); }}></textarea></div>`}
+      <div role="group" aria-labelledby="ex-l4"><p class="ex-l" id="ex-l4">Durée</p>${choix(h, setH, [[1, "1 heure", sl && sl.ok1 ? "Tu es prêt" : ""], [3, "3 heures", !sl ? "" : sl.ok3 ? "Tu es prêt" : `Conseillé à ${plural(sl.seuil, "partie")} ancrée${sl.seuil > 1 ? "s" : ""}`]])}</div>
       ${err && html`<p class="ask-err" role="alert" id="ex-err">${err}</p>`}
       <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-prep" disabled=${!!busy} onClick=${prepare}>${busy ? "Je prépare ton épreuve" : "Préparer mon épreuve"}</button>${busy && html`<span class="sec-meta" style=${{ margin: 0 }} role="status">Ça peut prendre une minute.</span>`}</div>
-      <p class="cb-note">Ta copie reste dans ce navigateur. Elle est envoyée à une IA (Anthropic) pour la correction, sans être enregistrée sur ton compte.</p></section>`}
+      <p class="cb-note">Ta copie reste dans ce navigateur. Elle est envoyée à une IA (Anthropic) pour la correction, sans être enregistrée sur ton compte.</p><//>`}</section>`}
     ${(ex.hist || []).length > 0 && html`<section class="dash-card ac-mat"><h2 class="cb-h2">Tes dernières copies</h2><ul>${ex.hist.map((x) => html`<li key=${x.id}><button type="button" class="ac-m" onClick=${() => { setVue(x.id); window.scrollTo(0, 0); }}><span class="ac-m1"><b>${x.m}, ${EX_TYPES[x.type].toLowerCase()}</b><span>${shortDate(toIso(new Date(x.rendu)))}</span></span>
       <span class="ac-m2">${x.res ? `${x.res.criteres.filter((c) => c.n === "oui").length} critères acquis sur ${x.res.criteres.length}` : "Pas corrigée"} · ${plural(x.mots, "mot")}</span></button></li>`)}</ul></section>`}
   </div>`;
@@ -4013,7 +4073,6 @@ const TOOLS = [
   { id: "fiches", label: "Fiches d'arrêt", desc: "Colle un arrêt ou tes notes : la fiche structurée, prête à réviser." },
   { id: "cas", label: "Cas pratiques", desc: "Soumets un cas : résolution selon le syllogisme attendu en examen." },
   { id: "notes", label: "Notes de cours", desc: "Extrais l'essentiel à mémoriser de tes notes de CM." },
-  { id: "examen", label: "Salle d'examen", desc: "Un sujet, une heure, aucune aide. Ta copie corrigée critère par critère." },
   { id: "question", label: "Parler au coach", desc: "Une question sur ton cours, un retard, un doute." },
   { id: "planning", label: "Planning", desc: "Tes échéances, tes séances et l'année entière." },
 ];
@@ -4588,6 +4647,7 @@ function App({ profile, onProfile, onReset }) {
   else if (page === "arrets") body = html`<${ArretsPage} profile=${profile} setPage=${setPage} />`;
   else if (page === "echauffement") body = html`<${EchauffementPage} setPage=${setPage} />`;
   else if (page === "avance") body = html`<${AvancePage} profile=${profile} setPage=${setPage} setCoach=${setCoach} />`;
+  else if (page === "examen") body = html`<main class="dash" id="main"><${ExamenPage} profile=${profile} items=${items} setCoach=${setCoach} setPage=${setPage} /></main>`;
   else if (page === "outils") body = html`<${OutilsPage} setPage=${setPage} />`;
   else if (page === "bilan") body = html`<${BilanPage} profile=${profile} coach=${coach} items=${items} setPage=${setPage} onAgain=${() => { setQZ({ phase: "intro", again: true }); setPageRaw("quiz"); }} />`;
   else {
@@ -4601,7 +4661,6 @@ function App({ profile, onProfile, onReset }) {
         ${page === "fiches" && html`<${FichesArrêt} sample=${null} />`}
         ${page === "cas" && html`<${CasPratiques} sample=${null} />`}
         ${page === "notes" && html`<${NotesCours} sample=${null} />`}
-        ${page === "examen" && html`<${ExamenPage} profile=${profile} items=${items} setCoach=${setCoach} setPage=${setPage} />`}
         ${page === "planning" && html`<${PlanningPage} items=${items} setItems=${setItems} sample=${null} />`}
       </main>
     </div>`;
