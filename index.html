@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mentor Juris</title>
 <meta name="description" content="Mentor Juris : le mentor IA des étudiants en droit. Planning de révision, fiches d'arrêt, cas pratiques et examens blancs.">
-<meta name="theme-color" content="#0A0B0E">
+<meta name="theme-color" content="#100f0f">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -667,6 +667,102 @@
   @keyframes mfOui { 0%, 100% { transform: none; } 25%, 65% { transform: translateY(3px) rotate(1deg); } 45% { transform: translateY(-.5px); } }
   @media (hover: hover) and (pointer: fine) { .ac-m:hover { background: #1a2333; } .ac-f:hover { transform: scale(1.03); } .ac-f:hover .mf-brow { transform: translateY(-2.6px); } }
   @media (prefers-reduced-motion: reduce) { .ac-j .fete i { animation: none; } .ac-f, .ac-m, .sc-seg i { transition: none; } }
+  /* Lumière : la lueur de la salle d'examen, qui tombe du haut. Or vif réservé au bouton et à la progression */
+  :root { --ink: #0b0b0c; --panel: #151415; --panel-2: #222021; --brass: #e0b95c; --muted: #aaa396; --dim: #a59e91; --line: rgba(255,232,190,.1); --line-2: rgba(255,232,190,.19); --doux: #c4bdaf; --or-clair: #f2d07c; }
+  .rays { background: radial-gradient(44% 46% at 50% 10%, rgba(255,184,84,.2) 0, rgba(255,178,78,.06) 50%, rgba(255,176,76,0) 100%), var(--ink); }
+  /* Lames de lumière : un bord d'or vif, puis la lumière s'éteint ; plus serrées vers le centre */
+  .rays::before, .rays::after { content: ""; position: absolute; top: 0; bottom: 20%; width: 34%; opacity: .72; background: linear-gradient(90deg, transparent 22px, rgba(255,214,122,0.62) 22px, rgba(255,188,88,0.174) 24px, rgba(255,184,84,0.037) 62px, transparent 62px, transparent 88px, rgba(255,214,122,0.54) 88px, rgba(255,188,88,0.151) 90px, rgba(255,184,84,0.032) 120px, transparent 120px, transparent 144px, rgba(255,214,122,0.46) 144px, rgba(255,188,88,0.129) 146px, rgba(255,184,84,0.028) 169px, transparent 169px, transparent 190px, rgba(255,214,122,0.38) 190px, rgba(255,188,88,0.106) 192px, rgba(255,184,84,0.023) 209px, transparent 209px, transparent 226px, rgba(255,214,122,0.3) 226px, rgba(255,188,88,0.084) 228px, rgba(255,184,84,0.018) 240px, transparent 240px, transparent 254px, rgba(255,214,122,0.22) 254px, rgba(255,188,88,0.062) 256px, rgba(255,184,84,0.013) 264px, transparent 264px); -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); }
+  .rays::before { left: 0; } .rays::after { inset: 0 0 20% auto; transform: scaleX(-1); }
+  @media (max-width: 767px) { .rays::before, .rays::after { width: 18%; opacity: .35; } }
+  body::before { background: #100f0f; }
+  .cb-top, .bn { background: rgba(14,13,13,.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .tb-link[aria-current="page"], .bn-i[aria-current="page"] { background: rgba(255,232,190,.14); border-color: rgba(255,232,190,.16); }
+  /* Accueil : Marlowe au centre, sa bulle au-dessus */
+  .ac-top { position: relative; flex-direction: column-reverse; gap: 0; text-align: center; }
+  .ac-b { position: relative; max-width: min(560px, 100%); padding: 16px 26px 18px; border-radius: 22px; background: rgba(15,13,14,.9); border: 1px solid var(--line-2); box-shadow: 0 14px 34px -20px rgba(255,190,90,.5); }
+  .ac-b::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 14px; height: 14px; margin-left: -7px; transform: rotate(45deg); background: #110f10; border: solid var(--line-2); border-width: 0 1px 1px 0; border-bottom-right-radius: 4px; }
+  .ac .dash-h1 { font-size: clamp(1.4rem, 4vw, 1.75rem); line-height: 1.2; } .ac .dash-sub { margin: 4px auto 0; color: var(--doux); text-wrap: balance; }
+  .ac-f { width: 172px; height: 162px; margin: 8px 0 -4px; border-radius: 40px; overflow: visible; background: none; box-shadow: none; position: relative; }
+  .ac-f::before { content: ""; position: absolute; z-index: -1; inset: -34px -90px -20px; background: radial-gradient(closest-side, rgba(255,202,104,.78), rgba(255,188,88,.22) 46%, rgba(255,180,80,0)); pointer-events: none; }
+  .ac-f .mf { display: block; width: 100%; height: 172px; clip-path: inset(0 0 6px); } .ac-f .mf-body path:first-child { filter: brightness(1.25); }
+  .ac.dash { gap: 0; } .ac-grid { position: relative; z-index: 1; } .ac-main > :first-child { position: relative; }
+  .ac .dash-card { background: rgba(23,21,22,.88); border-color: var(--line); }
+  .ac-m .bar, .sc-seg i { background: rgba(255,232,190,.16); } .ac-j i { background: rgba(255,232,190,.13); color: var(--doux); }
+  .ac .ac-m1 span { color: var(--or-clair); }
+  /* La séance du jour : la seule chose qui brille */
+  .ac .cb-card { background: linear-gradient(180deg, #282426, #181617); border: 1.5px solid #dcb76a; box-shadow: 0 0 0 4px rgba(232,200,122,.1), 0 24px 70px -24px rgba(232,200,122,.42); }
+  .ac .cb-card :is(.cb-detail, .cb-note, .pr-course, .cb-label, .sc-n, .st-link, summary), .ac .cb-card .sdj-time > span { color: var(--doux); }
+  .sc-seg .is-cur { background: var(--or-clair); box-shadow: 0 0 14px rgba(243,214,146,.5); }
+  .cb-gold, .btn-main, .dk-a { background: linear-gradient(180deg, var(--or-clair), #d9b163); }
+  .sc-go .cb-gold:not(:disabled) { box-shadow: 0 4px 0 #94743a, 0 14px 34px -10px rgba(243,214,146,.55); } .sc-go .cb-gold:active:not(:disabled) { box-shadow: 0 0 0 #94743a, 0 6px 18px -8px rgba(243,214,146,.5); }
+  .ac .cb-card .pr-course { margin-top: 18px; } .ac .sc-go { margin-top: 20px; } .ac .sc-c .sdj-time { margin-top: 20px; } @media (min-width: 640px) { .ac .sc-c { padding: 24px 28px; } }
+  /* Écrire à Marlowe : le contour s'allume du bleu à l'or */
+  .dk { border: 1.5px solid transparent; background: linear-gradient(#181617, #181617) padding-box, linear-gradient(90deg, #8a7040, var(--or-clair)) border-box; box-shadow: 0 14px 36px -8px rgba(0,0,0,.75), 0 0 48px -12px rgba(236,196,112,.4); }
+  .dk-nu { width: min(680px, calc(100vw - 32px)); min-height: 60px; } .dk-nu .dk-t b { color: var(--doux); }
+  .app-body:has(.dk-nu)::after { content: ""; position: fixed; inset: auto 0 0; height: 92px; z-index: 20; pointer-events: none; background: linear-gradient(rgba(13,12,11,0), var(--ink) 78%); }
+  @media (hover: hover) and (pointer: fine) { .dk:hover { border-color: transparent; box-shadow: 0 14px 36px -8px rgba(0,0,0,.75), 0 0 64px -10px rgba(236,196,112,.65); } .ac-m:hover { background: rgba(255,232,190,.08); } }
+  .ck { background: #171516; border-color: var(--line-2); }
+  @media (max-width: 979px) { .ac-main { order: -1; } }
+  @media (min-width: 768px) and (max-width: 899px) { .tb-nav { padding-left: 8px; gap: 0; } .tb-link { padding: 0 8px; } .tb-in { gap: 8px; padding: 0 16px; } .tb-in .cb-logo { font-size: 0; } }
+  .ac textarea { background-color: #100e0f; } .ck-form { background: #100e0f; } .ck-s:disabled { background: #2e2a27; color: #aaa396; } .mf-av { background: radial-gradient(circle at 50% 30%, #57492f, #221d15); }
+  @media (max-width: 639px) { .ac-b { padding: 13px 18px 15px; } .ac-f { width: 124px; height: 117px; margin: 8px 0 -3px; } .ac-f .mf { height: 124px; clip-path: inset(0 0 4px); } .ac.dash { padding-top: 14px; } .ac-f::before { inset: -24px -70px -14px; } }
+  .dk-f, .ck-f { background: radial-gradient(circle at 50% 30%, #57492f, #221d15); } .dk-t span, .ac .ac-j li, .ac .ac-m2, .ac .tl-m, .ac .sec-meta, .ac .dy-k, .ac .ac-sem .cb-cal-sec > h2 { color: var(--muted); }
+  .ck-e { background: #3d3222; } .ck-p { background: var(--panel-2); } .st-chip { background-color: rgba(255,232,190,.05); }
+  /* Sobriété : angles plus nets, or mat, un seul halo (derrière le coach) */
+  .ac .dash-card, .ac .cb-card, .sl { border-radius: 14px; } .ac-b { border-radius: 14px; }
+  .ac .cb-card { border: 1px solid rgba(240,204,116,.72); box-shadow: 0 0 34px -14px rgba(255,208,110,.3); }
+  .cb-gold, .btn-main, .dk-a { background: linear-gradient(180deg, #f4d98f, #dcb250); } .sc-go .cb-gold { border-radius: 10px; min-height: 54px; }
+  .cb-gold:not(:disabled), .sc-go .cb-gold:not(:disabled), .dk-a, .ck-s:not(:disabled) { box-shadow: 0 2px 0 #8f6c22; }
+  .cb-gold:active:not(:disabled), .sc-go .cb-gold:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 #8f6c22; } .ck-s:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+  .sc-seg i, .ac-m .bar { height: 4px; } .sc-seg .is-cur { box-shadow: none; } .ac .sc-c .cb-order { font-size: clamp(1.5rem, 4.2vw, 1.9rem); font-weight: 600; } .ac .dash-h1 { font-weight: 600; }
+  .ac .st-chip { border-radius: 8px; }
+  .dk { border: 1px solid rgba(240,204,116,.6); background: #181617; box-shadow: 0 14px 36px -10px rgba(0,0,0,.8); }
+  @media (hover: hover) and (pointer: fine) { .dk:hover { border-color: #e0b95c; box-shadow: 0 14px 36px -10px rgba(0,0,0,.8); } }
+  .ac .dash-card, .ac .cb-card, .sl, .ac-b { border-radius: 12px; } .sc-go .cb-gold, .ac .st-chip { border-radius: 8px; }
+  .sc-seg .is-cur { background: linear-gradient(90deg, #dcb250, #f7e0a0); }
+  /* Structure d'application : étiquettes courtes, la tâche sur une ligne, le reste en retrait */
+  .tb-link svg, .tb-cp { display: none; } .tb-av i { font-style: normal; display: grid; place-items: center; }
+  .cb-streak { display: inline-flex; align-items: center; gap: 6px; } .cb-streak svg { width: 16px; height: 16px; fill: none; stroke: var(--or-clair); stroke-width: 1.7; stroke-linejoin: round; }
+  .ac .cb-card.sc-c { background: #171516; border-color: var(--line); box-shadow: none; padding: 18px 16px; } @media (min-width: 640px) { .ac .cb-card.sc-c { padding: 20px; } }
+  .sc-mt { margin: 0; min-width: 0; font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .sc-dt { flex: none; max-width: 62%; padding: 5px 11px; border-radius: 99px; border: 1px solid rgba(240,204,116,.5); background: rgba(240,204,116,.09); color: var(--or-clair); font-size: 13px; line-height: 1.35; } button.sc-dt { min-height: 36px; cursor: pointer; }
+  .sc-c .sc-seg { margin-top: 14px; } .tk-m { display: flex; justify-content: space-between; gap: 12px; margin: 9px 0 0; font-size: 14px; color: var(--muted); }
+  .tk { display: flex; align-items: center; gap: 14px 20px; margin-top: 16px; padding: 14px 14px 14px 18px; border-radius: 12px; border: 1.5px solid #e0b95c; background: linear-gradient(90deg, rgba(240,204,116,.13), rgba(240,204,116,.06)); } .tk > div { flex: 1; min-width: 0; }
+  .ac .sc-c .tk .cb-order { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; } .ac .sc-c .tk .cb-detail { margin: 2px 0 0; font-size: 14px; line-height: 1.45; }
+  .tk .cb-gold { flex: none; width: auto; min-height: 46px; padding: 0 20px; border-radius: 8px; font-size: 15.5px; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; } .tk .cb-gold span { font-size: 14px; font-weight: 500; } .tk .cb-gold span::before { content: "·"; margin-right: 8px; }
+  .ac .sc-go.sc-al { margin-top: 4px; } .sc-al .cb-btn { flex: none; width: auto; } .ac .sc-c .sdj-time { margin-top: 4px; } .ac .sc-c .sc-det { margin-top: 4px; }
+  .sc-al .st-link { padding-left: 0; } .ac .sc-seg .is-cur { background: rgba(240,204,116,.34); } .ac .dash-card { background: #151415; }
+  .ac .sc-c.is-fini .cb-order { margin-top: 14px; font-size: 1.35rem; }
+  .ac .tk .cb-order { max-width: none; text-wrap: pretty; } .ac .sl { border-radius: 12px; min-height: 220px; } .ac .sl h2 { font-size: 1.45rem; } .ac .sl p { font-size: 15px; } .ac .sl-b { padding-top: 22px; padding-bottom: 22px; }
+  @media (max-width: 639px) { .tk { flex-direction: column; align-items: stretch; padding: 14px; } .ac .sl-b { padding-top: 150px; } }
+  /* Lames sur l'accueil seulement : ailleurs, elles gêneraient la lecture */
+  body:not(:has(.ac)) .rays::before, body:not(:has(.ac)) .rays::after { display: none; }
+  /* Téléphone : onglets en bas, avec icônes */
+  @media (max-width: 767px) {
+    .bn { position: fixed; top: auto; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; overflow: visible; padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); background: rgba(14,13,13,.94); border: 0; border-top: 1px solid var(--line); }
+    .bn-i, .bn-i[aria-current="page"] { flex-direction: column; gap: 3px; min-height: 48px; padding: 0; font-size: 11px; background: none; border: 0; border-radius: 8px; } .bn-i svg { display: block; } .bn-i[aria-current="page"] { color: var(--or-clair); }
+    .dk { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); } .dk, .dk-nu { min-height: 54px; } .app-body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } .app-body:has(.dk) { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+    .app-body:has(.dk-nu)::after { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  }
+  /* Ordinateur : menu à gauche, page dans un cadre, barre de discussion ancrée en bas */
+  @media (min-width: 980px) {
+    :root { --menu: 208px; }
+    .app-body { padding-left: var(--menu); padding-right: 10px; padding-top: 10px; }
+    body:has(.app-body) .rays { left: var(--menu); }
+    .app-body::before { content: ""; position: fixed; inset: 10px 10px 10px var(--menu); z-index: 21; pointer-events: none; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 0 0 260px #100f0f; }
+    .app-body > .cb-top { position: fixed; inset: 0 auto 0 0; width: var(--menu); z-index: 24; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .app-body .tb-in { height: 100%; flex-direction: column; align-items: stretch; gap: 0; padding: 22px 12px 18px; } .app-body .tb-in .cb-logo { margin: 0 0 24px; padding: 0 10px; }
+    .tb-nav { flex-direction: column; gap: 4px; margin: 0; padding: 0; border: 0; }
+    .tb-link { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 14.5px; text-align: left; } .tb-link svg { display: block; flex: none; } .tb-link[aria-current="page"] { font-weight: 550; } .tb-link[aria-current="page"] svg { color: var(--or-clair); }
+    .cb-streak { order: 2; margin: auto 10px 10px; border: 0; padding: 0; } .tb-av { order: 3; width: 100%; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 8px; border-color: transparent; background: none; font-size: 14.5px; color: var(--muted); text-align: left; }
+    .tb-av i { flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--panel-2); color: var(--text); } .tb-cp { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pop { top: auto; bottom: 70px; left: 12px; right: auto; }
+    .dk { left: calc(50% + var(--menu) / 2 - 5px); bottom: 26px; }
+    .dk-nu { width: min(1072px, calc(100vw - var(--menu) - 58px)); min-height: 58px; }
+    .app-body:has(.dk-nu)::after { inset: auto 0 0 var(--menu); height: 99px; border-top: 1px solid var(--line); background: #0f0e0e; }
+    .ac.dash { padding-top: 30px; } .dash { padding-left: 24px; padding-right: 24px; }
+  }
+  @media (hover: hover) and (pointer: fine) { .tb-link:hover, .tb-av:hover { background: rgba(255,255,255,.045); } .tb-link[aria-current="page"]:hover { background: var(--panel-2); } }
   /* Salle d'examen (prototype validé), tout est limité à .xs */
   .xs { position: fixed; inset: 0; z-index: 80; background: #06080b; color: #e9e6de; font-size: 17px; line-height: 1.5; letter-spacing: 0; overflow: hidden; --gold: #d2ad63; --light: #f5f2ea; --ink: #14171c; --text: #e9e6de; --muted: #98a0af; --line: rgba(255,255,255,.12); --red: #ff7a86; --out: cubic-bezier(.23,1,.32,1); }
   .xs h1, .xs h2, .xs p, .xs dl, .xs dd, .xs ul { margin: 0; padding: 0; } .xs ul { list-style: none; } .xs button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -1951,10 +2047,10 @@ function TopBar({ page, setPage, profile, coach, acct, setAcct, onProfile, onRes
     <div class="tb-in">
       <button type="button" class="cb-logo" onClick=${() => setPage("today")} aria-label="Mentor Juris, aujourd'hui"><span class="lg-tile" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 21h8M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span><span class="lg-t">Mentor <b>Juris</b></span></button>
       <nav class="tb-nav" aria-label="Navigation principale">
-        ${NAV.map((x) => html`<button key=${x.id} type="button" class="tb-link" aria-current=${cur === x.id ? "page" : null} onClick=${() => setPage(x.id)}>${x.label}</button>`)}
+        ${NAV.map((x) => html`<button key=${x.id} type="button" class="tb-link" aria-current=${cur === x.id ? "page" : null} onClick=${() => setPage(x.id)}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${x.icon} /></svg>${x.label}</button>`)}
       </nav>
-      <span class="cb-streak" aria-label=${`Série : ${plural(n, "jour")}`}><span class="l">Série : ${plural(n, "jour")}</span><span class="s" aria-hidden="true">${n} j</span></span>
-      <button type="button" id="acct-btn" class="tb-av" onClick=${() => setAcct(!acct)} aria-expanded=${acct} aria-controls="acct-pop" aria-label="Mon compte">${ini}</button>
+      <span class="cb-streak" aria-label=${`Série : ${plural(n, "jour")}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.6 3.6 5.5 5.2 5.5 10.5A5.5 5.5 0 0 1 12 19a5.5 5.5 0 0 1-5.5-5.5c0-2 .9-3.3 2-4.5.4 1.6 1.2 2.3 2 2.5C10 8.5 10.5 5.5 12 3z"/></svg><span class="l">Série : ${plural(n, "jour")}</span><span class="s" aria-hidden="true">${n} j</span></span>
+      <button type="button" id="acct-btn" class="tb-av" onClick=${() => setAcct(!acct)} aria-expanded=${acct} aria-controls="acct-pop" aria-label="Mon compte">${profile.prenom ? html`<i aria-hidden="true">${ini}</i>` : html`<i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg></i>`}<span class="tb-cp">${profile.prenom || "Mon compte"}</span></button>
       ${acct && html`<${AccountPopover} setPage=${setPage} profile=${profile} onProfile=${onProfile} onReset=${onReset} onCoach=${onCoach} onClose=${() => setAcct(false)} />`}
     </div>
   </header>`;
@@ -2319,7 +2415,7 @@ function TodayPage({ profile, items, setItems, coach, setCoach, setPage, onPrice
       <button type="button" class="ac-f" id="ac-face" aria-label=${"Parler à " + m.name} onClick=${() => DOCK.open()}><${CoachFace} id=${m.id} st=${fini ? "content" : "repos"} /></button>
       <div class="ac-b">
         <h1 class="dash-h1">${h >= 18 ? "Bonsoir" : "Bonjour"}${profile.prenom ? " " + profile.prenom : ""}.</h1>
-        <p class="dash-sub">${fini ? say(m, "Séance faite. Repose-toi, ou continue.", "Séance faite. Reposez-vous, ou continuez.") : coachLine(m, active, partiel, missedRecent(coach))}</p>
+        <p class="dash-sub">${fini ? say(m, "Séance faite. Repose-toi, ou continue.", "Séance faite. Reposez-vous, ou continuez.") : coachLine(m, active, sdj ? null : partiel, missedRecent(coach))}</p>
       </div>
     </header>
     <div class="ac-grid">
@@ -3375,10 +3471,10 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
         onClick=${() => { track("sdj_minutes", t); setCoach(patchCoach(() => ({ minutes: t, sdj: null }))); }}>${t === 90 ? "1 h 30" : t === 60 ? "1 h" : t + " min"}</button>`)}
     </div>`;
   return html`<section class=${"cb-card sc-c" + (allDone ? " is-fini" : "")} aria-labelledby="sdj-l">
-    <div class="sc-h"><p id="sdj-l" class="cb-label">SÉANCE DU JOUR</p>
-      ${blocks.length > 0 && html`<span class="sc-n">${allDone ? "Terminée" : `Étape ${cur + 1} sur ${blocks.length}`}</span>`}</div>
+    <div class="sc-h"><h2 id="sdj-l" class="sc-mt">${s.m}</h2>
+      ${partiel ? html`<span class="sc-dt">${when}</span>` : html`<button type="button" class="sc-dt" onClick=${() => setPage("cours")}>Indiquer la date du partiel</button>`}</div>
     ${blocks.length > 0 && html`<div class="sc-seg" aria-hidden="true">${blocks.map((b, k) => html`<i key=${b.id} class=${"is-" + st[k] + (k === cur ? " is-cur" : "")}></i>`)}</div>`}
-    <p class="pr-course">${s.m} · ${when}${!partiel ? html` · <button type="button" class="st-link" style=${{ padding: 0, minHeight: 0 }} onClick=${() => setPage("cours")}>l'indiquer</button>` : ""}</p>
+    <p class="tk-m"><span>Séance du jour</span>${blocks.length > 0 && html`<span>${allDone ? "Terminée" : `Étape ${cur + 1} sur ${blocks.length}`}</span>`}</p>
     ${!blocks.length ? html`<p class="cb-order">${legerOf(TODAY) === 2 ? "Pas de séance aujourd'hui." : avDone(s.m) < ((planOf(s.m) || {}).blocks || []).length ? "Pas d'étape prévue aujourd'hui." : "Rien de dû aujourd'hui. Repos."}</p>
         <p class="cb-detail">${legerOf(TODAY) === 2 ? "Fais le minimum du jour. La suite reprend demain." : "Aucune étape prévue aujourd'hui. Il reste le minimum du jour."}</p>`
       : allDone ? html`<p class="cb-order">Ton minimum est fait.</p>
@@ -3386,18 +3482,17 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
         ${next && next.blocks.length > 0
           ? html`<div class="sdj-next"><p class="cb-label">DEMAIN</p><p>${next.blocks.map((b, k) => { const t = b.titre.replace(/ :.*$/, ""); return k ? t.charAt(0).toLowerCase() + t.slice(1) : t; }).join(", puis ")}. ${next.blocks.reduce((t, b) => t + b.duree, 0)} min.</p></div>`
           : html`<p class="cb-detail">Demain : rien de dû pour l'instant.</p>`}`
-      : html`<p class="cb-order" id="cb-order">${b0.titre}.</p>
-        <p class="cb-detail">${b0.why}</p>`}
+      : html`<div class="tk"><div><p class="cb-order" id="cb-order">${b0.titre}.</p><p class="cb-detail">${b0.why}</p></div>
+        <button type="button" id="sdj-go" class="cb-btn cb-gold" onClick=${() => go(b0)}>${cur === 0 && !st.includes("done") ? "Commencer" : "Continuer"}<span>${b0.duree} min</span></button></div>`}
     ${legerOf(TODAY) === 1 && !allDone && html`<p class="cb-note">Séance allégée : l'essentiel, rien de plus.</p>`}
     ${s.reprise && !legerOf(TODAY) && !allDone && html`<p class="cb-note">Séance de reprise : deux étapes au plus, on repart de l'essentiel.</p>`}
     ${coach.shortened === TODAY && html`<p class="cb-note">Trois fois « pas eu le temps » : je passe ta séance à ${coach.minutes} min par jour. Tu peux la remonter dans « Étapes et durée ».</p>`}
-    ${debut && !coach.minutes && temps()}
-    ${b0 && html`<div class="sc-go">
-        <button type="button" id="sdj-go" class="cb-btn cb-gold" onClick=${() => go(b0)}>${cur === 0 && !st.includes("done") ? "Commencer" : "Continuer"}<span>${b0.duree} min</span></button>
+    ${b0 && html`<div class="sc-go sc-al">
         ${b0.kind === "examen"
           ? html`<button type="button" id="sdj-fait" class="cb-btn cb-line" onClick=${() => mark(b0, "fait")}>C'est fait</button>`
           : html`<button type="button" id="sdj-skip" class="st-link" onClick=${() => { mark(b0, "skip"); track("sdj_skip", b0.kind); }}>${b0.kind === "echauf" ? "Passer" : "Je bloque"}</button>`}
       </div>`}
+    ${debut && !coach.minutes && temps()}
     ${just && html`<p class="sec-meta" role="status" id="sdj-undo">${just.key === "fait" ? "Fait." : "Passé."} <button type="button" class="ask-link tap" onClick=${unmark}>Annuler</button></p>`}
     ${push && legerOf(TODAY) !== 2 && html`<div class="sdj-push"><p class="cb-label">SI TU VEUX CONTINUER</p>
         <p>${push.titre.replace(/\.$/, "")}<span>${[push.m, push.sub, `${push.duree} min`].filter(Boolean).join(" · ")}</span></p>
