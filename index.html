@@ -861,12 +861,17 @@ const auth = {
     if (r.status === 422) throw { code: "same_password" };
     if (!r.ok) throw { code: r.status === 401 ? "auth" : "failed" };
   },
-  async signOut() {
+  // Renvoie false, sans rien effacer, si des modifications n'ont pas pu être envoyées (sauf force).
+  async signOut(force) {
+    if (!sync.ready) sync.charge();
     await sync.flush().catch(() => {});
+    if (sync.dirty.size && !force) return false;
     const s = auth.session();
-    if (s) auth.call("/auth/v1/logout", { method: "POST", headers: { Authorization: "Bearer " + s.access_token } }).catch(() => {});
+    // Cet appareil seulement : les autres restent connectés.
+    if (s) auth.call("/auth/v1/logout?scope=local", { method: "POST", headers: { Authorization: "Bearer " + s.access_token } }).catch(() => {});
     wipeLocal();
     location.replace(location.pathname);
+    return true;
   },
   async deleteAccount() {
     const t = await auth.token();
@@ -879,25 +884,53 @@ const auth = {
   }
 };
 function wipeLocal() {
-  sync.ready = false; sync.last = {}; sync.dirty.clear();
-  for (const k of [...SYNC_KEYS, SESSION_KEY, "mj_code", "mj_exam", "mj_salle_vu"]) { try { localStorage.removeItem(k); } catch {} }
+  sync.ready = false; sync.last = {}; sync.base = {}; sync.dirty.clear(); clearTimeout(sync.timer);
+  for (const k of [...SYNC_KEYS, SESSION_KEY, "mj_code", "mj_exam", "mj_salle_vu", "mj_brouillon", "mj_sync", "mj_owner"]) { try { localStorage.removeItem(k); } catch {} }
   try { sessionStorage.removeItem("mj_fil"); } catch {}
 }
 
+/* ---- Synchronisation : une version plus récente n'est jamais écrasée ---- */
+// mj_sync (ce navigateur) : base { [clé]: date de la version du serveur déjà connue ici }, dirty { [clé]: heure de la modification pas encore envoyée }.
+const SYNC_STATE = "mj_sync", OWNER_KEY = "mj_owner";
 const v_null = (raw) => raw === null || raw === undefined || raw === "null";
+const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+// Deux appareils ont modifié la même donnée : on réunit les deux travaux. Un même élément daté garde sa version la plus récente.
+function fusion(a, b, aNeuf) {
+  if (a === null || a === undefined) return b;
+  if (b === null || b === undefined || JSON.stringify(a) === JSON.stringify(b)) return a;
+  const neuf = aNeuf ? a : b;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    const x = neuf, y = aNeuf ? b : a, all = [...x, ...y];
+    if (all.every((e) => isObj(e) && e.id)) return [...x, ...y.filter((e) => !x.some((z) => z.id === e.id))];
+    if (all.every((e) => Array.isArray(e) && /^\d{4}-\d\d-\d\d/.test(e[0]))) return [...new Map(all.map((e) => [JSON.stringify(e), e])).values()].sort((p, q) => p[0].localeCompare(q[0]));
+    return neuf;
+  }
+  if (isObj(a) && isObj(b)) {
+    if (a.sig !== b.sig) return neuf;
+    for (const k of ["at", "d", "day", "date"]) if (typeof a[k] === "string" && typeof b[k] === "string") return a[k] === b[k] ? ((a.g || 0) === (b.g || 0) ? neuf : (a.g || 0) > (b.g || 0) ? a : b) : a[k] > b[k] ? a : b;
+    const out = {};
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) out[k] = fusion(a[k], b[k], aNeuf);
+    return out;
+  }
+  return neuf;
+}
 const sync = {
-  ready: false, dirty: new Set(), timer: null, status: "ok", listeners: new Set(), last: {},
+  ready: false, dirty: new Map(), base: {}, timer: null, status: "ok", listeners: new Set(), last: {}, vu: 0, run: null, onRemote: null,
   setStatus(s) { this.status = s; this.listeners.forEach((f) => f(s)); },
+  charge() { const x = store.get(SYNC_STATE, null) || {}; this.base = x.base || {}; this.dirty = new Map(Object.entries(x.dirty || {})); },
+  garde() { try { localStorage.setItem(SYNC_STATE, JSON.stringify({ base: this.base, dirty: Object.fromEntries(this.dirty) })); } catch {} },
+  lis(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  ecris(k, v) { try { if (v === null || v === undefined) { localStorage.removeItem(k); this.last[k] = null; } else localStorage.setItem(k, (this.last[k] = JSON.stringify(v))); } catch {} },
   mark(k) {
     if (!this.ready || !SYNC_KEYS.includes(k)) return;
-    let raw = null;
-    try { raw = localStorage.getItem(k); } catch {}
+    const raw = this.lis(k);
     if (!this.dirty.has(k) && (v_null(raw) ? null : raw) === this.last[k]) return; // rien de neuf depuis la dernière synchro
-    this.dirty.add(k);
+    this.dirty.set(k, Math.max(Date.now(), (this.dirty.get(k) || 0) + 1));
+    this.garde();
     this.setStatus("pending");
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.flush().catch(() => {}), 1500);
+    this.plus(1500);
   },
+  plus(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.flush().catch(() => {}), ms); },
   async rest(path, opts = {}, keepalive) {
     const t = await auth.token();
     let r;
@@ -907,53 +940,114 @@ const sync = {
     if (!r.ok) throw { code: "failed" };
     return r;
   },
-  async push(keys, keepalive) {
-    const uidUser = (auth.session() || {}).user?.id;
-    if (!uidUser || !keys.length) return;
+  // Chaque requête vise le compte connecté, en plus de la règle de sécurité de la base.
+  moi() { const id = ((auth.session() || {}).user || {}).id; if (!id) throw { code: "auth" }; return id; },
+  async lisServeur(cols, keys) { return (await this.rest(`user_kv?select=${cols}&user_id=eq.${this.moi()}${keys ? `&k=in.(${keys.join(",")})` : ""}`)).json(); },
+  async push(keys, rapide) {
+    if (!keys.length) return;
+    const user_id = this.moi();
+    // Un autre appareil a-t-il écrit entre-temps ? Si oui, on réunit avant d'envoyer.
+    if (!(rapide && Date.now() - this.vu < 60000)) {
+      const conflits = (await this.lisServeur("k,updated_at", keys)).filter((x) => x.updated_at !== this.base[x.k]).map((x) => x.k);
+      this.vu = Date.now();
+      if (conflits.length) { this.reunit(await this.lisServeur("k,v,updated_at", conflits)); if (this.onRemote) this.onRemote(); }
+    }
     const now = new Date().toISOString(), up = [], del = [], raws = {};
     for (const k of keys) {
       let v = null;
-      try { raws[k] = localStorage.getItem(k); v = JSON.parse(raws[k] || "null"); } catch {}
-      if (v === null || v === undefined) del.push(k); else up.push({ user_id: uidUser, k, v, updated_at: now });
+      raws[k] = this.lis(k);
+      try { v = JSON.parse(raws[k] || "null"); } catch {}
+      if (v === null || v === undefined) del.push(k); else up.push({ user_id, k, v, updated_at: now });
     }
-    const done = () => { for (const k of keys) this.last[k] = v_null(raws[k]) ? null : raws[k]; };
-    if (up.length) await this.rest("user_kv?on_conflict=user_id,k", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(up) }, keepalive);
-    if (del.length) await this.rest("user_kv?k=in.(" + del.join(",") + ")", { method: "DELETE", headers: { Prefer: "return=minimal" } }, keepalive);
-    done();
+    if (up.length) {
+      const r = await this.rest("user_kv?on_conflict=user_id,k&select=k,updated_at", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(up) }, rapide);
+      (await r.json().catch(() => [])).forEach((x) => { this.base[x.k] = x.updated_at; });
+    }
+    if (del.length) { await this.rest(`user_kv?user_id=eq.${user_id}&k=in.(${del.join(",")})`, { method: "DELETE", headers: { Prefer: "return=minimal" } }, rapide); del.forEach((k) => { delete this.base[k]; }); }
+    for (const k of keys) this.last[k] = v_null(raws[k]) ? null : raws[k];
+    this.garde();
   },
-  async flush(keepalive) {
-    clearTimeout(this.timer);
-    if (!this.ready || !this.dirty.size) return;
-    const keys = [...this.dirty];
-    this.dirty.clear();
-    this.setStatus("saving");
-    try { await this.push(keys, keepalive); this.setStatus(this.dirty.size ? "pending" : "ok"); }
-    catch (e) {
-      keys.forEach((k) => this.dirty.add(k));
-      this.setStatus(e.code === "auth" ? "auth" : "offline");
-      if (e.code !== "auth") this.timer = setTimeout(() => this.flush().catch(() => {}), 15000);
-      throw e;
+  // Range ici des lignes du serveur ; une donnée modifiée ici et pas encore envoyée est réunie avec la leur.
+  reunit(rows) {
+    for (const x of rows) {
+      if (!SYNC_KEYS.includes(x.k)) continue;
+      const t = this.dirty.get(x.k);
+      let v = x.v;
+      if (t) { let ici = null; try { ici = JSON.parse(this.lis(x.k) || "null"); } catch {} v = fusion(ici, x.v, t > Date.parse(x.updated_at)); }
+      this.ecris(x.k, v);
+      this.base[x.k] = x.updated_at;
     }
+    this.garde();
+  },
+  flush(rapide) {
+    clearTimeout(this.timer);
+    if (!this.ready || !this.dirty.size) return Promise.resolve();
+    if (this.run) return this.run.then(() => this.flush(rapide));
+    const envoi = new Map(this.dirty);
+    this.setStatus("saving");
+    return (this.run = (async () => {
+      try {
+        await this.push([...envoi.keys()], rapide);
+        envoi.forEach((t, k) => { if (this.dirty.get(k) === t) this.dirty.delete(k); });
+        this.garde();
+        this.setStatus(this.dirty.size ? "pending" : "ok");
+        if (this.dirty.size) this.plus(1500);
+      } catch (e) {
+        this.setStatus(e.code === "auth" ? "auth" : "offline");
+        if (e.code !== "auth") this.plus(15000);
+        throw e;
+      } finally { this.run = null; }
+    })());
   },
   // Connexion → récupération → affichage. Compte vide : on envoie les données locales.
   async pull() {
-    const r = await this.rest("user_kv?select=k,v");
-    const rows = await r.json();
+    // Données d'un autre compte dans ce navigateur : on les retire avant tout échange.
+    const id = this.moi(), avant = store.get(OWNER_KEY, null);
+    if (avant && avant !== id) { const s = auth.session(); wipeLocal(); auth.save(s); }
+    store.set(OWNER_KEY, id);
+    this.charge();
+    const rows = await this.lisServeur("k,v,updated_at");
+    this.vu = Date.now();
     if (!rows.length) {
-      const local = SYNC_KEYS.filter((k) => { try { return JSON.parse(localStorage.getItem(k) || "null") !== null; } catch { return false; } });
-      await this.push(local);
+      this.base = {};
+      await this.push(SYNC_KEYS.filter((k) => !v_null(this.lis(k))), true);
+      this.dirty.clear();
     } else {
-      const remote = Object.fromEntries(rows.map((x) => [x.k, x.v]));
-      for (const k of SYNC_KEYS) {
-        try { if (k in remote) localStorage.setItem(k, (this.last[k] = JSON.stringify(remote[k]))); else { localStorage.removeItem(k); this.last[k] = null; } } catch {}
-      }
+      const la = new Set(rows.map((x) => x.k));
+      // Déjà connue ici et modifiée ici : rien à reprendre du serveur, elle partira telle quelle.
+      this.reunit(rows.filter((x) => !(this.dirty.has(x.k) && this.base[x.k] === x.updated_at)));
+      for (const k of SYNC_KEYS) if (!la.has(k) && !this.dirty.has(k)) { this.ecris(k, null); delete this.base[k]; }
     }
+    this.garde();
     this.ready = true;
-    this.setStatus("ok");
+    if (this.dirty.size) { this.setStatus("pending"); this.plus(300); } else this.setStatus("ok");
+  },
+  // Retour sur l'app : reprend ce qu'un autre appareil a enregistré depuis.
+  async relis() {
+    if (!this.ready || this.run || Date.now() - this.vu < 15000) return;
+    this.vu = Date.now();
+    const rows = await this.lisServeur("k,updated_at"), la = new Set(rows.map((x) => x.k));
+    const neufs = rows.filter((x) => x.updated_at !== this.base[x.k] && !this.dirty.has(x.k)).map((x) => x.k);
+    const partis = SYNC_KEYS.filter((k) => this.base[k] && !la.has(k) && !this.dirty.has(k));
+    if (!neufs.length && !partis.length) return;
+    const vals = neufs.length ? await this.lisServeur("k,v,updated_at", neufs) : [];
+    this.reunit(vals);
+    partis.forEach((k) => { this.ecris(k, null); delete this.base[k]; });
+    this.garde();
+    if (this.onRemote) this.onRemote();
   }
 };
 window.addEventListener("pagehide", () => { sync.flush(true).catch(() => {}); });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sync.flush(true).catch(() => {}); });
+document.addEventListener("visibilitychange", () => { (document.visibilityState === "hidden" ? sync.flush(true) : sync.relis()).catch(() => {}); });
+// Déconnexion : rien n'est effacé sans prévenir. La copie d'examen et les brouillons n'existent que dans ce navigateur.
+async function quitter() {
+  const x = getEx(), br = Object.values(store.get(DRAFT_KEY, null) || {}).length;
+  const perdu = [x.cur && !x.cur.res ? "ta copie d'examen" : "", (x.cur && x.cur.res) || (x.hist || []).length ? "tes corrections d'examen" : "", br ? "ton exercice en cours" : ""].filter(Boolean);
+  if (perdu.length && !confirm(`Te déconnecter effacera ${perdu.join(", ").replace(/, ([^,]*)$/, " et $1")}. Rien de cela n'est enregistré sur ton compte. Continuer ?`)) return false;
+  if (await auth.signOut()) return true;
+  if (!confirm("Tes dernières modifications n'ont pas pu être envoyées sur ton compte. Te déconnecter maintenant les effacera. Continuer ?")) return false;
+  return auth.signOut(true);
+}
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 const TYPES = {
@@ -1713,8 +1807,8 @@ function Countdown() {
 
 const OUTIL = {
   qcm: { label: "QCM", page: "quiz" },
-  fiche: { label: "Fiche", page: "fiches" },
-  cas: { label: "Cas pratique", page: "cas" },
+  fiche: { label: "Fiche", page: "arrets" },
+  cas: { label: "Cas pratique", page: "examen" },
   relecture: { label: "Relecture du cours", page: "cours" },
   exam: { label: "Épreuve chronométrée", page: "examen" },
 };
@@ -2522,7 +2616,12 @@ const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Ma
 function SeanceFlow({ m, list, profile, onDone }) {
   const coach = coachOf(profile);
   const p = planOf(m);
-  const [S, setS] = useState({ phase: "len", n: 10, picks: [], i: 0, ans: {}, res: {}, weak: [], li: 0, step: "read", readAt: 0, sheet: {}, lres: {}, due: {}, ri: 0, rans: {}, rres: {} });
+  const did = "arrets|" + m, vide = { phase: "len", n: 10, picks: [], i: 0, ans: {}, res: {}, weak: [], li: 0, step: "read", readAt: 0, sheet: {}, lres: {}, due: {}, ri: 0, rans: {}, rres: {} };
+  // Une séance commencée hier ou aujourd'hui reprend à la même étape, si ses arrêts sont toujours dans le cours.
+  const garde = () => { const d = draftGet(did); return d && Date.now() - d.at < 2 * DAY && d.S.picks.length && d.S.picks.every((k) => list.some((a) => a.key === k)) ? d.S : null; };
+  const [repris, setRepris] = useState(() => !!garde());
+  const [S, setS] = useState(() => garde() || vide);
+  useEffect(() => { if (S.phase === "bilan") draftDel(did); else if (S.phase !== "len") draftSet(did, S); }, [S]);
   const up = (o) => setS((s) => ({ ...s, ...(typeof o === "function" ? o(s) : o) }));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -2530,6 +2629,7 @@ function SeanceFlow({ m, list, profile, onDone }) {
   const top = useRef(null);
   useEffect(() => { window.scrollTo(0, 0); if (top.current) top.current.focus(); }, [S.phase, S.i, S.li, S.step, S.ri]);
   const head = html`<p class="cb-label">SÉANCE · ${m.toUpperCase()}</p>`;
+  const note = repris && S.phase !== "len" && S.phase !== "bilan" && html`<p class="sec-meta" role="status" id="sc-repris">On reprend là où tu t'étais arrêté. <button type="button" class="ask-link tap" onClick=${() => { draftDel(did); setRepris(false); setS(vide); }}>Recommencer la séance</button></p>`;
   const H = (t, extra) => html`<h1 class="st-h1" tabIndex="-1" ref=${top} style=${{ outline: "none", ...(extra || {}) }}>${t}</h1>`;
   const byKey = (k) => list.find((a) => a.key === k);
 
@@ -2578,6 +2678,7 @@ function SeanceFlow({ m, list, profile, onDone }) {
     return html`<div class="qz-wrap">
       <div class="sec-head">${head}<span class="sec-meta" style=${{ margin: 0 }}>${S.i + 1} / ${S.picks.length}</span></div>
       <div class="bar" aria-hidden="true"><i style=${{ width: Math.round((100 * S.i) / S.picks.length) + "%" }}></i></div>
+      ${note}
       ${H(a.nom ? `Arrêt ${a.nom}` : `Arrêt ${a.ref}`, { fontSize: "1.35rem" })}
       <p class="st-sub" style=${{ marginTop: "-8px" }}>${a.nom ? "Écris ce que tu sais, sans le cours." : "Écris les faits et la règle, sans le cours."}</p>
       <${RecallForm} a=${a} v=${v} pre=${"d" + S.i} set=${(nv) => up((s) => ({ ans: { ...s.ans, [k]: nv } }))} />
@@ -2612,7 +2713,7 @@ function SeanceFlow({ m, list, profile, onDone }) {
       if (S.li + 1 < learn.length) up({ li: S.li + 1, step: "read", readAt: Date.now() });
       else up({ phase: "retest", ri: 0 });
     };
-    const sub = html`<div class="sec-head">${head}<span class="sec-meta" style=${{ margin: 0 }}>Point faible ${S.li + 1} / ${learn.length}</span></div>`;
+    const sub = html`<div class="sec-head">${head}<span class="sec-meta" style=${{ margin: 0 }}>Point faible ${S.li + 1} / ${learn.length}</span></div>${note}`;
     if (S.step === "read") {
       const left = Math.min(READ_MIN * 60000, S.readAt + READ_MIN * 60000 - now);
       return html`<div class="qz-wrap">${sub}
@@ -2650,7 +2751,7 @@ function SeanceFlow({ m, list, profile, onDone }) {
     const k = ks[S.ri];
     if (!k) { if (S.phase !== "bilan") setTimeout(() => up({ phase: "bilan" })); return null; }
     const a = byKey(k), left = S.due[k] - now, v = S.rans[k] || {};
-    const sub = html`<div class="sec-head">${head}<span class="sec-meta" style=${{ margin: 0 }}>Retest ${S.ri + 1} / ${ks.length}</span></div>`;
+    const sub = html`<div class="sec-head">${head}<span class="sec-meta" style=${{ margin: 0 }}>Retest ${S.ri + 1} / ${ks.length}</span></div>${note}`;
     const after = () => (S.ri + 1 < ks.length ? up({ ri: S.ri + 1 }) : up({ phase: "bilan" }));
     if (left > 0) return html`<div class="qz-wrap">${sub}
       ${H("Retest dans quelques minutes")}
@@ -2697,6 +2798,13 @@ function SeanceFlow({ m, list, profile, onDone }) {
     <button type="button" id="sc-end" class="cb-btn cb-gold" onClick=${onDone}>Terminer</button>
   </div>`;
 }
+
+/* ---- Brouillons : ce qui est écrit dans un exercice pas encore corrigé ---- */
+// Ils restent dans ce navigateur (hors de SYNC_KEYS) : un changement d'onglet ou une page rechargée ne perd rien.
+const DRAFT_KEY = "mj_brouillon", DRAFT_MAX = 6;
+const draftGet = (id) => { const x = (store.get(DRAFT_KEY, null) || {})[id]; return x && x.S ? x : null; };
+const draftSet = (id, S) => store.set(DRAFT_KEY, Object.fromEntries([[id, { S, at: Date.now() }], ...Object.entries(store.get(DRAFT_KEY, null) || {}).filter(([k]) => k !== id)].sort((a, b) => b[1].at - a[1].at).slice(0, DRAFT_MAX)));
+const draftDel = (id) => { const all = { ...(store.get(DRAFT_KEY, null) || {}) }; if (id in all) { delete all[id]; store.set(DRAFT_KEY, all); } };
 
 /* ---- Avancée dans le cours : partie par partie, lecture, questions ouvertes, feuille blanche ---- */
 // mj_avance (synchronisé) : { [matière]: { sig, parts: { [i]: { q: [{q, attendu}], st: "ok"|"redo", pct, at, nx, k, miss: [] } } } }.
@@ -2798,7 +2906,14 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
   const coach = coachOf(profile);
   const p = planOf(m);
   const [start] = useState(() => { const f = AV.force; AV.force = null; return f && planOf(m) && f.i < planOf(m).blocks.length ? f : avNext(m); });
-  const [S, setS] = useState(() => ({ phase: start && start.mode === "froid" ? "feuille" : "lire", qs: null, ans: {}, qres: null, sheet: "", fres: null, readAt: Date.now() }));
+  const did = p && start ? `cours|${m}|${p.sig}|${start.i}|${start.mode === "froid" ? "froid" : "appris"}` : "";
+  const [repris, setRepris] = useState(() => !!draftGet(did));
+  const [S, setS] = useState(() => { const d = draftGet(did); return d ? d.S : { phase: start && start.mode === "froid" ? "feuille" : "lire", qs: null, ans: {}, qres: null, sheet: "", fres: null, readAt: Date.now() }; });
+  useEffect(() => {
+    if (!did) return;
+    if (S.phase === "fres") draftDel(did);
+    else if (S.phase === "questions" || S.phase === "qres" || S.sheet.trim()) draftSet(did, S);
+  }, [S]);
   const up = (o) => setS((s) => ({ ...s, ...(typeof o === "function" ? o(s) : o) }));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -2827,10 +2942,12 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
   // Partie à refaire : on relit, puis feuille blanche sur les seuls points manqués (s'il y en a au moins 2).
   const prevMiss = (avOf(m)[i] || {}).miss || [];
   const redoMode = start.mode === "redo" && (avOf(m)[i] || {}).st === "redo" && prevMiss.length >= 2;
-  const head = html`<div class="sec-head"><p class="cb-label">PARTIE ${i + 1} SUR ${n} · ${m.toUpperCase()}</p></div>`;
+  const head = html`<div class="sec-head"><p class="cb-label">PARTIE ${i + 1} SUR ${n} · ${m.toUpperCase()}</p></div>
+    ${repris && S.phase !== "fres" && html`<p class="sec-meta" role="status" id="av-repris">On reprend là où tu t'étais arrêté : ton texte a été gardé dans ce navigateur. <button type="button" class="ask-link tap" onClick=${() => { draftDel(did); setRepris(false); setS({ phase: froid ? "feuille" : "lire", qs: null, ans: {}, qres: null, sheet: "", fres: null, readAt: Date.now() }); }}>Recommencer</button></p>`}`;
   const H = (t) => html`<h1 class="st-h1" tabIndex="-1" ref=${top} style=${{ outline: "none", fontSize: "1.4rem" }}>${t}</h1>`;
   const fail = (d) => { setErr(RAPPEL_ERR[(d && (d.limited ? "limit" : d.reason)) || "error"] || RAPPEL_ERR.error); };
 
+  const court = !!start.court && sec.p && sec.p.length >= 2;
   const loadQs = async () => {
     const cached = avOf(m)[i];
     if (cached && Array.isArray(cached.q) && cached.q.length) return up({ phase: "questions", qs: cached.q });
@@ -2866,6 +2983,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
     setBusy(false);
     if (!d || !Array.isArray(d.points)) return fail(d);
     const { pct, ok, early, from, to } = saveSheet(m, i, points, d, froid);
+    draftDel(did);   // même si l'étudiant a changé d'onglet pendant la correction
     setCoachDays();
     track("partie_feuille", `${pct}`);
     up({ phase: "fres", fres: { ...d, pct, ok, early, from, to, pts: points } });
@@ -2891,7 +3009,7 @@ function CoursFlow({ m, profile, setCoach, onDone }) {
           <details class="qz-det"><summary>Texte intégral de ton cours</summary><div class="av-text" tabIndex="0" aria-label=${`Texte de la partie ${i + 1}`}>${reflow(texte)}</div></details>`}
       <p class="sec-meta" role="timer" aria-live="off">${left > 0 ? `Temps de lecture conseillé : encore ${mmss(left)}` : "Temps de lecture écoulé."}</p>
       ${err && html`<p class="st-err" role="alert">${err}</p>`}
-      <button type="button" id="av-close" class="cb-btn cb-gold" disabled=${busy} onClick=${redoMode ? () => up({ phase: "feuille" }) : loadQs}>${busy ? "Préparation des questions" : "J'ai lu, je ferme le cours"}</button>
+      <button type="button" id="av-close" class="cb-btn cb-gold" disabled=${busy} onClick=${redoMode || court ? () => up({ phase: "feuille" }) : loadQs}>${busy ? "Préparation des questions" : "J'ai lu, je ferme le cours"}</button>
       <div><button type="button" class="st-link" onClick=${onDone}>Plus tard</button></div>
     </div>`;
   }
@@ -2982,20 +3100,25 @@ function AvanceCard({ m, setPage, compact }) {
 
 /* ---- Séance du jour : des règles fixes choisissent au plus 3 blocs ; l'IA n'écrit rien ici ---- */
 // Ordre de priorité (le premier qui s'applique passe devant) :
-//   J ≤ 3  : rappels à froid des parties les plus lourdes + épreuve blanche. Aucune partie nouvelle.
-//   J ≤ 10 : parties à refaire, rappels, arrêts dus. Aucune partie nouvelle.
+//   J ≤ 3  : rappels à froid des parties les plus lourdes + épreuve blanche. Si moins d'un tiers du cours a été
+//            travaillé : pas d'épreuve, les parties les plus importantes en version courte (lecture, feuille blanche).
+//   J ≤ 10 : les parties jamais travaillées les plus importantes, une partie à refaire, un rappel, puis le reste.
 //   sinon  : partie à refaire > rappel à 16 ou 30 jours > autres rappels (3 par jour au plus) > partie suivante > arrêts dus.
 //   rien de dû : consolidation (arrêts ou QCM), ou repos.
 const SDJ_MAX = 3, SDJ_RAPPELS = 3;
 const sdjMax = () => habOf().dur === "courte" ? 2 : SDJ_MAX; // séances courtes : deux étapes au plus
-const SDJ_MIN = { echauf: 3, neuf: 25, redo: 15, froid: 10, arrets: 15, examen: 60 };
+const SDJ_MIN = { echauf: 3, court: 15, neuf: 25, redo: 15, froid: 10, arrets: 15, examen: 60 };
 // Poids d'une partie : ses points clés et les arrêts qu'elle cite.
 const partWeight = (p, i, m) => ((p.sec[i] || {}).p || []).length + ((p.jp && p.jp[i]) || []).length + (m && pinsOf(m).includes(i) ? 10 : 0);
+const partiesNeuves = (m) => { const p = planOf(m), a = avOf(m); return p.blocks.map((_, i) => i).filter((i) => !(a[i] || {}).st).sort((x, y) => partWeight(p, y, m) - partWeight(p, x, m) || x - y); };
+const titreNeuf = (i, court) => court ? `Partie ${i + 1}, version courte : lis, puis feuille blanche` : `Partie ${i + 1} : lis, réponds, puis feuille blanche`;
 function arretsDue(m, day) {
   const list = arretsOf(m), hist = getJP()[m] || {};
   if (list.length < 4) return 0;
   const seen = list.filter((a) => hist[a.key] && hist[a.key].length && hist[a.key][hist[a.key].length - 1][0] < day && jpState(hist[a.key]).due <= day).length;
-  const fresh = list.filter((a) => a.essentiel && !(hist[a.key] && hist[a.key].length)).length;
+  // Un arrêt jamais testé n'est demandé de mémoire que si sa partie a déjà été travaillée.
+  const av = avOf(m);
+  const fresh = list.filter((a) => a.essentiel && !(hist[a.key] && hist[a.key].length) && a.secs.some((i) => (av[i] || {}).st)).length;
   return Math.min(JP_SESSION, seen + Math.min(fresh, 5));
 }
 // day = TODAY pour la séance du jour, demain pour l'annonce de fin de séance (on suppose alors la séance faite).
@@ -3021,23 +3144,34 @@ function composeSeance(m, partiel, day, assumeDone, minutes) {
   // Sans feuille blanche corrigée (pas de st), la partie n'est pas faite : quittée après les questions, elle revient.
   const neufPin = pins.filter((i) => i < n && !(a[i] || {}).st && !doneToday(i) && !isHeld(m, { i }, day)).sort((x, y) => x - y)[0];
   const neuf = neufPin != null ? neufPin : p.blocks.findIndex((_, i) => !(a[i] || {}).st && !doneToday(i) && !isHeld(m, { i }, day));
+  // Partiel proche : parties jamais travaillées, « ça tombe » puis les plus lourdes d'abord.
+  const neufs = partiesNeuves(m).filter((i) => !doneToday(i) && !isHeld(m, { i }, day));
+  const vues = Object.values(a).filter((x) => x && x.st).length;
   const nArr = isHeld(m, { kind: "arrets" }, day) ? 0 : arretsDue(m, day);
   const B = [];
   const add = (b) => { if (B.length < sdjMax() && !isHeld(m, b, day)) B.push(b); };
   const bRedo = (i) => ({ kind: "redo", i, titre: `Reprends la partie ${i + 1} : les points manqués`, sub: title(i), why: `Ta feuille blanche du ${dayNum(a[i].at)} : ${a[i].pct} % des points clés. On ne reprend que ce qui manquait.` });
   const bFroid = (i) => ({ kind: "froid", i, titre: `Rappel à froid de la partie ${i + 1}, sans relire`, sub: title(i), why: dernierRappel(a[i], partiel) ? "Dernier rappel avant le partiel : on vérifie qu'elle tient." : `Réussie le ${dayNum(a[i].oa || a[i].at)}. ${["3", "7", "16", "30"][Math.min(a[i].k || 0, 3)]} jours plus tard, on vérifie que c'est resté.` });
-  const bNeuf = (i) => ({ kind: "neuf", i, titre: `Partie ${i + 1} : lis, réponds, puis feuille blanche`, sub: title(i), why: pins.includes(i) ? "Ton prof a dit que ça tombe : on la passe devant." : i === 0 ? "Première partie de ton cours." : `${avDone(m)} ${avDone(m) > 1 ? "parties comprises" : "partie comprise"} sur ${n}. On avance.` });
-  const bArr = () => ({ kind: "arrets", titre: `Écris de mémoire ${nArr > 1 ? `${nArr} arrêts` : "un arrêt"}`, sub: "Jurisprudence", why: "Les arrêts ratés ou dont la révision tombe aujourd'hui." });
+  const bNeuf = (i, court) => ({ kind: "neuf", i, ...(court ? { court: true } : {}), titre: titreNeuf(i, court), sub: title(i), why: pins.includes(i) ? "Ton prof a dit que ça tombe : on la passe devant." : J != null && J <= 10 ? "Pas encore travaillée, et parmi les plus chargées de ton cours." : i === 0 ? "Première partie de ton cours." : `${avDone(m)} ${avDone(m) > 1 ? "parties comprises" : "partie comprise"} sur ${n}. On avance.` });
+  const bArr = () => ({ kind: "arrets", titre: `Écris de mémoire ${nArr > 1 ? `${nArr} arrêts` : "un arrêt"}`, sub: "Jurisprudence", why: "Ratés, à revoir aujourd'hui, ou jamais testés dans une partie déjà travaillée." });
   let regime = "normal";
-  if (J != null && J <= 3) {
+  if (J != null && J <= 3 && neufs.length && vues * 3 < n) {
+    regime = "j3n";
+    neufs.slice(0, J <= 0 ? 1 : vues ? 2 : 3).forEach((i) => add(bNeuf(i, true)));
+    [...froid, ...redo].sort((x, y) => partWeight(p, y, m) - partWeight(p, x, m)).slice(0, 1).forEach((i) => add(redo.includes(i) ? bRedo(i) : bFroid(i)));
+  } else if (J != null && J <= 3) {
     regime = "j3";
     const heavy = [...new Set([...froid, ...redo])].sort((x, y) => partWeight(p, y, m) - partWeight(p, x, m));
     heavy.slice(0, 2).forEach((i) => add(redo.includes(i) ? bRedo(i) : bFroid(i)));
     add({ kind: "examen", titre: "Épreuve blanche chronométrée", sub: "Salle d'examen", why: `Partiel ${jLabel(J)} : on s'entraîne dans les conditions de l'épreuve.` });
   } else if (J != null && J <= 10) {
-    regime = "j10";
-    redo.forEach((i) => add(bRedo(i)));
-    froid.slice(0, SDJ_RAPPELS).forEach((i) => add(bFroid(i)));
+    regime = neufs.length ? "j10n" : "j10";
+    // Une partie nouvelle et une reprise passent en tête, un jour sur deux chacune : une séance courte avance quand même.
+    const tete = [neufs.length ? bNeuf(neufs[0]) : null, redo.length ? bRedo(redo[0]) : froid.length ? bFroid(froid[0]) : null].filter(Boolean);
+    (J % 2 ? tete.reverse() : tete).forEach(add);
+    froid.slice(redo.length ? 0 : 1, SDJ_RAPPELS).slice(0, neufs.length ? 1 : SDJ_RAPPELS).forEach((i) => add(bFroid(i)));
+    neufs.slice(1).forEach((i) => add(bNeuf(i)));
+    redo.slice(1).forEach((i) => add(bRedo(i)));
     if (nArr) add(bArr());
   } else {
     redo.slice(0, 1).forEach((i) => add(bRedo(i)));
@@ -3054,7 +3188,7 @@ function composeSeance(m, partiel, day, assumeDone, minutes) {
   // Échauffement : les questions de QCM à revoir passent en tête, 3 minutes, sans compter dans les 3 blocs.
   const nq = day === TODAY && !isHeld(m, { kind: "echauf" }, day) ? Math.min(DAILY_MAX, dueQuestions().length) : 0;
   if (nq && B.length) B.unshift({ kind: "echauf", n: nq, titre: `Échauffement : ${nq > 1 ? `${nq} questions` : "une question"} à revoir`, sub: "QCM", why: "Trois minutes sur tes erreurs passées, pour te mettre en route." });
-  B.forEach((b) => { b.duree = SDJ_MIN[b.kind]; b.id = b.kind + (b.i != null ? b.i : ""); });
+  B.forEach((b) => { b.duree = b.court ? SDJ_MIN.court : SDJ_MIN[b.kind]; b.id = b.kind + (b.i != null ? b.i : ""); });
   // Temps disponible : on garde toujours le premier vrai bloc, puis les suivants tant qu'ils tiennent.
   const cap = minutes || getCoach().minutes;
   if (cap) {
@@ -3187,12 +3321,13 @@ function nextPush(active, items) {
     if (b) return { ...b, m };
   }
   for (const m of ms) {
-    const px = nextPartiel(m, items), a = avOf(m), i = planOf(m).blocks.findIndex((_, k) => !(a[k] || {}).st && !isHeld(m, { i: k }, TODAY) && !blocked(m, { i: k }));
-    if (i >= 0 && (!px || diffDays(TODAY, px.date) > 3)) return { kind: "neuf", i, m, duree: SDJ_MIN.neuf, titre: `Partie ${i + 1} : lis, réponds, puis feuille blanche`, sub: (planOf(m).sec[i] || {}).t || "" };
+    const px = nextPartiel(m, items), J = px ? diffDays(TODAY, px.date) : null, court = J != null && J <= 3;
+    const l = partiesNeuves(m).filter((k) => !isHeld(m, { i: k }, TODAY) && !blocked(m, { i: k })), i = J != null && J <= 10 ? l[0] : [...l].sort((x, y) => x - y)[0];
+    if (i != null) return { kind: "neuf", i, m, ...(court ? { court } : {}), duree: court ? SDJ_MIN.court : SDJ_MIN.neuf, titre: titreNeuf(i, court), sub: (planOf(m).sec[i] || {}).t || "" };
   }
   return null;
 }
-const SDJ_REGIME = { j3: "Dernière ligne droite : rappels et épreuve, rien de nouveau.", j10: "Moins de 10 jours : on consolide, plus de partie nouvelle.", conso: "Rien de dû aujourd'hui : consolidation.", normal: "" };
+const SDJ_REGIME = { j3: "Dernière ligne droite : rappels et épreuve, rien de nouveau.", j3n: "Il reste peu de temps : les parties les plus importantes, en version courte.", j10: "Moins de 10 jours : on consolide.", j10n: "Moins de 10 jours : les parties les plus importantes d'abord.", conso: "Rien de dû aujourd'hui : consolidation.", normal: "" };
 const SDJ = { from: false };
 
 function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage }) {
@@ -3220,7 +3355,7 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
   const go = (b) => {
     SDJ.from = true;
     track("sdj_block", b.kind);
-    if (b.i != null) { AV.m = b.m || s.m; AV.force = { i: b.i, mode: b.kind === "neuf" ? "new" : b.kind }; return setPage("avance"); }
+    if (b.i != null) { AV.m = b.m || s.m; AV.force = { i: b.i, mode: b.kind === "neuf" ? "new" : b.kind, court: b.court }; return setPage("avance"); }
     if (b.kind === "arrets") { JPX.open = "seance"; JPX.m = b.m || s.m; return setPage("arrets"); }
     if (b.kind === "echauf") return setPage("echauffement");
     if (b.kind === "examen") { EXO.m = b.m || s.m; return setPage("examen"); }
@@ -3244,7 +3379,7 @@ function SeanceCard({ active, partiel, profile, items, coach, setCoach, setPage 
       ${blocks.length > 0 && html`<span class="sc-n">${allDone ? "Terminée" : `Étape ${cur + 1} sur ${blocks.length}`}</span>`}</div>
     ${blocks.length > 0 && html`<div class="sc-seg" aria-hidden="true">${blocks.map((b, k) => html`<i key=${b.id} class=${"is-" + st[k] + (k === cur ? " is-cur" : "")}></i>`)}</div>`}
     <p class="pr-course">${s.m} · ${when}${!partiel ? html` · <button type="button" class="st-link" style=${{ padding: 0, minHeight: 0 }} onClick=${() => setPage("cours")}>l'indiquer</button>` : ""}</p>
-    ${!blocks.length ? html`<p class="cb-order">${legerOf(TODAY) === 2 ? "Pas de séance aujourd'hui." : "Rien de dû aujourd'hui. Repos."}</p>
+    ${!blocks.length ? html`<p class="cb-order">${legerOf(TODAY) === 2 ? "Pas de séance aujourd'hui." : avDone(s.m) < ((planOf(s.m) || {}).blocks || []).length ? "Pas d'étape prévue aujourd'hui." : "Rien de dû aujourd'hui. Repos."}</p>
         <p class="cb-detail">${legerOf(TODAY) === 2 ? "Fais le minimum du jour. La suite reprend demain." : "Aucune étape prévue aujourd'hui. Il reste le minimum du jour."}</p>`
       : allDone ? html`<p class="cb-order">Ton minimum est fait.</p>
         <p class="cb-detail">La journée compte dans ta série.${plusFait ? ` Tu as déjà fait ${plural(plusFait, "partie")} en plus.` : ""}</p>
@@ -3651,6 +3786,9 @@ function CoachDock({ page, profile, items, setItems, setCoach }) {
    cur { id, m, type, h, sujet, propre, criteres, parts, debut, fin, copie, sorties, rendu, duree, mots, res } et hist [derniers examens rendus]. */
 const EX_KEY = "mj_exam";
 const EX_TYPES = { cas: "Cas pratique", dissertation: "Dissertation", commentaire: "Commentaire d'arrêt", texte: "Commentaire de texte" };
+// Ce qui est attendu selon la durée : affiché à l'étudiant, et donné au correcteur (DUREE, api/coach.js).
+const exAttendu = (type, h) => h > 1 ? "Devoir complet, entièrement rédigé." : type === "cas" ? "Cas court, entièrement rédigé." : "Introduction rédigée, puis plan détaillé : idées et références en quelques lignes sous chaque titre.";
+const sansFond = (x) => !x.criteres.some((c) => c.g === "fond");
 const EX_DEBUT = { cas: "Commence par les faits.", dissertation: "Commence par définir les termes du sujet.", commentaire: "Commence par présenter l'arrêt.", texte: "Commence par présenter le texte et son auteur." };
 // Ces épreuves partent toujours d'un vrai document : l'IA n'en invente pas.
 const EX_DOC = { commentaire: { min: 200, lab: "Le texte de l'arrêt", err: "Colle le texte de l'arrêt en entier." }, texte: { min: 80, lab: "Le texte à commenter", err: "Colle le texte à commenter en entier." } };
@@ -3668,7 +3806,7 @@ function exParts(m, h) {
   const last = ((getEx().hist || []).find((x) => x.m === m) || {}).parts || [];
   return [...base].sort((x, y) => last.includes(x) - last.includes(y) || partWeight(p, y, m) - partWeight(p, x, m) || x - y).slice(0, h === 3 ? 4 : 3).sort((x, y) => x - y);
 }
-const exCours = (m, parts) => parts.map((i) => ({ titre: `Partie ${i + 1} : ${(planOf(m).sec[i] || {}).t || ""}`, texte: blockText(m, i).slice(0, 5000) }));
+const exCours = (m, parts) => parts.map((i) => ({ titre: `Partie ${i + 1} : ${(planOf(m).sec[i] || {}).t || ""}`, texte: blockText(m, i).slice(0, 9000) }));
 // Sujet apporté par l'étudiant : les parties du cours qui en parlent.
 function exPartsPour(m, sujet, h) {
   const mots = [...new Set(sansAccent(sujet).split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !MOTS_VIDES.has(w)))].map((w) => w.replace(/(?:s|x)$/, ""));
@@ -3823,7 +3961,7 @@ if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches)on(window,'poin
         <div class="suj"><details open><summary><span class="o">Cacher le sujet</span><span class="f">Lire le sujet</span></summary><h2>Le sujet</h2><div>${cur.sujet.split(/\n+/).map((x, i) => html`<p key=${i}>${x}</p>`)}</div></details></div>
         <div class="etat"><span><b id="xs-mots">0</b> mot<span id="xs-ms"></span></span><span><b id="xs-nso">0</b> sortie<span id="xs-ss"></span></span><span id="xs-sv" role="status"></span></div>
         <div class="conf" id="xs-conf"></div></aside>
-      <div class="feuille" id="xs-feuille"><textarea id="xs-copie" aria-label="Ta copie" spellcheck="false" maxlength="30000" placeholder=${EX_DEBUT[cur.type]}></textarea></div></section>
+      <div class="feuille" id="xs-feuille"><textarea id="xs-copie" aria-label="Ta copie" spellcheck="false" maxlength="30000" placeholder=${EX_DEBUT[cur.type] + " " + exAttendu(cur.type, cur.h)}></textarea></div></section>
     <section class="v v-rendu"><div class="bas"><p class="meta">${tete}</p><h1 tabindex="-1" id="xs-rh">Copie rendue.</h1>
       <dl><div><dt>Temps</dt><dd id="xs-r1"></dd></div><div><dt>Mots</dt><dd id="xs-r2"></dd></div><div><dt>Sorties</dt><dd id="xs-r3"></dd></div></dl>
       <button type="button" class="btn" id="xs-voir">Voir ma correction</button></div></section>
@@ -3883,7 +4021,7 @@ function ExamenPage({ profile, items, setCoach, setPage }) {
       if (!d.sujet) throw { msg: MSG[d.reason] || MSG.error };
       setEx({ cur: { id: uid(), m, type, h, sujet: d.sujet, propre: perso, criteres: d.criteres, parts, copie: "", sorties: 0 } });
       if (!(getEx().cur || {}).sujet) throw { msg: "Ton navigateur refuse d'enregistrer la copie. Libère de la place ou quitte la navigation privée." };
-      if (vif.current) { setE(getEx()); setRoom("entree"); }
+      if (vif.current) { setE(getEx()); if (!sansFond(getEx().cur)) setRoom("entree"); else window.scrollTo(0, 0); }
     } catch (e) { if (vif.current) setErr((e && e.msg) || (e && e.code === "auth" ? "Ta session a expiré. Reconnecte-toi." : "Connexion interrompue. Réessaie.")); }
     if (vif.current) setBusy("");
   };
@@ -3892,7 +4030,7 @@ function ExamenPage({ profile, items, setCoach, setPage }) {
     if (!x || !x.rendu || x.res || x.mots < 40) return;
     setBusy("copie"); setErr("");
     try {
-      const d = await coachApi({ action: "copie", course: x.m, type: x.type, sujet: x.sujet, criteres: x.criteres.map(({ t }) => ({ t })), cours: exCours(x.m, x.parts), copie: x.copie, coach: mentor.id });
+      const d = await coachApi({ action: "copie", course: x.m, type: x.type, heures: x.h, sujet: x.sujet, criteres: x.criteres.map(({ t }) => ({ t })), cours: exCours(x.m, x.parts), copie: x.copie, coach: mentor.id });
       if (!d.criteres) throw { msg: MSG[d.reason] || MSG.error };
       if ((getEx().cur || {}).id === x.id) patchCur({ res: d });
       track("examen_corrige", d.criteres.filter((c) => c.n === "oui").length + "/" + d.criteres.length); reload();
@@ -3916,7 +4054,8 @@ function ExamenPage({ profile, items, setCoach, setPage }) {
     <header class="sl sl-hero"><${Galerie} m=${m || "-"} av=${sl ? sl.av : 0} /><div class="sl-b"><h1>Salle d'examen</h1><p>${!sl || pret ? "Un sujet, du temps, aucune aide." : salleMots(sl)[1]}</p>
       ${sl && !sl.ok1 && html`<p class="sl-n">${sl.ret} sur ${sl.seuil} ${sl.seuil > 1 ? "parties retenues" : "partie retenue"}</p>`}</div></header>
     ${!mats.length ? html`<section class="cb-card"><p class="cb-order">Il me faut d'abord ton cours.</p><p class="cb-detail">Le sujet et la correction viennent de ton cours. Ajoute-le, puis reviens.</p><div class="sc-go"><button type="button" class="cb-btn cb-gold" onClick=${() => setPage("cours")}>Ajouter mon cours</button></div></section>`
-    : pret ? html`<section class="cb-card"><p class="cb-label">SUJET PRÊT</p><p class="cb-order">${cur.m}, ${EX_TYPES[cur.type].toLowerCase()}.</p><p class="cb-detail">Tu le découvriras en entrant. Prévois ${cur.h} heure${cur.h > 1 ? "s" : ""} au calme.</p>
+    : pret ? html`<section class="cb-card"><p class="cb-label">SUJET PRÊT</p><p class="cb-order">${cur.m}, ${EX_TYPES[cur.type].toLowerCase()}.</p><p class="cb-detail">Tu le découvriras en entrant. Prévois ${cur.h} heure${cur.h > 1 ? "s" : ""} au calme. ${exAttendu(cur.type, cur.h)}</p>
+        ${sansFond(cur) && html`<p class="cb-detail" role="status" id="ex-sans"><b>Ton cours ne couvre pas ce ${EX_DOC[cur.type] ? "document" : "sujet"} : seule la méthode sera corrigée.</b> Pour une correction du fond, ajoute d'abord la partie de cours concernée.</p>`}
         <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-go" onClick=${() => setRoom("entree")}>Aller à la salle</button><button type="button" class="st-link" onClick=${() => { setEx({ cur: null }); reload(); }}>Changer d'épreuve</button></div></section>`
     : html`<section class="cb-card ex-set">
       ${mats.length > 1 && html`<div role="group" aria-labelledby="ex-l1"><p class="ex-l" id="ex-l1">Matière</p>${choix(m, setM, mats.map((x) => { const px = nextPartiel(x, items); return [x, x, px ? "Partiel " + jLabel(diffDays(TODAY, px.date)) : ""]; }))}</div>`}
@@ -3930,6 +4069,7 @@ function ExamenPage({ profile, items, setCoach, setPage }) {
       ${perso && html`<div><label class="ex-l" htmlFor="ex-suj">${doc ? doc.lab : "Ton sujet"}</label><textarea id="ex-suj" class="ask-input" rows=${doc ? 9 : 5} maxlength="20000" value=${sujet} onInput=${(e) => { setSujet(e.target.value); setErr(""); }}></textarea>
         <div class="ex-ph">${photo.button("cb-btn cb-line", null, "Lire une photo")}</div>${photo.panel}</div>`}
       <div role="group" aria-labelledby="ex-l4"><p class="ex-l" id="ex-l4">Durée</p>${choix(h, setH, [[1, "1 heure", sl && sl.ok1 ? "Tu es prêt" : ""], [3, "3 heures", !sl ? "" : sl.ok3 ? "Tu es prêt" : `Conseillé à ${plural(sl.seuil, "partie")} ancrée${sl.seuil > 1 ? "s" : ""}`]])}</div>
+      <p class="cb-detail" id="ex-att" style=${{ margin: 0 }}>${exAttendu(type, h)}</p>
       ${err && html`<p class="ask-err" role="alert" id="ex-err">${err}</p>`}
       <div class="sc-go"><button type="button" class="cb-btn cb-gold" id="ex-prep" disabled=${!!busy || !!photo.busy} onClick=${prepare}>${busy ? "Je prépare ton épreuve" : "Préparer mon épreuve"}</button>${busy && html`<span class="sec-meta" style=${{ margin: 0 }} role="status">Ça peut prendre une minute.</span>`}</div>
       <p class="cb-note">Ta copie reste dans ce navigateur. Elle est envoyée à une IA (Anthropic) pour la correction, sans être enregistrée sur ton compte.</p><//>`}</section>`}
@@ -4070,12 +4210,13 @@ function ArretsPage({ profile, setPage }) {
 }
 
 /* ---- Outils ---- */
+// cache : outil masqué tant que ses articles et ses arrêts ne peuvent pas être vérifiés dans un cours.
 const TOOLS = [
   { id: "methode", label: "Ma méthode", desc: "Ton profil, tes réglages et la comparaison de deux méthodes." },
   { id: "science", label: "Ce que dit la science", desc: "Trois études, des chiffres simples et leurs sources." },
   { id: "quiz", label: "Quiz de niveau", desc: "10 à 40 questions tirées de ton cours, pour mesurer où tu en es." },
-  { id: "fiches", label: "Fiches d'arrêt", desc: "Colle un arrêt ou tes notes : la fiche structurée, prête à réviser." },
-  { id: "cas", label: "Cas pratiques", desc: "Soumets un cas : résolution selon le syllogisme attendu en examen." },
+  { id: "fiches", cache: true, label: "Fiches d'arrêt", desc: "Colle un arrêt ou tes notes : la fiche structurée, prête à réviser." },
+  { id: "cas", cache: true, label: "Cas pratiques", desc: "Soumets un cas : résolution selon le syllogisme attendu en examen." },
   { id: "notes", label: "Notes de cours", desc: "Extrais l'essentiel à mémoriser de tes notes de CM." },
   { id: "question", label: "Parler au coach", desc: "Une question sur ton cours, un retard, un doute." },
   { id: "planning", label: "Planning", desc: "Tes échéances, tes séances et l'année entière." },
@@ -4087,7 +4228,7 @@ function OutilsPage({ setPage }) {
       <p class="dash-sub">Les exercices que le coach te prescrit. Tu peux aussi les ouvrir librement.</p>
     </div>
     <div class="tools">
-      ${TOOLS.map((t) => html`<button key=${t.id} type="button" class="tool" onClick=${() => setPage(t.id)}><b>${t.label}</b><span>${t.desc}</span></button>`)}
+      ${TOOLS.filter((t) => !t.cache).map((t) => html`<button key=${t.id} type="button" class="tool" onClick=${() => setPage(t.id)}><b>${t.label}</b><span>${t.desc}</span></button>`)}
     </div>
   </main>`;
 }
@@ -4600,6 +4741,8 @@ function App({ profile, onProfile, onReset }) {
   MENTOR_SHORT = mentor.short;
 
   useEffect(() => { store.set("mj_items", items); }, [items]);
+  // Un autre appareil a enregistré du travail : l'écran se met à jour, sans quitter la page en cours.
+  useEffect(() => { sync.onRemote = () => { setItems(store.get("mj_items", [])); setCoach(getCoach()); const p = store.get("mj_profile", null); if (p && (p.v || 0) >= 3) onProfile(p); }; return () => { sync.onRemote = null; }; }, []);
   useEffect(() => { track("app_open"); }, []);
   // Reprend le découpage des cours qui ne sont pas encore entièrement traités.
   useEffect(() => { coachCourses().forEach((c) => { if (!planReady(planOf(c))) runPlan(c); else runArrets(c); }); }, []);
@@ -6078,7 +6221,7 @@ function quizPrompt(matiere, chunk, q, plan) {
   return `Voici un extrait des notes de cours d'un étudiant en droit, matière : ${matiere}. Rédige ${q} question${q > 1 ? "s" : ""} à choix multiple pour tester sa compréhension, en t'appuyant uniquement sur cet extrait.
 Règles : 4 propositions dont une seule exacte ; les 3 autres sont plausibles mais fausses d'après l'extrait. Varie les types : notion à définir, petit cas concret à qualifier, solution d'un arrêt. Évite les détails sans enjeu. Ne pose aucune question dont la réponse ne figure pas dans l'extrait.
 "chapitre" : choisis dans cette liste l'intitulé le plus proche de la partie concernée, sinon formule-le en 6 mots au maximum : ${plan}
-"explication" : une seule phrase courte (25 mots maximum) qui justifie la bonne réponse par la règle de droit (article, principe) ou par l'arrêt qui la pose ; n'écris jamais « parce que le cours le dit » ni « selon le cours ».
+"explication" : une seule phrase courte (25 mots maximum) qui justifie la bonne réponse par la règle de droit ; ne cite un article ou un arrêt que s'il figure dans l'extrait ; n'écris jamais « parce que le cours le dit » ni « selon le cours ».
 Réponds uniquement en JSON : [{"chapitre":"...","question":"...","choix":["...","...","...","..."],"bonne":0,"explication":"..."}] où "bonne" est l'indice (0 à 3) de la bonne proposition.
 EXTRAIT :
 ${chunk}`;
@@ -6090,6 +6233,7 @@ function cleanQuestions(raw, matiere) {
     if (!x || typeof x.question !== "string" || !Array.isArray(x.choix) || x.choix.length !== 4) continue;
     const bonne = Number(x.bonne);
     if (!Number.isInteger(bonne) || bonne < 0 || bonne > 3) continue;
+    if (/Référence à vérifier dans ton cours/.test(x.question + x.choix.join(" "))) continue;   // question fondée sur une référence absente du cours
     const ch = x.choix.map((c) => clean(c, 220));
     if (ch.some((c) => !c) || new Set(ch.map((c) => c.toLowerCase())).size < 4) continue;
     const q = clean(x.question, 420);
@@ -6428,6 +6572,7 @@ const AUTH_ERRORS = {
   bad_login: "E-mail ou mot de passe incorrect.",
   bad_code: "Code d'invitation invalide.",
   bad_guest: "Code d'essai invalide.",
+  essai_plein: "Tous les comptes d'essai du jour sont pris. Reviens demain.",
   email_exists: "Un compte existe déjà avec cet e-mail. Connecte-toi.",
   weak_password: "Choisis un mot de passe d'au moins 8 caractères.",
   invalid_email: "Cette adresse e-mail n'a pas l'air valide.",
@@ -6584,8 +6729,7 @@ function NewPassword({ rec, onDone }) {
       await auth.setPassword(pw, rec.access_token);
       const r = await auth.call("/auth/v1/user", { headers: { Authorization: "Bearer " + rec.access_token } });
       const user = r.ok ? await r.json() : null;
-      wipeLocal();
-      auth.save({ ...rec, user });
+      auth.save({ ...rec, user });   // si c'est un autre compte, sync.pull retire les données du précédent
       onDone();
     } catch (x) { setErr(authErr(x)); setBusy(false); }
   }
@@ -6624,7 +6768,7 @@ function AccountPanel({ onReset }) {
     </div>
     ${onReset && html`<button type="button" onClick=${onReset} class="text-left text-muted hover:text-txt min-h-[32px]">Refaire le questionnaire</button>`}
     ${PAYWALL_ENABLED && html`<button type="button" id="acct-tarifs" onClick=${() => dispatchEvent(new Event("mj-tarifs"))} class="text-left text-muted hover:text-txt min-h-[32px]">Tarifs</button>`}
-    <button type="button" id="acct-logout" disabled=${busy} onClick=${() => { setBusy(true); auth.signOut(); }} class="text-left text-muted hover:text-txt min-h-[32px]">Se déconnecter</button>
+    <button type="button" id="acct-logout" disabled=${busy} onClick=${() => { setBusy(true); quitter().then((ok) => { if (!ok) setBusy(false); }); }} class="text-left text-muted hover:text-txt min-h-[32px]">Se déconnecter</button>
     <button type="button" id="acct-delete" disabled=${busy} onClick=${del} class="text-left hover:brightness-110 min-h-[32px]" style=${{ color: "var(--late-text)" }}>Supprimer mon compte</button>
     ${err && html`<p class="text-xs" style=${{ color: "var(--late-text)" }}>${err}</p>`}
     <p id="acct-ai" class="text-xs text-muted">Les visuels et les voix des coachs sont générés par IA.</p>
@@ -6648,7 +6792,8 @@ function Root() {
     if (phase !== "loading") return;
     setLoadErr("");
     sync.pull().then(() => { setProfile(store.get("mj_profile", null)); setPhase("app"); })
-      .catch((e) => { if (e.code === "auth") { wipeLocal(); setPhase("auth"); } else setLoadErr(e.code === "network" ? AUTH_ERRORS.network : "Impossible de récupérer tes données pour le moment."); });
+      .catch((e) => { if (e.code === "auth") { auth.clear(); setPhase("auth"); }   // rien n'est effacé : tout revient à la reconnexion
+         else setLoadErr(e.code === "network" ? AUTH_ERRORS.network : "Impossible de récupérer tes données pour le moment."); });
   }, [phase]);
 
   if (phase === "recovery") return html`<${NewPassword} rec=${rec} onDone=${() => setPhase("loading")} />`;
@@ -6657,7 +6802,7 @@ function Root() {
     ${loadErr
       ? html`<div class="flex flex-col items-center gap-3 text-sm text-center"><p class="text-muted">${loadErr}</p>
           <div class="flex gap-2"><button type="button" onClick=${() => { setPhase("x"); setTimeout(() => setPhase("loading")); }} class=${BTN} style=${{ background: "var(--brass)" }}>Réessayer</button>
-          <button type="button" onClick=${() => auth.signOut()} class="mono text-sm px-4 py-2.5 text-muted hover:text-txt">Se déconnecter</button></div></div>`
+          <button type="button" onClick=${() => quitter()} class="mono text-sm px-4 py-2.5 text-muted hover:text-txt">Se déconnecter</button></div></div>`
       : html`<div class="flex items-center gap-2 text-muted text-sm"><${Spinner} /> Récupération de tes données…</div>`}
   </div>`;
   if (phase !== "app") return null;

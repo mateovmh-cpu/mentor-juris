@@ -2,6 +2,7 @@
 // et renvoie directement une session. Les limites de la bêta s'appliquent à ce compte comme aux autres.
 // Code : variable GUEST_CODE sur Vercel, ou à défaut ACCESS_CODE (le code d'invitation).
 const crypto = require("crypto");
+const { LIMITS, takeCommun } = require("../lib/beta");
 const SB_URL = process.env.SUPABASE_URL || "https://quszlzddqwhmnrjihded.supabase.co";
 const SB_PUBLIC = process.env.SUPABASE_PUBLISHABLE_KEY || "sb_publishable_WdcG0rZi3lTWrmjq3dyS2A_bf7R0y2c";
 
@@ -12,6 +13,8 @@ module.exports = async function handler(req, res) {
   if (!expected || !code || code !== expected) return res.status(401).json({ error: "bad_code" });
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) return res.status(500).json({ error: "server" });
+
+  if (!(await takeCommun("essai", LIMITS.essaisPerDay))) return res.status(429).json({ error: "essai_plein" });
 
   // example.com est un domaine réservé : aucun e-mail ne peut partir vers ces adresses.
   const email = `essai-${crypto.randomBytes(6).toString("hex")}@example.com`;
